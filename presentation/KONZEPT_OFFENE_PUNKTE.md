@@ -52,11 +52,11 @@
 | B5 | 7 (Notiz) | `[DATEN: 88]` | wie B4 | wie B4 |
 | B6 | 8 | **Grafik** + `[DATEN: Grafik neu …]` | Scatterplot aus 14 Tagen: y-Achse «Geschwindigkeit über Grund (km/h)», x-Achse «Flughöhe (m)», Legende «Zone: nah / mittel / fern» (orange / grün / blau wie Folie 6), deckende, grössere Legendenpunkte | Notebook 01 |
 | B7 | 8 | `[DATEN: n]` in der Bildunterschrift | Grösse der Stichprobe in der Grafik | Notebook 01 |
-| B8 | 8 | `[DATEN: n] Beobachtungen …, [DATEN: x] Lücken` | Anzahl Beobachtungen und dokumentierte Lücken. Danach Textfarbe normal | wie B2, `docs/COLLECTION_LOG.md` |
+| B8 | 8 | `[DATEN: n] Beobachtungen …, [DATEN: x] Lücken` | Anzahl Beobachtungen und dokumentierte Lücken. Danach Textfarbe normal. **Seit 28.11. (CC-13):** aus beiden Sammelfenstern gerechnet (`collection_windows` minus `excluded_periods` in `config.json`), ausgeschlossene Zeit 23.11.–26.11. separat nennen; Werte in `outputs/tables/collection_coverage_windows.csv` bzw. `presentation_numbers.csv`. | wie B2, `docs/COLLECTION_LOG.md` |
 | B9 | 8 | `[DATEN: Median 14 Tage]` | Wind-Median auf 9–11 km aus allen Tagen (ersetzt den Check vom 22.10.); Anteil an der Geschwindigkeit über Grund prüfen | View `observations_with_wind` |
 | B10 | 8 (Notiz) | `[DATEN: x]` | Lücken, wie B8 | wie B8 |
 | B11 | 12 | `[DATEN: Stand?]` beim 30.11. | erledigt → Kreis und Datum gelb wie die anderen Meilensteine; sonst den Stand angeben | Stand Notebooks 01–03 |
-| B12 | 12 | `[DATEN: Ergebnis x Lücken, y h]` | Ergebnis beim Risiko «Sammelausfall» | `docs/COLLECTION_LOG.md` |
+| B12 | 12 | `[DATEN: Ergebnis x Lücken, y h]` | Ergebnis beim Risiko «Sammelausfall». **Seit 28.11. (CC-13):** aus beiden Sammelfenstern gerechnet (`collection_windows` minus `excluded_periods` in `config.json`), ausgeschlossene Zeit 23.11.–26.11. separat nennen; Werte in `outputs/tables/collection_coverage_windows.csv` bzw. `presentation_numbers.csv`. | `docs/COLLECTION_LOG.md` |
 | B13 | 12 | `[DATEN]` bei «ca. 12 % unbekannt» | Anteil «Unbekannt» aus 14 Tagen | `data/processed/category_audit.csv` |
 | B14 | 12 | `[OFFEN: Puffer umgesetzt?]` (Folie + Notiz) | Ist der Puffer um Nachbarflughäfen (LIMC, LIME, EDNY, LSZB, LSZA, LSGS, LFLB, LFLP) umgesetzt, Text auf «Puffer um n Flughäfen ausgeschlossen, Sensitivitätscheck» ändern | Roadmap H4 / CC-10 |
 | B15 | 12 (Notiz) | `[DATEN: Stand EDA, Modelle, Evaluation]`, `[DATEN: 88]`, `[DATEN: x Lücken, total y Stunden]` | Stand, Trefferquote (wie B4), Lücken (wie B12) | wie oben |

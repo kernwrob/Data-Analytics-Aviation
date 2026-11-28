@@ -121,7 +121,15 @@ print(f"  {e.get('retrieved_at_utc')}  {e.get('source')}  {e.get('outcome')}  st
 EOF
     fi
     [ -f "$LOG_DIR/collector_mac.log" ] && { echo "Log tail:"; tail -n 3 "$LOG_DIR/collector_mac.log"; }
-    pmset -g | grep -E "^ *sleep " | sed 's/^/Power: /' || true
+    pmset -g | grep -E "^ *(sleep|standby|powernap) " | sed 's/^/Power: /' || true
+    # A sleeping Mac collects only during short DarkWake phases (power outage 23.11.2026, docs/COLLECTION.md).
+    SINCE="$(date -v-24H '+%Y-%m-%d %H:%M:%S')"  # pmset log uses local time
+    SLEEPS="$({ pmset -g log 2>/dev/null || true; } | awk -v since="$SINCE" '/Entering Sleep/ && $1" "$2 >= since' | wc -l | tr -d ' ')"
+    if [ "${SLEEPS:-0}" -gt 0 ]; then
+        echo "WARNING: $SLEEPS 'Entering Sleep' event(s) in pmset -g log during the last 24 h. Check the snapshots per day and wake the Mac (caffeinate -u -t 5)."
+    else
+        echo "Sleep check: no 'Entering Sleep' in pmset -g log during the last 24 h."
+    fi
     ;;
 start)
     [ -n "$START_AT" ] && [ "$DAYS" -ge 1 ] && [ "$DAYS" -le 60 ] \

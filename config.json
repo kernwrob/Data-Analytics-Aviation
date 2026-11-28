@@ -5,6 +5,14 @@
   "far_km": 60,
   "max_age_seconds": 60,
   "interval_seconds": 300,
+  "collection_windows": [
+    {"name": "window_1", "start_utc": "2026-11-12T18:30:00+00:00", "end_utc": "2026-11-26T18:30:00+00:00"},
+    {"name": "window_2", "start_utc": "2026-11-28T15:00:00+00:00", "end_utc": "2026-12-02T15:00:00+00:00"}
+  ],
+  "excluded_periods": [
+    {"start_utc": "2026-11-23T08:00:00+00:00", "end_utc": "2026-11-26T18:30:00+00:00",
+     "reason": "collector Mac stuck in DarkWake after power outage; only sparse, time-biased snapshots"}
+  ],
   "require_current_bbox": true,
   "plausibility": {"altitude_min_m": -300, "altitude_max_m": 15500, "velocity_min_ms": 0, "velocity_max_ms": 350,
                    "vertical_rate_abs_max_ms": 40},
@@ -12,6 +20,9 @@
   "altitude_knot_m": 3000,
   "altitude_knot2_m": null,
   "inference": {"min_aircraft_per_level": 20},
+  "sensitivity": {"zone_thresholds_km": [[20, 50], [30, 60], [40, 80]]},
+  "group_tests": {"altitude_bands_m": [-1000, 1000, 3000, 5000, 7000, 9000, 11000, 13000, 15000, 17000,
+                                      19000, 21000]},
   "neighbour_airports": {"idents": ["LIMC", "LIME", "EDNY", "LSZB", "LSZA", "LSGS", "LFLB", "LFLP", "LSZR", "EDJA"],
                          "radius_km": 15, "max_height_above_airport_m": 3000, "mode": "exclude"},
   "metadata_url": "https://opensky-network.org/datasets/metadata/aircraft-database-complete-2025-08.csv",

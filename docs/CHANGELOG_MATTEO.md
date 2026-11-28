@@ -420,3 +420,374 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 3. Zweiter Knick: Wer schaut nach dem 26.11. die Residuen-Grafik `ols_residuals_by_altitude.png` an und entscheidet, **bevor** wir die Ergebnisse interpretieren?
 4. Mindestens 20 Flugzeuge pro Kategorie bzw. Flughafen in den Varianten: passt die Schwelle?
 5. Kann jemand mit Python 3.10 oder 3.11 (Windows) einmal `python -m unittest discover -s tests` laufen lassen?
+
+---
+
+## CC-13 – Zwei Sammelfenster, Ausschluss der Schlafphase, Coverage pro Fenster
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- `config.json`: neu `collection_windows` (Fenster 1: 12.11. 18:30 bis 26.11. 18:30 UTC, Fenster 2: 28.11. 15:00 bis 2.12. 15:00 UTC) und `excluded_periods` (23.11. 08:00 bis 26.11. 18:30 UTC, mit Grund).
+- `prepare.py`: Snapshots ausserhalb aller Fenster oder in einem ausgeschlossenen Zeitraum werden ausgeschlossen und gezählt, genau wie der alte Kartenausschnitt. Massgebend ist das Feld `time` des Snapshots.
+- Neue Audit-Spalten in `snapshot_bbox_audit` (`snapshots/rows_outside_windows`, `snapshots/rows_excluded_period`, `excluded_period_reasons`) und zwei neue Stufen mit Grund in `integration_audit` (`collection_windows`, `excluded_periods`).
+- Abdeckung: `collection_coverage.window_coverage` rechnet pro Fenster und total. Ausgegeben werden geplante, ausgeschlossene, gültige und erfolgreiche Slots, Abdeckung in %, gültige Tage, Lücken und die ausgeschlossene Zeit mit Grund.
+- `presentation_figures.py` liest dafür nicht mehr `main_schedule.json`, sondern `config.json`. Neue Tabellen: `collection_coverage_windows.csv`, `collection_gaps.csv`, `collection_excluded_time.csv`. Neue Zahlen: `coverage_planned_slots`, `coverage_pct`, `coverage_valid_days`, `coverage_excluded_hours`.
+- `export_data.py` friert zusätzlich `main_schedule_fenster1.json` und `data/raw/schedules/` ein.
+- PostgreSQL-Spiegel: Schema um die neuen Audit-Spalten ergänzt.
+- Skripte:
+  - `setup_sammler_mac.sh` setzt `pmset -a … standby 0 powernap 0` statt `pmset -c`.
+  - `collection_mac.sh status` warnt bei «Entering Sleep» in den letzten 24 h im `pmset -g log`.
+- Doku:
+  - `COLLECTION.md`: «Lessons learned: power outage and DarkWake»
+  - `DECISIONS.md`: Entscheid «proposed»
+  - `COLLECTION_LOG.md`: neue Kopfzeile, Zeile 28.11., Korrektur-Notiz zum 23.11.
+  - `KONZEPT_OFFENE_PUNKTE.md`: B8 und B12
+  - `ROADMAP_5.5.md`
+
+**Warum:** Nach dem Stromausfall vom 23.11. lief der Sammel-Mac nur im DarkWake und machte 16–24 Snapshots pro Tag, immer zu ähnlichen Uhrzeiten. Diese Snapshots sind zeitlich verzerrt und würden bestimmte Tageszeiten übergewichten. Die alte Coverage kannte nur das neueste Fenster.
+
+**Geänderte Dateien und Funktionen:**
+- `config.json`
+- `src/prepare.py`: `utc_periods`, `in_periods`, `time_status`, `select_snapshots`, `snapshot_stages`, `main`
+- `src/collection_coverage.py`: `missing_runs`, `window_coverage`
+- `src/presentation_figures.py`: `coverage_gaps`, `presentation_numbers`, `main`
+- `src/export_data.py`: `main`
+- `src/postgres_mirror.py`: `TABLES`
+- `scripts/setup_sammler_mac.sh`, `scripts/collection_mac.sh`
+- Tests: `tests/test_collection_windows.py` (neu), `tests/test_coverage_and_models.py`, `tests/test_presentation_figures.py`
+- Doku wie oben
+
+**Wie getestet:**
+- 98/98 Unit-Tests grün. Davon 9 neu:
+  - Zeitgrenzen halboffen
+  - Snapshots vor, in und nach dem Ausschluss sowie zwischen den Fenstern
+  - zwei synthetische Fenster mit Ausschluss, laufendem und noch nicht begonnenem Fenster
+  - Snapshot genau an einer Periodengrenze, Snapshot ohne `time`
+- `code-reviewer`-Subagent: keine blockierenden Fehler. Behoben: klare Fehlermeldung bei Snapshot ohne `time`, `now` ohne Zeitzone, leere statt `nan` bei `coverage_pct`, Zeitpläne im Export per Muster `main_schedule*.json`, `pmset -g log` darf im Status fehlschlagen. Dokumentiert statt geändert: Coverage zählt nach Slot (5 s vor bis 90 s nach dem Slot), `prepare.py` nach Snapshot-Zeit; an einer Grenze kann das um einen Snapshot abweichen.
+- Grenze im Manifest geprüft: letzter regulärer Snapshot 23.11. 07:55:00 UTC, erster unregelmässiger 08:03:48 UTC.
+- `prepare.py` und `presentation_figures.py` auf Fenster 1 gelaufen. Beide zählen 85 ausgeschlossene Snapshots.
+- Die Sleep-Prüfung (awk auf `pmset -g log`) ist auf dem Analyse-Mac getestet, **nicht** auf dem Sammel-Mac (der wurde nicht angefasst).
+- `export_data.py` wurde nicht ausgeführt, weil es alle Rohdaten kopieren würde.
+
+**Auswirkung auf Daten/Ergebnisse:**
+- Fenster 1:
+  - 85 Snapshots bzw. 7'961 Rohzeilen ausgeschlossen
+  - **171'566** bereinigte Beobachtungen (vorher 176'680), 7'613 Flugzeuge
+  - 12 UTC-Daten (12.11.–23.11., beide Randtage nur teilweise)
+  - Typ-Join 88.8 %, Wind-Match 100 %
+- Coverage Fenster 1:
+  - 4'032 geplante Slots, davon 990 ausgeschlossen (82.5 h)
+  - 3'042 gültig, 3'032 erfolgreich = **99.7 %**
+  - 10.6 gültige Tage
+  - Einzige Lücke: 12.11. 18:30–19:20 UTC (10 Snapshots mit dem alten Kartenausschnitt, #52)
+- Fenster 2 ist lokal noch nicht vorhanden. Es wird nach dem 2.12. automatisch mitgezählt.
+
+**Split «spätere Tage» (nur Bericht, nichts geändert):** `split_by_date` in `src/model_comparison.py` (Notebook 02 importiert ihn) sortiert die *beobachteten* UTC-Daten und nimmt die ersten 70 % (`int(n × 0.7)`) als Training. Die Lücke 23.11.–28.11. ist für den Split unsichtbar, weil dort keine Daten mehr sind.
+- **Jetzt (nur Fenster 1, 12 Daten):** Training 12.–19.11. (8 Daten), Test 20.–23.11. (4 Daten, davon der 23.11. nur bis 07:55 UTC).
+- **Nach dem 2.12. (17 Daten):** Training 12.–22.11. (11 Daten), Test 23.11. (Morgen) + 28.11.–2.12. (6 Daten). Der Test ist dann praktisch «Fenster 2».
+- Folgen:
+  - Der Test liegt 5 Tage nach dem Training.
+  - Er enthält nur die Wochentage Sa–Mi (28.11.–2.12.) plus den Montagmorgen 23.11.; Donnerstag und Freitag fehlen im Test.
+  - Der 23.11. (Montagmorgen) ist ein Teiltag.
+  - Für die Forschungsfrage («ungesehene Tage») ist das eher strenger als ein zusammenhängender Split, aber nicht sauber benannt.
+- **Empfehlung:** beides als Varianten zeigen.
+  - Hauptergebnis: «Test = Fenster 2» bewusst so benennen, weil es der härteste und ehrlichste Test für ungesehene Tage ist.
+  - Variante: Split nur innerhalb Fenster 1 (12.–19. vs. 20.–23.11.) als Robustheitscheck.
+  - Weichen die beiden stark voneinander ab, ist das selbst ein Ergebnis (Drift über die Zeit).
+  - Die Umsetzung wäre ein kleiner Parameter in `split_by_date`. Sie kommt erst nach dem Entscheid der Gruppe.
+
+**Offene Fragen an die Gruppe:**
+1. Entscheid «Two collection windows, sleep period excluded» bestätigen (`DECISIONS.md`, «Proposed 28.11.2026»), oder die Alternative: nur die 10.5 Tage aus Fenster 1.
+2. Split «spätere Tage»: Test = Fenster 2 bewusst so benennen, Split nur innerhalb Fenster 1, oder beides als Varianten (Empfehlung: beides)?
+3. Soll die Lücke 12.11. 18:30–19:20 UTC (alter Ausschnitt) auf den Folien als Lücke zählen, oder der Start von Fenster 1 auf 19:20 UTC gelegt werden? (Vorschlag: so lassen, als «1 Lücke, 50 min» mit Grund.)
+4. Startzeit Fenster 2 prüfen, sobald die Daten da sind: `config.json` sagt 15:00 UTC, die launchd-Datei heisst `20261128T152325-main-mac.plist`. Kommt der erste Snapshot später, entsteht am Anfang eine falsche Lücke. Dann `start_utc` auf den ersten echten Slot setzen (als Doku-Korrektur, nicht nach Resultaten).
+
+---
+
+## Phase B – Notebooks 01–04 auf den echten Daten (Fenster 1)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Die Notebooks 01, 02, 03 und 04 einmal komplett auf der echten Datenbank ausgeführt (Fenster 1, Schlafphase ausgeschlossen). Ausgeführt wurden nur Kopien im Scratchpad. Die Notebooks im Repo bleiben ohne Output.
+- Neue Datei `docs/RESULTS_PRELIMINARY.md` mit den Zahlen zu Hypothese 1, Hypothese 2 und der Leakage-Demo. Jede Zahl hat eine Quelle (Notebook, Zelle, CSV).
+- Notebook 02, Zelle 5: Der Text zur Leakage-Demo ist jetzt neutral formuliert («can look smaller»). Statt «Sekunden auseinander» steht dort neu «ein Snapshot alle fünf Minuten».
+
+**Warum:** Die erste Auswertung auf echten Daten zeigt, ob alles läuft, und liefert vorläufige Zahlen für Folien und Bericht. Der alte Leakage-Text behauptete etwas, das die echten Daten nicht zeigen.
+
+**Geänderte Dateien und Funktionen:** `docs/RESULTS_PRELIMINARY.md` (neu), `notebooks/02_models.ipynb` (nur Markdown-Zelle 5), `docs/ROADMAP_5.5.md` (CC-8, CC-9), Logs.
+
+**Wie getestet:**
+- Alle vier Notebooks laufen ohne Fehler und ohne Warnungen: 01 in 9 s, 02 in 20 s, 03 in 8 s, 04 in 3 s.
+- Notebook 04 lief erst, nachdem `src/postgres_mirror.py` neu ausgeführt war. Danach stimmen die Zeilenzahlen in SQLite und PostgreSQL überein.
+- Die Zahlen in der Ergebnisdatei sind per Skript aus `outputs/tables/` gezogen und gegengeprüft.
+- Die wichtigsten Grafiken habe ich angeschaut.
+- 98/98 Unit-Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse (vorläufig, nur Fenster 1):**
+- **Hypothese 1:** Interaktion «unter 3'000 m × nah» = **−13.2 km/h pro 1'000 m** (95-%-KI −21.5 bis −5.0, p = 0.0017). Über 3'000 m sind es −1.0 (−2.1 bis 0.2, p = 0.095). Der Wald-Test nah gegen fern ergibt F = 15.7, p = 1.6 × 10⁻⁷. Das Vorzeichen ist negativ, auf Folie 11 war positiv erwartet.
+- **Hypothese 2:** RMSE im Tag-Split, in km/h:
+
+  | Modell | 0 | A | B | C | D | RF |
+  |---|---|---|---|---|---|---|
+  | RMSE | 232.9 | 104.9 | 100.6 | 93.5 | **60.4** | 84.9 |
+
+  Der grösste Sprung durch Kontext ist C → D (Wind) mit −33 km/h. Der Flugzeug-Split zeigt dieselbe Reihenfolge.
+- **Leakage-Demo:** Der zufällige Split ist *nicht* besser als die echten Splits. Beim RF liegt er +3.7 km/h über dem Tag-Split und +0.8 über dem Flugzeug-Split.
+- **Langsame Flugzeuge:** 1'363 Beobachtungen haben unter 10 m/s, fast alle «Sonstige» oder «Unbekannt». Sie bleiben drin.
+
+**Offene Fragen an die Gruppe:**
+1. Hypothese 1: Wie deuten wir die negative Interaktion unter 3'000 m? (Entwurf in `RESULTS_PRELIMINARY.md`, als DRAFT markiert.)
+2. Leakage-Demo: Zeigen wir sie trotzdem, mit dem ehrlichen Befund «auf unseren Daten kein Effekt, weil 5-Minuten-Abstand», oder lassen wir sie weg?
+3. Wind (Modell D) bringt den grössten Gewinn. Ist das plausibel genug, oder soll jemand den Wind-Join (Rückenwind-Komponente) nochmals prüfen, bevor wir es präsentieren?
+4. Analysetag für die explorative Korrelation (jetzt 13.11.) festlegen, die Regel steht in `DECISIONS.md` noch auf «Pending».
+
+---
+
+## Phase C – CC-4: Robustere Gruppentests in Notebook 03 (Issue #20)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Neues Modul `src/group_tests.py` mit zwei Tests, beide mit **einer Zeile pro Flugzeug**.
+- **Kruskal-Wallis:**
+  - Vergleicht die Geschwindigkeit nah/mittel/fern innerhalb jedes 2'000-m-Höhenbands (Bänder wie in Notebook 01, neu in `config.json` unter `group_tests.altitude_bands_m`).
+  - Pro Flugzeug und Band wird eine zufällige Position gewählt (`random_state=42`).
+  - Ein Band wird nur getestet, wenn jede Zone mindestens 20 Flugzeuge hat. Ausgelassene Bänder stehen mit Grund in der Tabelle.
+  - Ausgegeben werden H, p, n, Median pro Zone, ε² und Holm-korrigierte p-Werte.
+- **Chi²-Test Kategorie × Zone:**
+  - Die Zone eines Flugzeugs ist die Zone mit den meisten Positionen. Bei Gleichstand gilt die nähere Zone.
+  - «Unbekannt» wird weggelassen und gezählt.
+  - Seltene Kategorien werden zu «Sonstige» zusammengefasst.
+  - Ausgegeben wird Cramér's V.
+- Neuer Abschnitt in Notebook 03 nach der OLS: Er erklärt die Annahmen, schreibt die drei CSVs und hat einen Platzhalter für die Interpretation durch die Gruppe.
+
+**Warum:** Issue #20 und Kriterium Zusatz 4 verlangen einen Test nach Zone mit p-Wert, der die Abhängigkeit der Punkte desselben Flugzeugs berücksichtigt. Bei mehreren Höhenbändern braucht es eine Korrektur für multiples Testen.
+
+**Geänderte Dateien und Funktionen:**
+- `src/group_tests.py` (neu): `holm`, `band_labels`, `one_per_aircraft_and_band`, `kruskal_by_band`, `aircraft_zone`, `merge_rare_categories`, `chi2_category_zone`
+- `config.json`
+- `notebooks/03_statistics_and_clusters.ipynb` (3 neue Zellen)
+- `tests/test_group_tests.py` (neu)
+- `docs/RESULTS_PRELIMINARY.md`, `docs/ROADMAP_5.5.md`, Logs
+
+**Wie getestet:**
+- 106/106 Unit-Tests grün. Davon 8 neu:
+  - Holm gegen eine Handrechnung
+  - nur eine Zeile pro Flugzeug und Band, reproduzierbar
+  - ein bekannter Zoneneffekt wird gefunden, ohne Effekt kein kleiner p-Wert
+  - ein zu kleines Band wird ausgelassen
+  - Mehrheitszone mit Gleichstand-Regel
+  - seltene Kategorie wird zusammengefasst, «Unbekannt» weggelassen
+  - perfekte Abhängigkeit ergibt V = 1
+  - 7-Tage-Sperre
+- Notebook 03 auf den echten Daten ausgeführt (Kopie im Scratchpad), ohne Fehler und ohne Warnungen.
+
+**Auswirkung auf Daten/Ergebnisse (vorläufig, nur Fenster 1):**
+- **Kruskal-Wallis:** 8 Bänder getestet. Nach Holm unterscheiden sich die Zonen in 6 von 8 Bändern.
+  - Im untersten Band (bis 1'000 m) ist der Effekt gross: ε² = 0.22. Der Median nah liegt bei 247 km/h, fern bei 184 km/h.
+  - In allen anderen Bändern ist ε² unter 0.011, also sehr klein.
+  - Nicht signifikant: 3'000–5'000 m und 13'000–15'000 m.
+- **Chi²:** χ² = 187.9, df = 10, p = 5.3 × 10⁻³⁵, n = 6'459 Flugzeuge, Cramér's V = 0.12. 1'154 Flugzeuge mit «Unbekannt» sind weggelassen, keine Kategorie musste zusammengefasst werden.
+
+**Offene Fragen an die Gruppe:**
+1. Die drei Entscheide bestätigen: zufällige Position pro Flugzeug und Band, Mehrheitszone pro Flugzeug, «Unbekannt» weggelassen.
+2. Wie deuten wir «signifikant, aber winzig» (ε² < 0.01) in den oberen Bändern?
+3. Unterstes Band: Fern sind die Flugzeuge unter 1'000 m langsamer, vermutlich Kleinflugzeuge, Segelflieger und Helikopter («Sonstige»). Soll das in die Interpretation, eventuell mit einer Variante ohne «Sonstige»?
+
+---
+
+## Phase D – CC-11: k-Means aussagekräftiger (Issue #21)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Neues Modul `src/clusters.py` mit zwei Varianten:
+  - **A, Punkte:** Höhe, Geschwindigkeit (km/h) und `vertical_rate` jeder Beobachtung, standardisiert. Punkte ohne `vertical_rate` werden weggelassen und gezählt.
+  - **B, Profile pro Flugzeug und Tag** (mindestens 3 Positionen): Median-Höhe, Median-Speed, Median |vertical_rate|, Anteil nah, Median-Distanz.
+- Beide Varianten:
+  - k = 2–6 mit `KMeans(n_init=10, random_state=42)`.
+  - Inertia und Silhouette auf einer festen Stichprobe von 5'000 Zeilen.
+  - Zentroide in Originaleinheiten.
+  - Kreuztabellen Cluster × Kategorie und Cluster × Zone, bei Variante A zusätzlich × Flugphase, und zwar **für jedes k**.
+  - Beschrieben wird das k mit der höchsten Silhouette (Regel vorher festgelegt).
+- Notebook 03: Die alte k-Means-Zelle (nur zwei Mediane pro Flugzeug) ist ersetzt durch einen Abschnitt mit Methode, Grenzen, zwei Code-Zellen mit Diagnosegrafik und Streudiagramm sowie einem Platzhalter für die Interpretation. Die alten CSVs `cluster_diagnostics.csv` und `cluster_centroids.csv` gibt es nicht mehr, dafür sechs neue `cluster_points_*` und `cluster_profiles_*`.
+
+**Warum:** Issue #21 und Kriterium Zusatz 5. Das alte Ergebnis war trivial, es trennte nur «tief und langsam» von «hoch und schnell». Mit `vertical_rate` und Tagesprofilen lassen sich die Cluster mit Flugphasen, Zonen und Kategorien vergleichen.
+
+**Geänderte Dateien und Funktionen:**
+- `src/clusters.py` (neu): `point_frame`, `aircraft_day_profiles`, `fit_kmeans`, `cross_tables`, `cluster_points`, `cluster_profiles`
+- `notebooks/03_statistics_and_clusters.ipynb`
+- `tests/test_clusters.py` (neu)
+- `docs/RESULTS_PRELIMINARY.md`, `docs/ROADMAP_5.5.md`, Logs
+
+**Wie getestet:**
+- 110/110 Unit-Tests grün. Davon 4 neu:
+  - drei klar getrennte Gruppen werden mit k = 3 gefunden, die Zentroide stimmen
+  - die Ergebnisse sind reproduzierbar
+  - jede Kreuztabelle zählt jeden Punkt genau einmal
+  - die Profilmerkmale stimmen nachgerechnet, inklusive der Regel für zu wenige Positionen und für Gleichstand
+  - zu wenige Zeilen geben eine klare Fehlermeldung
+- Notebook 03 auf den echten Daten ausgeführt (Kopie im Scratchpad, 11 s), ohne Fehler und ohne Warnungen.
+- Die Ergebnistabellen in der Doku sind per Skript aus den CSVs erzeugt.
+
+**Auswirkung auf Daten/Ergebnisse (vorläufig, nur Fenster 1):**
+- **Punkte:** 169'940 Punkte, 1'626 ohne `vertical_rate`. Gewählt wurde k = 3 (Silhouette 0.535).
+  - Reiseflug: 10'362 m, 803 km/h, 59 %
+  - tief: 2'484 m, 354 km/h, 55 % Sinkflug, 28 %
+  - Steigflug: 5'292 m, 607 km/h, +10.8 m/s, 13 %
+- **Profile:** 18'150 Profile, 3'989 mit weniger als 3 Positionen weggelassen. Gewählt wurde k = 4 (Silhouette 0.502).
+  - Überflüge im Reiseflug: 56 %
+  - Tage in Flughafennähe: 62 % davon in der Mehrheitszone «nah», 28 %
+  - Transit in mittlerer Höhe weit weg: 7 %
+  - langsamer tiefer Verkehr: 57 % «Sonstige», 9 %
+
+**Offene Fragen an die Gruppe:**
+1. Die Entscheide bestätigen: mindestens 3 Positionen pro Profil, k nach höchster Silhouette, fehlende `vertical_rate` weglassen.
+2. Wie benennen wir die Cluster auf den Folien («mögliche Flugphasen» bzw. «Flugmuster»)?
+3. Der Steig-Cluster ist zu 100 % «climb». Das folgt aus der Konstruktion, weil die Flugphase aus `vertical_rate` abgeleitet ist. Das muss in die Präsentation, damit es nicht als Befund gelesen wird.
+
+---
+
+## Phase E – CC-12: Sensitivität der Zonenschwellen und des Puffers (Issue #50)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Neues Modul `src/sensitivity.py`. Es rechnet das Hauptmodell aus CC-8 neu für die Schwellen 20/50, 30/60 und 40/80 km, jeweils mit und ohne Puffer um die Nachbarflughäfen. Das sind 6 Varianten.
+- Pro Variante werden ausgegeben:
+  - Interaktion «nah × Höhe» unter und über 3'000 m, mit 95-%-KI und p
+  - Wald-Test nah gegen fern
+  - n Beobachtungen, Flugzeuge, nah, mittel, fern
+  - entfernte Puffer-Zeilen
+- Die Puffer-Zeilen stehen nicht in der Datenbank, und welche Zeilen gepuffert werden, hängt von der nahen Zone ab. Darum wiederholt `rebuild_unbuffered` die Bereinigung aus `prepare.py` im Speicher, mit erhaltenen Puffer-Zeilen. Dabei wird nichts geschrieben.
+- Neu in `config.json`: `sensitivity.zone_thresholds_km`. Die Hauptschwellen 30/60 km bleiben unverändert.
+- Notebook 03: neuer Abschnitt nach der OLS. Er enthält eine Assertion (die Hauptvariante muss genau die Datenbank und CC-8 reproduzieren), die Tabelle, eine Grafik und einen Platzhalter für den Interpretationssatz der Gruppe.
+- In `RESULTS_PRELIMINARY.md` habe ich die Zellnummern von Notebook 03 nachgeführt, weil sie sich durch den neuen Abschnitt verschoben haben.
+
+**Warum:** Issue #50 und `PROJECT_PLAN.md` versprechen zu zeigen, dass das Resultat nicht an einer willkürlichen Schwelle hängt. Review-Punkt H4 verlangt zusätzlich die Variante mit und ohne Puffer.
+
+**Geänderte Dateien und Funktionen:**
+- `src/sensitivity.py` (neu): `rebuild_unbuffered`, `assign_zone`, `variant_frame`, `core_effect`, `sensitivity_table`, `effect_figure`
+- `config.json`
+- `notebooks/03_statistics_and_clusters.ipynb` (3 neue Zellen)
+- `tests/test_sensitivity.py` (neu)
+- `docs/RESULTS_PRELIMINARY.md`, `docs/ROADMAP_5.5.md`, Logs
+
+**Wie getestet:**
+- 114/114 Unit-Tests grün. Davon 4 neu:
+  - Zonenregel wie in `prepare.py`
+  - Puffer hängt von Zone und Höhe ab (25 km ist bei 20/50 «mittel» und wird gepuffert, bei 30/60 ist es «nah» und wird nicht gepuffert)
+  - 6 Varianten, die Hauptvariante ist markiert, ohne Puffer gibt es mehr Zeilen
+  - die Hauptvariante ist identisch mit `inference.run_inference`, und die eingebaute synthetische Interaktion liegt im KI
+- Auf den echten Daten reproduziert die Hauptvariante genau 171'566 Zeilen und −13.230 (Assertion im Notebook).
+- Notebook 03 ohne Fehler und ohne Warnungen ausgeführt, Grafik angeschaut.
+- Ohne eigenen Offline-Test ist `rebuild_unbuffered`. Es wird nur durch die Assertion gegen die echte Datenbank geprüft.
+
+**Auswirkung auf Daten/Ergebnisse (vorläufig, nur Fenster 1):**
+
+| Variante | unter 3'000 m × nah | KI |
+|---|---|---|
+| 20/50 mit Puffer | −17.0 | −25.9 bis −8.2 |
+| **30/60 mit Puffer (Haupt)** | **−13.2** | −21.5 bis −5.0 |
+| 40/80 mit Puffer | −12.7 | −20.6 bis −4.8 |
+| 20/50 ohne Puffer | −2.9 | −11.0 bis 5.2 |
+| 30/60 ohne Puffer | +1.9 | −5.6 bis 9.4 |
+| 40/80 ohne Puffer | +5.1 | −2.0 bis 12.2 |
+
+Über 3'000 m liegen alle Varianten zwischen −1.7 und −0.2.
+
+- **Die Schwellen ändern wenig.**
+- **Der Puffer (rund 9'600 Zeilen) entscheidet über das Vorzeichen** unter 3'000 m.
+
+**Offene Fragen an die Gruppe:**
+1. Den einen Interpretationssatz formulieren: Ist das Resultat robust? Gegenüber den Schwellen ja, gegenüber dem Puffer nein.
+2. Was bedeutet das für Hypothese 1? Ohne Puffer zählen An- und Abflüge der Nachbarflughäfen (z. B. Bern, Lugano, Friedrichshafen) als «mittel» oder «fern». Das ist inhaltlich die Begründung für den Puffer, muss aber in der Präsentation offen gezeigt werden.
+3. Soll jemand anschauen, welche Flugzeuge der Puffer genau entfernt (Kategorie, Höhe)? Das wäre eine reine Beschreibung, ohne den Puffer nachträglich zu ändern.
+
+---
+
+## Phase F (1/2) – CC-5: Mac-Setup und Lockfile für beide Plattformen (Issue #25)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- `requirements-lock.txt` bekommt Umgebungsmarker:
+  - `pywinpty` nur auf Windows
+  - `appnope` 1.0.0 nur auf macOS
+  - `pexpect` 4.9.0 und `ptyprocess` 0.7.0 überall ausser Windows
+
+  Die Versionen stammen aus der funktionierenden `.venv`. Keine andere Version wurde geändert.
+- README: neuer Abschnitt «Local setup (macOS)» mit venv, Installation, Tests, Wind holen, `prepare.py`, optionalem PostgreSQL-Spiegel, JupyterLab und dem Hinweis zum macOS-Recht «Lokales Netzwerk» im VS-Code-Terminal.
+
+**Warum:** Die offene Frage aus Phase 0. Bisher scheiterte das Lockfile auf dem Mac an `pywinpty`, und drei Mac-Pakete wurden ohne feste Version installiert. Jetzt installiert dieselbe Datei auf beiden Systemen.
+
+**Geänderte Dateien und Funktionen:** `requirements-lock.txt`, `README.md`, `docs/ROADMAP_5.5.md`, Logs.
+
+**Wie getestet:**
+- Frische venv mit `python3.13` in einem temporären Ordner, `pip install -r requirements-lock.txt` ohne Fehler, `pip check` sauber.
+- `pip freeze` ist identisch mit dem Lockfile (ausser `pywinpty`).
+- 114/114 Tests mit dieser venv grün. Die bestehende `.venv` blieb unberührt.
+- **Windows nicht getestet**, dafür habe ich kein Gerät.
+
+**Auswirkung auf Daten/Ergebnisse:** keine.
+
+**Offene Fragen an die Gruppe:**
+1. Kann Kevin oder Robin auf Windows einmal `python -m pip install -r requirements-lock.txt` in einer frischen venv und danach die Tests laufen lassen?
+
+---
+
+## Phase F (2/2) – CC-6: Publishing-Check (Issues #24, #51)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Neuer Bericht `docs/PUBLISHING_CHECK.md` (Englisch). Die ganze Git-Historie aller Branches ist geprüft, aber **nicht umgeschrieben**. Die Funde sind maskiert, weil der Bericht selbst öffentlich ist.
+- README: neuer Abschnitt «Data sources and terms» zu OpenSky (Nutzungsbedingungen, Zitat Schäfer et al. 2014), OpenSky-Flugzeugdatenbank (ohne Lizenz), OurAirports (Public Domain) und Open-Meteo (CC BY 4.0).
+
+**Warum:** Das Repo ist schon öffentlich. Bevor wir es als Bonus-Punkt «öffentlicher Code» angeben, muss klar sein, dass keine Zugangsdaten, Rohdaten oder Flugzeugkennungen drinliegen.
+
+**Geänderte Dateien und Funktionen:** `docs/PUBLISHING_CHECK.md` (neu), `README.md`, `docs/ROADMAP_5.5.md`, Logs.
+
+**Wie getestet:**
+- `gitleaks` über alle Branches: keine Lecks.
+- Eigene Mustersuche über alle Diffs: E-Mail, Pfade, private IPs, Passwörter und Tokens, Datenbank-URLs.
+- Autor-Adressen aller Commits, alle Dateipfade der Historie, Cell-Outputs jeder Notebook-Version.
+- 114/114 Tests grün (kein Code geändert).
+
+**Ergebnis:**
+- **Keine** Zugangsdaten, keine Daten- oder SQLite-Dateien und keine Notebook-Outputs in der Historie.
+- **E-Mail-Adressen in den Commit-Metadaten:** deine private Gmail-Adresse (37 Commits) und eine ZHAW-Adresse (1 Commit). Das lässt sich ohne Umschreiben nicht entfernen, aber für die Zukunft vermeiden.
+- **Private IP des Sammel-Macs** in vier Doku-Dateien. Geringes Risiko, weil sie nur im Heimnetz gilt.
+- Eine alte `.DS_Store` (am 11.11. hinzugefügt und wieder entfernt) mit harmlosen Finder-Einstellungen.
+- **Lizenz-Vorschlag:** MIT für den Code, keine Lizenz für die Daten. Die `LICENSE`-Datei habe ich **nicht** angelegt.
+
+**Offene Fragen an die Gruppe:**
+1. Lizenz MIT? Entscheiden muss Robin als Repo-Owner. Mit welchen Namen im Copyright?
+2. Stellt jede Person für künftige Commits die GitHub-No-Reply-Adresse ein? (Anleitung im Bericht.)
+3. Soll die IP in den aktuellen Doku-Dateien durch `<collector-ip>` ersetzt werden?
+
+---
+
+## Phase G – Abschluss 28.11.: Roadmap nachgeführt
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- `docs/ROADMAP_5.5.md`:
+  - Stand aller Pflicht- und Bonuskriterien nachgeführt (✅/🟡/❌), mit dem Hinweis, dass alle Ergebnisse vom 28.11. vorläufig sind.
+  - CC-7 als erledigt markiert. Es stand noch auf «als Nächstes».
+  - Eintrag «28. November 2026» unter «Bereits umgesetzt».
+  - Zwei neue Risiken: Hypothese 1 hängt am Puffer, und der Split «spätere Tage» testet praktisch nur Fenster 2.
+  - Neuer Abschnitt 7 «Was nach dem 2.12. noch zu tun ist» mit 10 Schritten in fester Reihenfolge.
+
+**Warum:** Damit die Gruppe auf einen Blick sieht, was steht, was vorläufig ist und was nach dem 2.12. in welcher Reihenfolge zu tun ist.
+
+**Geänderte Dateien und Funktionen:** `docs/ROADMAP_5.5.md`, Logs.
+
+**Wie getestet:** Jede geänderte Zeile gegen die Commits und die Doku dieser Session gelesen. 114/114 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** keine.
+
+**Offene Fragen an die Gruppe:** siehe Abschnitt 7, Schritt 7 der Roadmap (alle «Proposed»-Entscheide).

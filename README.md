@@ -41,6 +41,41 @@ After collecting enough observations:
 
 Open notebooks in order and select the `.venv` kernel. The modeling notebook requires at least seven observed UTC dates, and recommends 14 complete collection days. It deliberately refuses to turn a single snapshot into a final evaluation.
 
+## Local setup (macOS)
+
+Tested on macOS with Python 3.13.17 from Homebrew (`python3.13`). In Terminal, in the project folder:
+
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements-lock.txt
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+`requirements-lock.txt` carries environment markers, so the same file installs on Windows and macOS: `pywinpty` only on Windows, `appnope` only on macOS, `pexpect` and `ptyprocess` everywhere except Windows.
+
+With a dated data export (see `docs/COLLABORATION.md`) or a read-only copy of the collector's `data/raw/` (see `docs/COLLECTION.md`), rebuild the analysis database and open the notebooks with the `.venv` kernel:
+
+```bash
+.venv/bin/python src/weather.py fetch      # modelled wind for the collected days (docs/WEATHER.md)
+.venv/bin/python src/prepare.py
+.venv/bin/python src/postgres_mirror.py    # optional, only for notebook 04 (docs/POSTGRESQL.md)
+.venv/bin/python -m jupyterlab
+```
+
+If `rsync` or `ssh` to the collector reports `No route to host` from the VS Code terminal, run it in the macOS Terminal app instead: VS Code may lack the macOS permission «Local Network».
+
+## Data sources and terms
+
+The repository contains code and documentation only; collected data stay outside Git (see `docs/SHARING.md`).
+
+- **OpenSky Network** state vectors (`/states/all`): used under the [OpenSky terms of use](https://opensky-network.org/about/terms-of-use) for non-profit research and education; redistribution of the raw data is restricted. Cite: M. Schäfer, M. Strohmeier, V. Lenders, I. Martinovic, M. Wilhelm (2014), *Bringing up OpenSky: A large-scale ADS-B sensor network for research*, IPSN 2014.
+- **OpenSky aircraft database** (type and model per `icao24`, version pinned in `config.json`): supplied without a license and outside the general terms; not redistributed (`docs/METADATA.md`).
+- **OurAirports** airport file: [public domain](https://ourairports.com/data/), credited although not required.
+- **Open-Meteo** Historical Forecast API (modelled wind, `docs/WEATHER.md`): data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); attribution «Weather data by Open-Meteo.com».
+
+A license for the code is proposed in `docs/PUBLISHING_CHECK.md` and still to be decided by the group.
+
 ## Contents
 
 - `PROJECT_PLAN.md`: recommended question, alternative aircraft questions, grading map, timeline, roles, risks, completion criteria.

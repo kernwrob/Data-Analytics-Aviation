@@ -1,4 +1,4 @@
-"""Offline check of src/presentation_figures.py on a tiny fixture project (prepare.main + manifest + schedule)."""
+"""Offline check of src/presentation_figures.py on a tiny fixture project (prepare.main + manifest + windows)."""
 import contextlib
 import io
 import json
@@ -18,6 +18,7 @@ T0 = 1794000000  # 2026-11-06T21:20:00Z, a 5-minute slot
 EXPECTED_KEYS = ["successful_queries", "raw_rows", "clean_observations", "distinct_aircraft", "observed_utc_dates",
                  "type_join_match_pct", "type_join_aircraft_match_pct", "unknown_category_pct", "coverage_gaps",
                  "coverage_missing_hours", "coverage_successful_slots", "coverage_expected_slots",
+                 "coverage_planned_slots", "coverage_pct", "coverage_valid_days", "coverage_excluded_hours",
                  "wind_median_9_11km_kmh", "wind_share_of_ground_speed_pct", "wind_observations_9_11km",
                  "scatter_sample_n", "title_map_sample_n", "neighbour_buffer_airports",
                  "neighbour_buffer_removed_rows"]
@@ -37,7 +38,8 @@ class PresentationFiguresTests(unittest.TestCase):
             (root / "data/raw" / folder).mkdir(parents=True)
         (root / "config.json").write_text(json.dumps(with_cleaning(
             {"bbox": BBOX, "airport_idents": ["TEST"], "max_age_seconds": 60, "near_km": 30, "far_km": 60,
-             "interval_seconds": 300, "require_current_bbox": True, "metadata_file": "", "metadata_sha256": ""})))
+             "interval_seconds": 300, "require_current_bbox": True, "metadata_file": "", "metadata_sha256": "",
+             "collection_windows": [{"name": "window_1", "start_utc": iso(T0), "end_utc": iso(T0 + 1200)}]})))
         pd.DataFrame({"ident": ["TEST"], "name": ["Test"], "iata_code": ["TST"], "latitude_deg": [47.],
                       "longitude_deg": [8.], "elevation_ft": [100.]}).to_csv(root / "data/raw/airports/a.csv",
                                                                              index=False)
@@ -55,8 +57,6 @@ class PresentationFiguresTests(unittest.TestCase):
                            "params": {**BBOX, "extended": 1}, "attempted_at_utc": iso(T0 + 600),
                            "retrieved_at_utc": iso(T0 + 600), "status": 503, "outcome": "failure"})
         (root / "data/raw/manifest.jsonl").write_text("".join(json.dumps(e) + "\n" for e in entries))
-        (root / "data/raw/main_schedule.json").write_text(json.dumps(
-            {"start_utc": iso(T0), "end_utc": iso(T0 + 1200), "interval_seconds": 300, "days": 1}))
         if with_weather:
             first = pd.Timestamp(T0, unit="s").floor("h")
             hours = [f"{first + pd.to_timedelta(h, unit='h'):%Y-%m-%dT%H:%M}" for h in (0, 1)]
@@ -89,6 +89,7 @@ class PresentationFiguresTests(unittest.TestCase):
                 self.assertEqual((value["coverage_gaps"], value["coverage_expected_slots"],
                                   value["coverage_successful_slots"]), ("1", "4", "2"))
                 self.assertAlmostEqual(float(value["coverage_missing_hours"]), 0.2)
+                self.assertEqual((value["coverage_pct"], value["coverage_excluded_hours"]), ("50.0", "0.0"))
                 self.assertEqual(value["unknown_category_pct"], "100.0")
                 self.assertEqual((value["scatter_sample_n"], value["title_map_sample_n"]), ("6", "6"))
                 if with_weather:
@@ -106,13 +107,15 @@ class PresentationFiguresTests(unittest.TestCase):
         entries = [{"source_url": "https://opensky-network.org/api/states/all", "params": BBOX,
                     "attempted_at_utc": iso(t), "retrieved_at_utc": iso(t), "status": 200, "outcome": "success",
                     "path": "x", "state_count": 1} for t in (T0, T0 + 300)]
-        schedule = {"end_utc": iso(T0 + 86400)}
-        summary, note = figures.coverage_gaps(entries, {"bbox": BBOX, "interval_seconds": 300}, schedule,
-                                              now=pd.Timestamp(T0 + 7200, unit="s", tz="UTC"))
-        self.assertEqual((summary["expected_slots"], summary["gaps"]), (2, 0))
-        self.assertIn("still running", note)
+        config = {"bbox": BBOX, "interval_seconds": 300,
+                  "collection_windows": [{"name": "w", "start_utc": iso(T0), "end_utc": iso(T0 + 86400)}]}
+        coverage, note = figures.coverage_gaps(entries, config, now=pd.Timestamp(T0 + 7200, unit="s", tz="UTC"))
+        total = coverage["summary"].set_index("window").loc["total"]
+        self.assertEqual((total.valid_slots, total.gaps), (2, 0))
+        self.assertIn("running", note)
         old_box = [{**entries[0], "params": {**BBOX, "lomin": 5.8}}]
-        self.assertIsNone(figures.coverage_gaps(old_box, {"bbox": BBOX}, schedule)[0])
+        self.assertIsNone(figures.coverage_gaps(old_box, config)[0])
+        self.assertIsNone(figures.coverage_gaps(entries, {"bbox": BBOX})[0])
 
     def test_circle_radius_is_in_kilometres(self):
         for radius in (30, 60):

@@ -9,6 +9,7 @@ Confirmed: aircraft movements; three students; six or more weeks.
 | 2026-11-12 | Aircraft category by typecode (7 fixed categories incl. Unbekannt), frozen before inspecting main-collection results; metadata pinned to the 2025-08 complete dump | Lecturer wants the category central; old mapping was too coarse | Matteo (proposal), to be acknowledged by all | See «Aircraft metadata version and aircraft category» below, issue #12 |
 | 2026-11-17 | Cleaning order, plausibility thresholds, buffer around 10 neighbouring airports (15 km, up to 3,000 m above the airport, exclude), flight phase ±2.5 m/s, altitude geo else baro | Review 15.11. (H2, H4, M3, NEU-3); CC-10 | Matteo (proposal), **proposed, to be acknowledged by the group** | See «Cleaning stages, plausibility thresholds, …» below, issue #13 |
 | 2026-11-17 | Model specification: altitude knot at 3,000 m, flight phase as control, OLS interaction test with cluster-robust SE, models 0/A–D/RF on all three zones, leakage demo | Slides 9 and 11; review 15.11. (K3, H1, H3, M5); CC-8, CC-9 | Matteo (proposal), **proposed, to be acknowledged by the group** | See «Model specification for the research question» below, issues #18, #19 |
+| 2026-11-28 | Two collection windows (12.11.–26.11. and 28.11.–02.12.2026); 23.11. 08:00 → 26.11. 18:30 UTC excluded | Collector stuck in DarkWake after a power outage: only sparse, time-biased snapshots | Matteo (proposal), **proposed, to be acknowledged by the group** | See «Two collection windows, sleep period excluded» below, issues #4, #15 |
 | Pending | 30/60 km cutoffs and freshness rule | Freeze before inspecting final results | All | Pilot review |
 | Pending | Analysis date rule for exploratory correlation | Avoid selecting a date for a desired p-value | Student C | Pending |
 | Pending | SQLite plus optional PostgreSQL | Resolve conflicting minimum and bonus wording | All | Pending |
@@ -127,3 +128,16 @@ The ground filter now runs before the required-field check. Before, ground repor
 | R² | Not compared between zones (only RMSE/MAE in km/h) | The spread of speeds differs by zone, so the same error gives a different R² |
 | Software | `statsmodels` 0.14.6 (+ `patsy` 1.0.3) in `requirements.txt` and the lockfile | 0.15 adds another dependency (`formulaic`); 0.14.6 runs on Python 3.10–3.13 |
 
+## Two collection windows, sleep period excluded — 28 November 2026 (CC-13, #4, #15)
+
+**Status: Proposed 28.11.2026 by Matteo, to be acknowledged by the group.** Fixed before any result of the main collection was inspected.
+
+| Item | Proposal | Reason |
+|---|---|---|
+| Windows | `collection_windows` in `config.json`: window 1 = 12.11. 18:30 → 26.11. 18:30 UTC, window 2 = 28.11. 15:00 → 02.12. 15:00 UTC | Window 1 has only about 10.5 regular days; window 2 adds 4 days, about 14.5 clean days in total |
+| Excluded period | `excluded_periods`: 23.11. 08:00 → 26.11. 18:30 UTC. Boundary checked in the manifest: last regular snapshot 07:55:00 UTC, first irregular 08:03:48 UTC | In DarkWake the collector produced 16–24 snapshots per day, always at similar hours (see `COLLECTION.md`, «Lessons learned»). They are time-biased, not a random sample of the day |
+| Snapshots outside every window | Excluded and counted (`snapshots_outside_windows`) | Test runs before or between windows are not part of the planned sample |
+| Coverage | Computed from the windows minus the excluded period, per window and in total; excluded time is its own item with the reason, not a gap | `main_schedule.json` only knows the newest window |
+| Alternative | Use window 1 only (about 10.5 days, one contiguous period) | Simpler, no break between periods; but fewer days and a shorter test period for the day split |
+
+Effect on window 1 (`prepare.py`, 28.11.): 85 snapshots and 7,961 raw rows excluded; 171,566 clean observations instead of 176,680. The day split «later days» is unchanged in code; with both windows its test period is almost only window 2 (see CHANGELOG_MATTEO.md, CC-13).

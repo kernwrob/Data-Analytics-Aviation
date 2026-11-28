@@ -69,10 +69,13 @@ def main():
         shutil.copytree(ROOT / folder, package / folder, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".ipynb_checkpoints"))
     for name in ("config.json", "requirements.txt", "requirements-lock.txt", "README.md", "PROJECT_PLAN.md"):
         shutil.copy2(ROOT / name, package / name)
-    for name in ("collection_control.jsonl", "main_schedule.json"):
-        path = ROOT / "data/raw" / name
+    # Schedules of every collection window (CC-13): main_schedule.json points to the newest window only,
+    # older windows are kept as main_schedule_<window>.json.
+    for path in [ROOT / "data/raw/collection_control.jsonl", *sorted((ROOT / "data/raw").glob("main_schedule*.json"))]:
         if path.exists():
-            shutil.copy2(path, package / "data/raw" / name)
+            shutil.copy2(path, package / "data/raw" / path.name)
+    if (ROOT / "data/raw/schedules").is_dir():
+        shutil.copytree(ROOT / "data/raw/schedules", package / "data/raw/schedules")
     evidence = package / "provenance"
     evidence.mkdir()
     for name in ("schedule.json", "stop.json", "coverage_summary.json", "task-before-stop.xml", "task_verification.json"):
