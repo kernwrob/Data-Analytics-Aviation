@@ -3,6 +3,7 @@
 Type: team
 Todo list: Data Analytics
 Board: none
+Notion history: https://app.notion.com/p/4169c8c5db4c814285d3f50d554217ea (Chronik: https://app.notion.com/p/4169c8c5db4c8112b18ff71e1634ccba)
 
 ## Project
 
@@ -27,7 +28,9 @@ grading criteria and status per criterion: `docs/ROADMAP_5.5.md`. Decisions: `do
 - Per task: one row in `docs/AI_USAGE_LOG.csv` and one entry in `docs/CHANGELOG_MATTEO.md`.
 - The collector Mac (user `Sammler`) is never changed from an analysis session.
 
-## Current status
+## Current status / next steps
 
-2026-11-28: CC-13 done locally (two collection windows, DarkWake period 23.11. 08:00 to 26.11. 18:30 UTC excluded).
-Window 2 is being collected from 28.11. 15:00 to 02.12. 15:00 UTC; all results so far are preliminary (window 1 only).
+- 2026-11-28: CC-13 (two windows, DarkWake 23.11. 08:00–26.11. 18:30 UTC excluded), CC-4, CC-11, CC-12, CC-5, CC-6 done; all notebooks run on window 1.
+- Preliminary results in `docs/RESULTS_PRELIMINARY.md`; hypothesis 1 depends on the neighbour buffer (CC-12).
+- Window 2 is collected until 02.12. 15:00 UTC; then follow `docs/ROADMAP_5.5.md`, section 7 (rsync, wind, prepare, all notebooks).
+- Not pushed yet: commits e4e3e47..HEAD on `matteo/Data-Analytics-Aviation`; group decisions open (issue for the day split).
