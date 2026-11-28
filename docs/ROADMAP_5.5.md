@@ -1,6 +1,6 @@
 # Roadmap zur Note 5.5–6
 
-Stand: 11. November 2026, **aktualisiert am 12. November 2026** nach dem Projekt-Review (`docs/REVIEW_2026-11-12.md`) und dem Start der Hauptsammlung. Branch `matteo/Data-Analytics-Aviation`. Erstellt nach einer Durchsicht von Code, Notebooks, Tests und Doku gegen das Bewertungsraster in `docs/COURSE_EVALUATION.md`. Eine Note lässt sich nicht garantieren; diese Liste zeigt, wo die Punkte liegen und was dafür noch fehlt.
+Stand: 11. November 2026, aktualisiert am 12. November 2026 nach dem Projekt-Review (`docs/REVIEW_2026-11-12.md`), **zuletzt am 28. November 2026** nach dem ersten Lauf auf den echten Daten von Fenster 1 (CC-4, CC-5, CC-6, CC-11, CC-12, CC-13; vorläufige Zahlen in `docs/RESULTS_PRELIMINARY.md`). Branch `matteo/Data-Analytics-Aviation`. Erstellt nach einer Durchsicht von Code, Notebooks, Tests und Doku gegen das Bewertungsraster in `docs/COURSE_EVALUATION.md`. Eine Note lässt sich nicht garantieren; diese Liste zeigt, wo die Punkte liegen und was dafür noch fehlt.
 
 ## 1. Wo die Punkte liegen
 
@@ -10,38 +10,45 @@ Die Konzeptpräsentation (15.12., 10 Min., 8 Kriterien) ist separat bewertet. Ob
 
 ## 2. Stand pro Kriterium
 
-Legende: ✅ steht · 🟡 Code steht, Ergebnis fehlt · ❌ fehlt
+Legende: ✅ steht · 🟡 Code steht, Ergebnis fehlt oder ist vorläufig · ❌ fehlt. Alle Ergebnisse vom 28.11. sind **vorläufig** (nur Fenster 1) und werden nach dem 2.12. mit beiden Fenstern neu gerechnet (Abschnitt 7).
 
 ### Pflicht (9 Punkte)
 
 | # | Kriterium | Stand | Beleg im Repo | Was noch fehlt |
 |---|---|---|---|---|
 | 1 | Eigene Datensammlung per API | 🟡 | `src/collect.py`, Pilot 1.10., Mac-/Windows-Skripte. **Zwei Sammelfenster** auf dem alten MacBook: Fenster 1 12.11. 18:30 bis 26.11. 18:30 UTC (Ausschnitt am ersten Abend vergrössert, #47, #52), davon 23.11. 08:00 bis 26.11. 18:30 UTC wegen DarkWake nach Stromausfall ausgeschlossen; Fenster 2 28.11. 15:00 bis 2.12. 15:00 UTC. **CC-13 erledigt (28.11.):** Ausschluss mit Audit in `prepare.py`, Abdeckung pro Fenster (`presentation_figures.py`), Lessons learned in `COLLECTION.md`, Entscheid «proposed» in `DECISIONS.md` | Fenster 2 täglich überwachen (#4), nach dem 2.12. einfrieren und Abdeckung beider Fenster dokumentieren (#15), Entscheid durch die Gruppe bestätigen |
-| 2 | Integration ≥ 2 Quellen, dokumentiert | ✅/🟡 | OpenSky + OurAirports (räumlich), Flugzeug-Metadaten (Key-Join `icao24`), Wind (Zeit/Ort/Höhe); Audits mit Zeilen vor/nach | Kategorie über Typecode statt ICAO-Beschreibung (→ CC-7, #12), Bereinigung mit Audit (→ CC-10, #13), Audits auf den finalen Daten |
+| 2 | Integration ≥ 2 Quellen, dokumentiert | ✅ | OpenSky + OurAirports (räumlich), Flugzeug-Metadaten über Typecode (CC-7, Join 88.8 %), Wind (Zeit/Ort/Höhe, Match 100 %); Bereinigung mit Audit pro Stufe (CC-10), Ausschluss alter Ausschnitt und Schlafphase mit Audit (CC-13) | Audits auf beiden Fenstern nach dem 2.12.; Schwellen und Puffer durch die Gruppe bestätigen |
 | 3 | SQLite + SQL aus Python | ✅ | `prepare.py`, Views `observations_enriched`, `observations_with_wind`, SQL-Aggregationen in Notebook 01 | – |
-| 4 | Reiche EDA (Tabellen + Grafiken) | 🟡 | Notebook 01: Qualität, Abdeckung, Verteilungen, Höhe×Speed, Höhenbänder, Karte, Wind und Kategorie (CC-2 ✅) | Vergleich der drei Flughäfen, `vertical_rate`/Flugphase, Ausreisser (→ CC-10), EDA auf Hauptdaten (#16) |
-| 5 | Regression mit Frage über Standard-Vorhersage hinaus | 🟡 | Near/far-Vergleich, spätere Tage vs. andere Flugzeuge, Modellkette A–D | Interaktionstest Höhe × Zone und Flughafenvergleich mit p-Wert (→ CC-8, #19), Modellform an die Daten anpassen (→ CC-9, #18), Wind-Modell D sichtbar machen (→ CC-1) |
-| 6 | Evaluation mit Gütemassen | ✅ | MAE, RMSE, R² pro Gruppe, Baseline | Läuft erst ab 7 Sammeltagen (bewusste Sperre) |
-| 7 | Korrekte Interpretation | ❌ | Platzhalter in den Notebooks | Koeffiziententabellen (→ CC-8, CC-9), Interpretation als feste Phase KW 48 (#23), Notebooks als Bericht (#48), Walkthrough (#49) |
-| 8 | KI-Dokumentation inkl. Vor-/Nachteile | 🟡 | `docs/AI_USAGE_LOG.csv`, `docs/CHANGELOG_MATTEO.md` | Laufend nachführen; Einträge von Kevin und Robin; `docs/AI_REFLECTION.md` in eigenen Worten (#26) |
-| 9 | Material auf Moodle | ❌ | `src/export_data.py` (datierter, geprüfter Export) | Notebooks mit Outputs + HTML, Probelauf durch Nicht-Autor, Nachweis-Matrix (#25, #29) |
+| 4 | Reiche EDA (Tabellen + Grafiken) | 🟡 | Notebook 01 läuft auf den echten Daten (28.11.): Qualität, Abdeckung, Verteilungen, Höhe×Speed, Höhenbänder, Flugphase pro Zone, Ausschlüsse pro Grund, Karte, Wind und Kategorie | Neu auf beiden Fenstern; Texte zu den Grafiken durch die Gruppe (#16, #48) |
+| 5 | Regression mit Frage über Standard-Vorhersage hinaus | 🟡 | OLS Höhe × Zone mit clustered SE (CC-8), Flughafen- und Kategorie-Variante, Modellkette 0/A–D/RF in km/h (CC-9), Sensitivität der Schwellen und des Puffers (CC-12); auf Fenster 1 gelaufen | Neu rechnen mit beiden Fenstern; Split «spätere Tage» entscheiden (Test = Fenster 2 und/oder Split in Fenster 1); Interpretation |
+| 6 | Evaluation mit Gütemassen | ✅ | MAE, RMSE, R² pro Split und Zone, Baseline, Bootstrap-KI über Flugzeuge, Leakage-Demo; auf Fenster 1 gelaufen | Neu mit beiden Fenstern |
+| 7 | Korrekte Interpretation | ❌ | Platzhalter in den Notebooks; Zahlen und als DRAFT markierte Beschreibungen in `docs/RESULTS_PRELIMINARY.md` | Interpretation durch die Gruppe nach dem 2.12. (#23): negative Interaktion unter 3'000 m, Abhängigkeit vom Puffer, Wind als grösster Gewinn, Leakage-Demo ohne Effekt; Notebooks als Bericht (#48), Walkthrough (#49) |
+| 8 | KI-Dokumentation inkl. Vor-/Nachteile | 🟡 | `docs/AI_USAGE_LOG.csv` (inkl. was nicht funktioniert hat), `docs/CHANGELOG_MATTEO.md`, laufend bis 28.11. | Einträge von Kevin und Robin; `docs/AI_REFLECTION.md` in eigenen Worten (#26) |
+| 9 | Material auf Moodle | ❌ | `src/export_data.py` (datierter, geprüfter Export, friert seit CC-13 alle Zeitpläne ein) | Notebooks mit Outputs + HTML, Probelauf durch Nicht-Autor, Nachweis-Matrix (#25, #29) |
 
 ### Bonus (6 Punkte)
 
 | # | Kriterium | Stand | Was noch fehlt |
 |---|---|---|---|
-| 1 | Kreativität | 🟡 | Stark: Zerlegung der Grundgeschwindigkeit in **Flugzeug + Wind**, in der EDA sichtbar (CC-2 ✅), in den Modellen noch nicht (→ CC-1). Dazu eigene Typecode-Kategorien (→ CC-7), Leakage-Demo (→ CC-9), Sensitivität der Schwellen (→ CC-12, #50). |
+| 1 | Kreativität | ✅ (vorläufig) | Zerlegung der Grundgeschwindigkeit in Flugzeug + Wind (Modell D bringt den grössten Gewinn), eigene Typecode-Kategorien (CC-7), Leakage-Demo (CC-9), Sensitivität der Schwellen und des Puffers (CC-12), Tagesprofile im k-Means (CC-11). Muss im Video sichtbar erklärt werden. |
 | 2 | PostgreSQL o. ä. (kein SQLite) mit Joins/Aggregationen | ✅ (Vorbehalt) | Umgesetzt (CC-3 ✅: `src/postgres_mirror.py`, Notebook 04). Offen: zählt ein Mirror zusätzlich zu SQLite? Frage an Mario (#10, #22). |
 | 3 | Geografische Daten visualisiert | ✅ | Folium-Karte und Windkarte (CC-2 ✅). Optional: Residuen-Karte (#17). |
 | 4 | Chi², ANOVA oder Korrelation mit p-Wert | ✅ | Spearman steht. Seit 28.11. (CC-4 ✅): Kruskal-Wallis über Zonen innerhalb von Höhenbändern (Holm, ε²) und Chi² Kategorie × Zone (Cramér's V), je eine Zeile pro Flugzeug. |
 | 5 | k-Means zusätzlich | ✅ | Seit 28.11. (CC-11 ✅): standardisierte Merkmale auf Punktebene (Höhe, Speed, vertical_rate) und Profile pro Flugzeug und Tag (5 Merkmale), k = 2–6 mit Inertia und Silhouette, Kreuztabellen mit Kategorie, Zone und Flugphase. Interpretation durch die Gruppe offen. |
-| 6 | Öffentliches GitHub-Repo | 🟡 | Repo ist bereits **öffentlich**. Publishing-Check (→ CC-6), README, Lizenz, Datenquellen (#24, #51), URL auf die Folien. |
+| 6 | Öffentliches GitHub-Repo | 🟡 | Repo ist öffentlich; Publishing-Check ✅ (CC-6, `docs/PUBLISHING_CHECK.md`: keine Geheimnisse oder Daten in der Historie), README mit macOS-Setup und «Data sources and terms». Offen: Lizenz (Vorschlag MIT, Entscheid Robin/Gruppe), README-Status oben veraltet (Stand Pilot), URL auf die Folien (#24, #51). |
 
 ### Video (7 Punkte)
 
 Länge = 3 Personen × 5 Min. = **15 Minuten**. Alle sprechen, KI-Reflexion ist ein eigenes Kriterium, Code nur zeigen, wenn er etwas erklärt. Das ist reine Vorbereitungsarbeit und kommt bei den Issues dran.
 
 ## 3. Bereits umgesetzt
+
+**28. November 2026**
+
+- **CC-13:** zwei Sammelfenster, Schlafphase 23.11. 08:00 bis 26.11. 18:30 UTC ausgeschlossen (85 Snapshots), Abdeckung pro Fenster; Fenster 1 hat 99.7 % der gültigen Slots.
+- **Erster Lauf auf echten Daten** (Fenster 1, 171'566 Beobachtungen, 7'613 Flugzeuge, 12 Tage): Notebooks 01–04 ohne Fehler; Zahlen mit Quellen in `docs/RESULTS_PRELIMINARY.md`.
+- **CC-4** (Kruskal-Wallis pro Höhenband, Chi² Kategorie × Zone), **CC-11** (k-Means auf Punkten und Tagesprofilen), **CC-12** (Sensitivität Schwellen und Puffer), **CC-5** (Mac-Setup, Lockfile mit Markern), **CC-6** (Publishing-Check).
+- Tests: 114/114 grün.
 
 **12. November 2026**
 
@@ -70,6 +77,8 @@ Was ich am bestehenden Code geprüft und **für gut befunden** habe: Leakage-Sch
 4. **Die Forschungsfrage wird noch nicht direkt getestet** (kein Interaktionstest near/far, kein Flughafenvergleich). → CC-8 vor dem 19.11.
 5. **Interpretation unter Zeitdruck.** Sammlung bis 26.11., Analyse bis 30.11. Interpretation als feste Phase in KW 48 (#23), Notebooks parallel als Bericht schreiben (#48).
 6. **PostgreSQL-Bonus unsicher**, bis Mario antwortet (#10).
+7. **Hypothese 1 hängt am Puffer um die Nachbarflughäfen** (CC-12, vorläufig): mit Puffer ist die Interaktion unter 3'000 m negativ (Folie 11 erwartete positiv), ohne Puffer etwa 0. Das muss in der Interpretation und im Video offen gezeigt werden.
+8. **Split «spätere Tage»**: mit beiden Fenstern ist die Testmenge praktisch Fenster 2. Gruppe entscheidet vor dem Neu-Rechnen (CHANGELOG, CC-13).
 
 ## 5. Aufträge für Claude Code
 
@@ -101,7 +110,7 @@ Die Notebooks verweigern Modelle bei weniger als 7 Sammeltagen. Bis dahin Notebo
 
 > Das Repo ist bereits öffentlich. Prüfe es deshalb sofort: Suche in der gesamten Git-Historie nach Zugangsdaten, Tokens, E-Mail-Adressen und privaten Pfaden (`git log -p`, z. B. mit `gitleaks`, falls installiert) und liste Funde auf, ohne die Historie umzuschreiben. Prüfe, dass `data/`, `outputs/`, `exports/` und `.DS_Store` ignoriert werden und keine solche Datei in der Historie liegt. Schlage eine Lizenz und einen kurzen Abschnitt «Data sources and terms» für die README vor (OpenSky, OurAirports, Open-Meteo CC BY 4.0). Ergebnis als Bericht `docs/PUBLISHING_CHECK.md`.
 
-### CC-7 · Flugzeugkategorie über Typecode + Filter alter Ausschnitt — passt zu #12, #52 · **als Nächstes**
+### CC-7 · Flugzeugkategorie über Typecode + Filter alter Ausschnitt — passt zu #12, #52 · ✅ erledigt 12.11. (84e3547)
 
 > Ausführlicher Auftrag: `Prompt/Claude_Code_Prompt_CC-7_Kategorie.md` (ausserhalb des Repos). Kurz: aktuelle OpenSky-Metadaten laden und als neue gepinnte Version dokumentieren; eigene Tabelle `data/reference/typecode_category.csv` mit den Kategorien Kurzstrecke, Regionaljet, Langstrecke, Turboprop, Business-Jet, Sonstige, Unbekannt; Reihenfolge Typecode → ICAO-Beschreibung → Unbekannt; ADS-B-Kategorie nur als Kreuzcheck; nicht gemappte Typecodes mit Anzahl; in `prepare.py` Snapshots mit altem Kartenausschnitt ausschliessen und im Audit zählen. Schema vor dem Blick auf Resultate in `DECISIONS.md` einfrieren.
 
@@ -128,3 +137,18 @@ Die Notebooks verweigern Modelle bei weniger als 7 Sammeltagen. Bis dahin Notebo
 ## 6. Später, mit den Issues
 
 Nicht-Code-Arbeit, als Issues geplant: Sammlung überwachen und einfrieren (#4, #15), Daten teilen (#14), Wind für alle Sammeltage holen nach dem 26.11. (#22), Konzeptpräsentation am 15.12. (Kevin, #6–#9, #11; offene Punkte und Platzhalter nach Sammelende: `presentation/KONZEPT_OFFENE_PUNKTE.md`), Fragen an Mario (#10), Interpretation (#23), Notebooks als Bericht (#48), Walkthrough (#49), KI-Reflexion (#26), Repo aufräumen (#51), Video und Moodle (#27–#29).
+
+## 7. Was nach dem 2.12. noch zu tun ist
+
+Stand 28.11.2026. Reihenfolge einhalten; jeder Schritt baut auf dem vorherigen auf. Alles bis Schritt 6 ist Neu-Rechnen ohne neue Methodik.
+
+1. **Fenster 2 holen** (Matteo, nach 2.12. 15:00 UTC): letzte Prüfung am Sammel-Mac (`scripts/collection_mac.sh status`, Snapshots pro Tag, «Entering Sleep»), Zeile im `COLLECTION_LOG.md`, dann `rsync` von `data/raw/` auf den Analyse-Mac (im macOS-Terminal). Startzeit von Fenster 2 im Manifest prüfen (erster Snapshot vs. `start_utc` 15:00 in `config.json`).
+2. **Wind 28.11.–2.12.** holen: `python src/weather.py fetch`.
+3. **`python src/prepare.py`**: Audit prüfen (Ausschluss Schlafphase, Fenster, Typ-Join, Wind-Match); dann `python src/postgres_mirror.py`.
+4. **Alle Notebooks 01–04 neu** (frische Ausgabe, Outputs vor jedem Commit leeren) und **`python src/presentation_figures.py`** (Abdeckung beider Fenster, Zahlen B1–B15).
+5. **Daten einfrieren:** `python src/export_data.py`, Paket in den geschützten Gruppenordner (#14, #15).
+6. **`docs/RESULTS_PRELIMINARY.md` neu** mit beiden Fenstern (oder durch `RESULTS.md` ersetzen) und die Unterschiede zu Fenster 1 nennen.
+7. **Entscheide der Gruppe vorher bzw. jetzt** (alle «Proposed» in `DECISIONS.md` und `CHANGELOG_MATTEO.md`): zwei Fenster + Ausschluss, Split «spätere Tage» (Test = Fenster 2 und/oder Split in Fenster 1), Schwellen/Puffer/Knick (CC-10, CC-8), Entscheide aus CC-4 und CC-11, Analysetag für die explorative Korrelation, Lizenz.
+8. **Interpretation durch die Gruppe** (#23): Platzhalter in den Notebooks 02 und 03 füllen (Hypothese 1 inkl. Puffer-Abhängigkeit, Hypothese 2, Leakage-Demo, Gruppentests, Cluster, Sensitivität); DRAFT-Texte aus `RESULTS_PRELIMINARY.md` prüfen, nicht übernehmen.
+9. **Folien-Platzhalter B1–B15** in `presentation/KONZEPT_OFFENE_PUNKTE.md` aus `outputs/tables/presentation_numbers.csv` und den neuen Grafiken füllen (Konzeptpräsentation 15.12.).
+10. **Restliche Punkte:** README-Status oben aktualisieren, Windows-Probelauf des Lockfiles (Kevin/Robin), KI-Reflexion (#26), Notebooks als Bericht (#48), Walkthrough (#49), Moodle-Paket (#25, #29), Video (#27, #28).

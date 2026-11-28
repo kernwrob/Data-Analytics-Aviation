@@ -767,3 +767,27 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 1. Lizenz MIT? Entscheiden muss Robin als Repo-Owner. Mit welchen Namen im Copyright?
 2. Stellt jede Person für künftige Commits die GitHub-No-Reply-Adresse ein? (Anleitung im Bericht.)
 3. Soll die IP in den aktuellen Doku-Dateien durch `<collector-ip>` ersetzt werden?
+
+---
+
+## Phase G – Abschluss 28.11.: Roadmap nachgeführt
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- `docs/ROADMAP_5.5.md`:
+  - Stand aller Pflicht- und Bonuskriterien nachgeführt (✅/🟡/❌), mit dem Hinweis, dass alle Ergebnisse vom 28.11. vorläufig sind.
+  - CC-7 als erledigt markiert. Es stand noch auf «als Nächstes».
+  - Eintrag «28. November 2026» unter «Bereits umgesetzt».
+  - Zwei neue Risiken: Hypothese 1 hängt am Puffer, und der Split «spätere Tage» testet praktisch nur Fenster 2.
+  - Neuer Abschnitt 7 «Was nach dem 2.12. noch zu tun ist» mit 10 Schritten in fester Reihenfolge.
+
+**Warum:** Damit die Gruppe auf einen Blick sieht, was steht, was vorläufig ist und was nach dem 2.12. in welcher Reihenfolge zu tun ist.
+
+**Geänderte Dateien und Funktionen:** `docs/ROADMAP_5.5.md`, Logs.
+
+**Wie getestet:** Jede geänderte Zeile gegen die Commits und die Doku dieser Session gelesen. 114/114 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** keine.
+
+**Offene Fragen an die Gruppe:** siehe Abschnitt 7, Schritt 7 der Roadmap (alle «Proposed»-Entscheide).
