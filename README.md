@@ -65,6 +65,17 @@ With a dated data export (see `docs/COLLABORATION.md`) or a read-only copy of th
 
 If `rsync` or `ssh` to the collector reports `No route to host` from the VS Code terminal, run it in the macOS Terminal app instead: VS Code may lack the macOS permission «Local Network».
 
+## Data sources and terms
+
+The repository contains code and documentation only; collected data stay outside Git (see `docs/SHARING.md`).
+
+- **OpenSky Network** state vectors (`/states/all`): used under the [OpenSky terms of use](https://opensky-network.org/about/terms-of-use) for non-profit research and education; redistribution of the raw data is restricted. Cite: M. Schäfer, M. Strohmeier, V. Lenders, I. Martinovic, M. Wilhelm (2014), *Bringing up OpenSky: A large-scale ADS-B sensor network for research*, IPSN 2014.
+- **OpenSky aircraft database** (type and model per `icao24`, version pinned in `config.json`): supplied without a license and outside the general terms; not redistributed (`docs/METADATA.md`).
+- **OurAirports** airport file: [public domain](https://ourairports.com/data/), credited although not required.
+- **Open-Meteo** Historical Forecast API (modelled wind, `docs/WEATHER.md`): data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); attribution «Weather data by Open-Meteo.com».
+
+A license for the code is proposed in `docs/PUBLISHING_CHECK.md` and still to be decided by the group.
+
 ## Contents
 
 - `PROJECT_PLAN.md`: recommended question, alternative aircraft questions, grading map, timeline, roles, risks, completion criteria.

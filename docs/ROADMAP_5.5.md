@@ -97,7 +97,7 @@ Die Notebooks verweigern Modelle bei weniger als 7 Sammeltagen. Bis dahin Notebo
 
 > Die README beschreibt nur Windows. Ergänze einen Abschnitt «Local setup (macOS)» mit `python3.13 -m venv .venv`, Installation aus `requirements-lock.txt` mit `pywinpty` ausgeschlossen (siehe Phase 0 in `docs/CHANGELOG_MATTEO.md`) und den Befehlen `src/weather.py fetch` und `src/prepare.py`. Kläre die offene Frage aus Phase 0: plattformabhängige Pakete (`pywinpty`, `appnope`, `pexpect`, `ptyprocess`) mit Umgebungsmarkern ins Lockfile aufnehmen, sodass dieselbe Datei auf Windows und macOS installiert. Prüfe mit einer frischen venv.
 
-### CC-6 · Publishing-Check — passt zu #24, #51
+### CC-6 · Publishing-Check — passt zu #24, #51 · ✅ erledigt 28.11. (`docs/PUBLISHING_CHECK.md`: keine Zugangsdaten oder Daten in der Historie; E-Mail-Adressen in Commits und private IP des Sammlers gemeldet; Lizenz MIT vorgeschlagen, Entscheid offen; README «Data sources and terms»)
 
 > Das Repo ist bereits öffentlich. Prüfe es deshalb sofort: Suche in der gesamten Git-Historie nach Zugangsdaten, Tokens, E-Mail-Adressen und privaten Pfaden (`git log -p`, z. B. mit `gitleaks`, falls installiert) und liste Funde auf, ohne die Historie umzuschreiben. Prüfe, dass `data/`, `outputs/`, `exports/` und `.DS_Store` ignoriert werden und keine solche Datei in der Historie liegt. Schlage eine Lizenz und einen kurzen Abschnitt «Data sources and terms» für die README vor (OpenSky, OurAirports, Open-Meteo CC BY 4.0). Ergebnis als Bericht `docs/PUBLISHING_CHECK.md`.
 

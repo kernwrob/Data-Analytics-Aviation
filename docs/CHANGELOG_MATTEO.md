@@ -735,3 +735,35 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 
 **Offene Fragen an die Gruppe:**
 1. Kann Kevin oder Robin auf Windows einmal `python -m pip install -r requirements-lock.txt` in einer frischen venv und danach die Tests laufen lassen?
+
+---
+
+## Phase F (2/2) – CC-6: Publishing-Check (Issues #24, #51)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Neuer Bericht `docs/PUBLISHING_CHECK.md` (Englisch). Die ganze Git-Historie aller Branches ist geprüft, aber **nicht umgeschrieben**. Die Funde sind maskiert, weil der Bericht selbst öffentlich ist.
+- README: neuer Abschnitt «Data sources and terms» zu OpenSky (Nutzungsbedingungen, Zitat Schäfer et al. 2014), OpenSky-Flugzeugdatenbank (ohne Lizenz), OurAirports (Public Domain) und Open-Meteo (CC BY 4.0).
+
+**Warum:** Das Repo ist schon öffentlich. Bevor wir es als Bonus-Punkt «öffentlicher Code» angeben, muss klar sein, dass keine Zugangsdaten, Rohdaten oder Flugzeugkennungen drinliegen.
+
+**Geänderte Dateien und Funktionen:** `docs/PUBLISHING_CHECK.md` (neu), `README.md`, `docs/ROADMAP_5.5.md`, Logs.
+
+**Wie getestet:**
+- `gitleaks` über alle Branches: keine Lecks.
+- Eigene Mustersuche über alle Diffs: E-Mail, Pfade, private IPs, Passwörter und Tokens, Datenbank-URLs.
+- Autor-Adressen aller Commits, alle Dateipfade der Historie, Cell-Outputs jeder Notebook-Version.
+- 114/114 Tests grün (kein Code geändert).
+
+**Ergebnis:**
+- **Keine** Zugangsdaten, keine Daten- oder SQLite-Dateien und keine Notebook-Outputs in der Historie.
+- **E-Mail-Adressen in den Commit-Metadaten:** deine private Gmail-Adresse (37 Commits) und eine ZHAW-Adresse (1 Commit). Das lässt sich ohne Umschreiben nicht entfernen, aber für die Zukunft vermeiden.
+- **Private IP des Sammel-Macs** in vier Doku-Dateien. Geringes Risiko, weil sie nur im Heimnetz gilt.
+- Eine alte `.DS_Store` (am 11.11. hinzugefügt und wieder entfernt) mit harmlosen Finder-Einstellungen.
+- **Lizenz-Vorschlag:** MIT für den Code, keine Lizenz für die Daten. Die `LICENSE`-Datei habe ich **nicht** angelegt.
+
+**Offene Fragen an die Gruppe:**
+1. Lizenz MIT? Entscheiden muss Robin als Repo-Owner. Mit welchen Namen im Copyright?
+2. Stellt jede Person für künftige Commits die GitHub-No-Reply-Adresse ein? (Anleitung im Bericht.)
+3. Soll die IP in den aktuellen Doku-Dateien durch `<collector-ip>` ersetzt werden?
