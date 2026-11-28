@@ -78,7 +78,8 @@ TABLES = {
         "foreign_keys": [(["icao24", "time_position"], "observations", ["icao24", "time_position"])],
         "required": False},
     "integration_audit": {
-        "columns": {"stage": TEXT, "rows": INTEGER, "lost": DOUBLE, "unmatched": DOUBLE, "gained": DOUBLE},
+        "columns": {"stage": TEXT, "rows": INTEGER, "lost": DOUBLE, "unmatched": DOUBLE, "gained": DOUBLE,
+                    "reason": TEXT},
         "primary_key": [], "foreign_keys": [], "required": False},
     "missing_fields_audit": {
         "columns": {"column_name": TEXT, "missing_all_rows": INTEGER, "missing_airborne_rows": INTEGER,
@@ -88,7 +89,9 @@ TABLES = {
         "columns": {"require_current_bbox": SMALLINT, "snapshots_total": INTEGER, "rows_total": INTEGER,
                     "snapshots_kept": INTEGER, "rows_kept": INTEGER, "snapshots_old_bbox": INTEGER,
                     "rows_old_bbox": INTEGER, "snapshots_missing_manifest": INTEGER,
-                    "rows_missing_manifest": INTEGER},
+                    "rows_missing_manifest": INTEGER, "snapshots_outside_windows": INTEGER,
+                    "rows_outside_windows": INTEGER, "snapshots_excluded_period": INTEGER,
+                    "rows_excluded_period": INTEGER, "excluded_period_reasons": TEXT},
         "primary_key": [], "foreign_keys": [], "required": False},
     "category_audit": {
         "columns": {"aircraft_category": TEXT, "category_source": TEXT, "observations": INTEGER,

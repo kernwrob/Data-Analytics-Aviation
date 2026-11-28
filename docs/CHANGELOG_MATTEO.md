@@ -420,3 +420,85 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 3. Zweiter Knick: Wer schaut nach dem 26.11. die Residuen-Grafik `ols_residuals_by_altitude.png` an und entscheidet, **bevor** wir die Ergebnisse interpretieren?
 4. Mindestens 20 Flugzeuge pro Kategorie bzw. Flughafen in den Varianten: passt die Schwelle?
 5. Kann jemand mit Python 3.10 oder 3.11 (Windows) einmal `python -m unittest discover -s tests` laufen lassen?
+
+---
+
+## CC-13 – Zwei Sammelfenster, Ausschluss der Schlafphase, Coverage pro Fenster
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- `config.json`: neu `collection_windows` (Fenster 1: 12.11. 18:30 bis 26.11. 18:30 UTC, Fenster 2: 28.11. 15:00 bis 2.12. 15:00 UTC) und `excluded_periods` (23.11. 08:00 bis 26.11. 18:30 UTC, mit Grund).
+- `prepare.py`: Snapshots ausserhalb aller Fenster oder in einem ausgeschlossenen Zeitraum werden ausgeschlossen und gezählt, genau wie der alte Kartenausschnitt. Massgebend ist das Feld `time` des Snapshots.
+- Neue Audit-Spalten in `snapshot_bbox_audit` (`snapshots/rows_outside_windows`, `snapshots/rows_excluded_period`, `excluded_period_reasons`) und zwei neue Stufen mit Grund in `integration_audit` (`collection_windows`, `excluded_periods`).
+- Abdeckung: `collection_coverage.window_coverage` rechnet pro Fenster und total. Ausgegeben werden geplante, ausgeschlossene, gültige und erfolgreiche Slots, Abdeckung in %, gültige Tage, Lücken und die ausgeschlossene Zeit mit Grund.
+- `presentation_figures.py` liest dafür nicht mehr `main_schedule.json`, sondern `config.json`. Neue Tabellen: `collection_coverage_windows.csv`, `collection_gaps.csv`, `collection_excluded_time.csv`. Neue Zahlen: `coverage_planned_slots`, `coverage_pct`, `coverage_valid_days`, `coverage_excluded_hours`.
+- `export_data.py` friert zusätzlich `main_schedule_fenster1.json` und `data/raw/schedules/` ein.
+- PostgreSQL-Spiegel: Schema um die neuen Audit-Spalten ergänzt.
+- Skripte:
+  - `setup_sammler_mac.sh` setzt `pmset -a … standby 0 powernap 0` statt `pmset -c`.
+  - `collection_mac.sh status` warnt bei «Entering Sleep» in den letzten 24 h im `pmset -g log`.
+- Doku:
+  - `COLLECTION.md`: «Lessons learned: power outage and DarkWake»
+  - `DECISIONS.md`: Entscheid «proposed»
+  - `COLLECTION_LOG.md`: neue Kopfzeile, Zeile 28.11., Korrektur-Notiz zum 23.11.
+  - `KONZEPT_OFFENE_PUNKTE.md`: B8 und B12
+  - `ROADMAP_5.5.md`
+
+**Warum:** Nach dem Stromausfall vom 23.11. lief der Sammel-Mac nur im DarkWake und machte 16–24 Snapshots pro Tag, immer zu ähnlichen Uhrzeiten. Diese Snapshots sind zeitlich verzerrt und würden bestimmte Tageszeiten übergewichten. Die alte Coverage kannte nur das neueste Fenster.
+
+**Geänderte Dateien und Funktionen:**
+- `config.json`
+- `src/prepare.py`: `utc_periods`, `in_periods`, `time_status`, `select_snapshots`, `snapshot_stages`, `main`
+- `src/collection_coverage.py`: `missing_runs`, `window_coverage`
+- `src/presentation_figures.py`: `coverage_gaps`, `presentation_numbers`, `main`
+- `src/export_data.py`: `main`
+- `src/postgres_mirror.py`: `TABLES`
+- `scripts/setup_sammler_mac.sh`, `scripts/collection_mac.sh`
+- Tests: `tests/test_collection_windows.py` (neu), `tests/test_coverage_and_models.py`, `tests/test_presentation_figures.py`
+- Doku wie oben
+
+**Wie getestet:**
+- 98/98 Unit-Tests grün. Davon 9 neu:
+  - Zeitgrenzen halboffen
+  - Snapshots vor, in und nach dem Ausschluss sowie zwischen den Fenstern
+  - zwei synthetische Fenster mit Ausschluss, laufendem und noch nicht begonnenem Fenster
+  - Snapshot genau an einer Periodengrenze, Snapshot ohne `time`
+- `code-reviewer`-Subagent: keine blockierenden Fehler. Behoben: klare Fehlermeldung bei Snapshot ohne `time`, `now` ohne Zeitzone, leere statt `nan` bei `coverage_pct`, Zeitpläne im Export per Muster `main_schedule*.json`, `pmset -g log` darf im Status fehlschlagen. Dokumentiert statt geändert: Coverage zählt nach Slot (5 s vor bis 90 s nach dem Slot), `prepare.py` nach Snapshot-Zeit; an einer Grenze kann das um einen Snapshot abweichen.
+- Grenze im Manifest geprüft: letzter regulärer Snapshot 23.11. 07:55:00 UTC, erster unregelmässiger 08:03:48 UTC.
+- `prepare.py` und `presentation_figures.py` auf Fenster 1 gelaufen. Beide zählen 85 ausgeschlossene Snapshots.
+- Die Sleep-Prüfung (awk auf `pmset -g log`) ist auf dem Analyse-Mac getestet, **nicht** auf dem Sammel-Mac (der wurde nicht angefasst).
+- `export_data.py` wurde nicht ausgeführt, weil es alle Rohdaten kopieren würde.
+
+**Auswirkung auf Daten/Ergebnisse:**
+- Fenster 1:
+  - 85 Snapshots bzw. 7'961 Rohzeilen ausgeschlossen
+  - **171'566** bereinigte Beobachtungen (vorher 176'680), 7'613 Flugzeuge
+  - 12 UTC-Daten (12.11.–23.11., beide Randtage nur teilweise)
+  - Typ-Join 88.8 %, Wind-Match 100 %
+- Coverage Fenster 1:
+  - 4'032 geplante Slots, davon 990 ausgeschlossen (82.5 h)
+  - 3'042 gültig, 3'032 erfolgreich = **99.7 %**
+  - 10.6 gültige Tage
+  - Einzige Lücke: 12.11. 18:30–19:20 UTC (10 Snapshots mit dem alten Kartenausschnitt, #52)
+- Fenster 2 ist lokal noch nicht vorhanden. Es wird nach dem 2.12. automatisch mitgezählt.
+
+**Split «spätere Tage» (nur Bericht, nichts geändert):** `split_by_date` in `src/model_comparison.py` (Notebook 02 importiert ihn) sortiert die *beobachteten* UTC-Daten und nimmt die ersten 70 % (`int(n × 0.7)`) als Training. Die Lücke 23.11.–28.11. ist für den Split unsichtbar, weil dort keine Daten mehr sind.
+- **Jetzt (nur Fenster 1, 12 Daten):** Training 12.–19.11. (8 Daten), Test 20.–23.11. (4 Daten, davon der 23.11. nur bis 07:55 UTC).
+- **Nach dem 2.12. (17 Daten):** Training 12.–22.11. (11 Daten), Test 23.11. (Morgen) + 28.11.–2.12. (6 Daten). Der Test ist dann praktisch «Fenster 2».
+- Folgen:
+  - Der Test liegt 5 Tage nach dem Training.
+  - Er enthält nur die Wochentage Sa–Mi (28.11.–2.12.) plus den Montagmorgen 23.11.; Donnerstag und Freitag fehlen im Test.
+  - Der 23.11. (Montagmorgen) ist ein Teiltag.
+  - Für die Forschungsfrage («ungesehene Tage») ist das eher strenger als ein zusammenhängender Split, aber nicht sauber benannt.
+- **Empfehlung:** beides als Varianten zeigen.
+  - Hauptergebnis: «Test = Fenster 2» bewusst so benennen, weil es der härteste und ehrlichste Test für ungesehene Tage ist.
+  - Variante: Split nur innerhalb Fenster 1 (12.–19. vs. 20.–23.11.) als Robustheitscheck.
+  - Weichen die beiden stark voneinander ab, ist das selbst ein Ergebnis (Drift über die Zeit).
+  - Die Umsetzung wäre ein kleiner Parameter in `split_by_date`. Sie kommt erst nach dem Entscheid der Gruppe.
+
+**Offene Fragen an die Gruppe:**
+1. Entscheid «Two collection windows, sleep period excluded» bestätigen (`DECISIONS.md`, «Proposed 28.11.2026»), oder die Alternative: nur die 10.5 Tage aus Fenster 1.
+2. Split «spätere Tage»: Test = Fenster 2 bewusst so benennen, Split nur innerhalb Fenster 1, oder beides als Varianten (Empfehlung: beides)?
+3. Soll die Lücke 12.11. 18:30–19:20 UTC (alter Ausschnitt) auf den Folien als Lücke zählen, oder der Start von Fenster 1 auf 19:20 UTC gelegt werden? (Vorschlag: so lassen, als «1 Lücke, 50 min» mit Grund.)
+4. Startzeit Fenster 2 prüfen, sobald die Daten da sind: `config.json` sagt 15:00 UTC, die launchd-Datei heisst `20261128T152325-main-mac.plist`. Kommt der erste Snapshot später, entsteht am Anfang eine falsche Lücke. Dann `start_utc` auf den ersten echten Slot setzen (als Doku-Korrektur, nicht nach Resultaten).

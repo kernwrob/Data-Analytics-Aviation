@@ -77,17 +77,19 @@ fi
 tail -n 1 data/raw/manifest.jsonl | .venv/bin/python -c "import json,sys; e=json.loads(sys.stdin.read()); print('  Letzter Eintrag:', e.get('source'), e.get('outcome'))"
 
 info "7/7  Energie-Einstellungen (braucht Admin-Passwort, optional)"
-read -r -p "  Ruhezustand am Netzteil deaktivieren und Neustart nach Stromausfall aktivieren? [j/N] " answer
+read -r -p "  Ruhezustand (Netz UND Akku) deaktivieren und Neustart nach Stromausfall aktivieren? [j/N] " answer
 if [ "${answer:-n}" = "j" ] || [ "${answer:-n}" = "J" ]; then
-    if sudo pmset -c sleep 0 disksleep 0 displaysleep 10 autorestart 1; then
-        ok "Gesetzt: kein Ruhezustand am Netzteil, Bildschirm aus nach 10 Min, Neustart nach Stromausfall"
+    # -a = alle Stromquellen: nach einem Stromausfall läuft der Mac auf Akku weiter (Lektion vom 23.11.2026).
+    # standby/powernap 0: kein Tiefschlaf und kein DarkWake, in dem der Sammler nur sporadisch läuft.
+    if sudo pmset -a sleep 0 disksleep 0 standby 0 powernap 0 displaysleep 10 autorestart 1; then
+        ok "Gesetzt: kein Ruhezustand (Netz und Akku), kein Standby/Power Nap, Bildschirm aus nach 10 Min, Neustart nach Stromausfall"
     else
         echo "  Nicht gesetzt (kein Admin?). Bitte von Hand einstellen, siehe Anleitung Schritt 5."
     fi
 else
     echo "  Übersprungen. Bitte von Hand einstellen, siehe Anleitung Schritt 5."
 fi
-pmset -g | grep -E "^ *(sleep|autorestart) " | sed 's/^/  Aktuell: /' || true
+pmset -g | grep -E "^ *(sleep|standby|powernap|autorestart) " | sed 's/^/  Aktuell: /' || true
 
 info "Fertig ✔"
 cat <<EOF

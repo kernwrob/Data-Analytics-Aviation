@@ -2,9 +2,12 @@
 
     python src/presentation_figures.py
 
-Reads data/processed/aircraft.sqlite (built by src/prepare.py), data/raw/manifest.jsonl and
-data/raw/main_schedule.json, and writes
+Reads data/processed/aircraft.sqlite (built by src/prepare.py), data/raw/manifest.jsonl and the
+collection_windows / excluded_periods of config.json (CC-13), and writes
     outputs/tables/presentation_numbers.csv          one row per number: key, value, unit, source, placeholder
+    outputs/tables/collection_coverage_windows.csv   coverage per collection window and in total
+    outputs/tables/collection_gaps.csv               every run of missing 5-minute slots
+    outputs/tables/collection_excluded_time.csv      excluded time per window, with its reason
     outputs/figures/presentation/altitude_speed_kmh.png   slide 8 (replaces the pilot figure)
     outputs/figures/presentation/title_map.png            title slide
 Only observations from snapshots with the final bounding box are used (prepare.py with
@@ -14,7 +17,6 @@ database give the same figures. Labels are German because the slides are German.
 import json
 import sqlite3
 from contextlib import closing
-from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -22,12 +24,12 @@ import pandas as pd
 
 try:
     from .aircraft_metadata import UNKNOWN
-    from .collection_coverage import summarize_coverage
-    from .prepare import same_bbox
+    from .collection_coverage import window_coverage
+    from .prepare import same_bbox, utc_periods
 except ImportError:
     from aircraft_metadata import UNKNOWN
-    from collection_coverage import summarize_coverage
-    from prepare import same_bbox
+    from collection_coverage import window_coverage
+    from prepare import same_bbox, utc_periods
 
 ROOT = Path(__file__).resolve().parents[1]
 RANDOM_STATE = 42
@@ -89,43 +91,33 @@ def manifest_entries(root):
     return [json.loads(line) for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
 
 
-def coverage_gaps(entries, config, schedule, now=None):
-    """Gaps in the 5-minute schedule from the first final-bbox snapshot to the end of the window.
+def coverage_gaps(entries, config, now=None):
+    """Coverage of the config.json collection_windows minus excluded_periods (collection_coverage.window_coverage).
 
-    A gap is a run of consecutive scheduled slots without a successful response (failure, deferral or no
-    request at all). While the collection is still running, the window ends with the newest local snapshot,
-    because a local copy that is a few days old must not look like a collection gap.
-    Returns (summary dict, window note) or (None, reason).
+    Only snapshot requests with the final bbox count (failed requests carry the same params). A gap is a run of
+    consecutive valid slots without a successful response (failure, deferral or no request at all).
+    Returns (tables dict, window note) or (None, reason).
     """
-    interval = int(config.get("interval_seconds", 300))
-    final = [e for e in entries if e.get("source_url", "").endswith("/states/all") and e.get("outcome") == "success"
-             and same_bbox(e.get("params") or {}, config["bbox"])]
-    if not final:
+    windows = utc_periods(config.get("collection_windows"))
+    if not windows:
+        return None, "config.json has no collection_windows"
+    final = [e for e in entries if e.get("source_url", "").endswith("/states/all")
+             and (not e.get("params") or same_bbox(e["params"], config["bbox"]))]
+    if not any(e.get("outcome") == "success" for e in final):
         return None, "no successful snapshot with the final bbox in data/raw/manifest.jsonl"
-    attempts = pd.to_datetime([e.get("attempted_at_utc") or e["retrieved_at_utc"] for e in final], utc=True,
-                              format="ISO8601")
-    step = pd.to_timedelta(interval, unit="s")
-    start = attempts.min().floor(step)
-    now = pd.Timestamp(now or datetime.now(timezone.utc))
-    end_planned = pd.Timestamp(schedule["end_utc"]).tz_convert("UTC") if schedule else None
-    if end_planned is not None and now >= end_planned:
-        end, note = end_planned, "until the planned end of the collection"
-    else:
-        end, note = attempts.max().floor(step) + step, "until the newest local snapshot (collection still running)"
-    _, slots, _, _ = summarize_coverage(entries, start, end, interval)
-    missing = slots.outcome.ne("successful_response")
-    runs = (missing & ~missing.shift(fill_value=False)).sum()
-    summary = {"start": start, "end": end, "expected_slots": len(slots),
-               "successful_slots": int((~missing).sum()), "gaps": int(runs),
-               "missing_hours": missing.sum() * interval / 3600}
-    return summary, note
+    summary, gaps, excluded = window_coverage(final, windows, utc_periods(config.get("excluded_periods")),
+                                              int(config.get("interval_seconds", 300)), now)
+    parts = [f"{r.window} {r.start_utc:%Y-%m-%d %H:%M} to {r.end_utc:%Y-%m-%d %H:%M} UTC ({r.status})"
+             for r in summary.itertuples() if r.window != "total"]
+    note = "; ".join(parts) + "; excluded_periods removed"
+    return {"summary": summary, "gaps": gaps, "excluded": excluded}, note
 
 
 def row(key, value, unit, source, placeholder):
     return {"key": key, "value": value, "unit": unit, "source": source, "placeholder": placeholder}
 
 
-def presentation_numbers(frames, entries, config, schedule, scatter_n, map_n, now=None):
+def presentation_numbers(frames, entries, config, scatter_n, map_n, now=None):
     obs, bbox, audit, meta = frames["observations"], frames["bbox_audit"], frames["audit"], frames["metadata_audit"]
     stage = audit.set_index("stage")
     rows = [
@@ -147,20 +139,23 @@ def presentation_numbers(frames, entries, config, schedule, scatter_n, map_n, no
     unknown = categories.loc[categories.aircraft_category.eq(UNKNOWN), "observations"].sum()
     rows.append(row("unknown_category_pct", round(100 * unknown / categories.observations.sum(), 1), "%",
                     "observations_enriched, share of observations with aircraft_category Unbekannt", "B13"))
-    gaps, note = coverage_gaps(entries, config, schedule, now)
-    if gaps:
-        window = f"{gaps['start']:%Y-%m-%d %H:%M} to {gaps['end']:%Y-%m-%d %H:%M} UTC, {note}"
-        rows += [row("coverage_gaps", gaps["gaps"], "gaps",
-                     f"runs of 5-min slots without a successful snapshot (collection_coverage), {window}",
-                     "B8, B10, B12, B15"),
-                 row("coverage_missing_hours", round(gaps["missing_hours"], 1), "h",
-                     f"missing slots x 5 min, {window}", "B12, B15"),
-                 row("coverage_successful_slots", gaps["successful_slots"], "slots", window, "B8"),
-                 row("coverage_expected_slots", gaps["expected_slots"], "slots", window, "B8")]
+    coverage, note = coverage_gaps(entries, config, now)
+    keys = [("coverage_gaps", "gaps", "B8, B10, B12, B15"), ("coverage_missing_hours", "h", "B12, B15"),
+            ("coverage_successful_slots", "slots", "B8"), ("coverage_expected_slots", "slots", "B8"),
+            ("coverage_planned_slots", "slots", "B8"), ("coverage_pct", "%", "B8, B12"),
+            ("coverage_valid_days", "days", "B2, B8"), ("coverage_excluded_hours", "h", "B8, B12")]
+    if coverage:
+        total = coverage["summary"].set_index("window").loc["total"]
+        source = f"collection_coverage_windows.csv, row total: {note}"
+        values = {"coverage_gaps": int(total.gaps), "coverage_missing_hours": round(float(total.missing_hours), 1),
+                  "coverage_successful_slots": int(total.successful_slots),
+                  "coverage_expected_slots": int(total.valid_slots), "coverage_planned_slots": int(total.planned_slots),
+                  "coverage_pct": "" if pd.isna(total.coverage_pct) else round(float(total.coverage_pct), 1),
+                  "coverage_valid_days": round(float(total.valid_days), 1),
+                  "coverage_excluded_hours": round(float(total.excluded_hours), 1)}
+        rows += [row(key, values[key], unit, source, ph) for key, unit, ph in keys]
     else:
-        rows += [row(key, "", unit, f"not available: {note}", ph) for key, unit, ph in
-                 [("coverage_gaps", "gaps", "B8, B10, B12, B15"), ("coverage_missing_hours", "h", "B12, B15"),
-                  ("coverage_successful_slots", "slots", "B8"), ("coverage_expected_slots", "slots", "B8")]]
+        rows += [row(key, "", unit, f"not available: {note}", ph) for key, unit, ph in keys]
     wind = frames["wind"]
     band = f"{WIND_BAND_M[0]}-{WIND_BAND_M[1]} m"
     if len(wind):
@@ -267,8 +262,6 @@ def main(now=None):
     matplotlib.use("Agg")
     config = json.loads((ROOT / "config.json").read_text())
     frames = load_database(ROOT / "data/processed/aircraft.sqlite")
-    schedule_path = ROOT / "data/raw/main_schedule.json"
-    schedule = json.loads(schedule_path.read_text(encoding="utf-8-sig")) if schedule_path.exists() else None
     figures = ROOT / "outputs/figures/presentation"
     tables = ROOT / "outputs/tables"
     figures.mkdir(parents=True, exist_ok=True)
@@ -277,8 +270,15 @@ def main(now=None):
     title = zone_sample(frames["observations"], MAP_SAMPLE)
     altitude_speed_figure(scatter, figures / "altitude_speed_kmh.png")
     title_map_figure(title, frames["airports"], config, figures / "title_map.png")
-    numbers = presentation_numbers(frames, manifest_entries(ROOT), config, schedule, len(scatter), len(title), now)
+    entries = manifest_entries(ROOT)
+    numbers = presentation_numbers(frames, entries, config, len(scatter), len(title), now)
     numbers.to_csv(tables / "presentation_numbers.csv", index=False)
+    coverage, _ = coverage_gaps(entries, config, now)
+    if coverage:
+        coverage["summary"].to_csv(tables / "collection_coverage_windows.csv", index=False)
+        coverage["gaps"].to_csv(tables / "collection_gaps.csv", index=False)
+        coverage["excluded"].to_csv(tables / "collection_excluded_time.csv", index=False)
+        print(coverage["summary"].to_string(index=False))
     print(numbers.to_string(index=False))
     print(f"Saved {(tables / 'presentation_numbers.csv').relative_to(ROOT)} and 2 figures in "
           f"{figures.relative_to(ROOT)}")

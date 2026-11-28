@@ -67,34 +67,85 @@ def same_bbox(params, bbox):
         return False
 
 
+SNAPSHOT_STATUSES = ("kept", "old_bbox", "missing_manifest", "outside_windows", "excluded_period")
+
+
+def utc_periods(periods):
+    """[(start, end, label)] as UTC timestamps; refuses periods without offset or whose end is not after start."""
+    parsed = []
+    for period in periods or []:
+        start, end = pd.Timestamp(period["start_utc"]), pd.Timestamp(period["end_utc"])
+        if start.tzinfo is None or end.tzinfo is None:
+            raise ValueError(f"Period {period} needs a timezone offset (e.g. +00:00).")
+        if end <= start:
+            raise ValueError(f"Period {period} does not end after it starts.")
+        parsed.append((start.tz_convert("UTC"), end.tz_convert("UTC"), period.get("reason") or period.get("name", "")))
+    return parsed
+
+
+def in_periods(moment, periods):
+    """True if moment lies in one of the half-open periods [start, end)."""
+    return any(start <= moment < end for start, end, _ in periods)
+
+
+def time_status(snapshot_time, windows, excluded):
+    """outside_windows, excluded_period or kept for one snapshot time (Unix seconds, UTC).
+
+    Without "collection_windows" in config.json there is no window filter (every time is inside).
+    """
+    moment = pd.Timestamp(snapshot_time, unit="s", tz="UTC")
+    if windows and not in_periods(moment, windows):
+        return "outside_windows"
+    return "excluded_period" if in_periods(moment, excluded) else "kept"
+
+
 def select_snapshots(paths, root, config):
-    """Keep only snapshots taken with the current config.json bbox (unless require_current_bbox is false).
+    """Keep only snapshots with the current config.json bbox (unless require_current_bbox is false), inside a
+    collection window and outside every excluded period (CC-13). Each snapshot gets exactly one status,
+    checked in the order of SNAPSHOT_STATUSES after "kept".
 
     Files without a successful manifest entry are counted and excluded, because their area is unknown.
+    The time is the snapshot's own "time" field, the same value stored as snapshot_time in observations.
     """
     require = config.get("require_current_bbox", True)
     boxes = manifest_bboxes(root) if require else {}
-    status = {}
+    windows = utc_periods(config.get("collection_windows"))
+    excluded = utc_periods(config.get("excluded_periods"))
+    status, counts = {}, {}
     for path in paths:
+        payload = json.loads(path.read_text())
+        counts[path] = len(payload.get("states") or [])
         key = path.relative_to(root).as_posix()
-        if not require:
-            status[path] = "kept"
-        elif key not in boxes:
+        if require and key not in boxes:
             status[path] = "missing_manifest"
+        elif require and not same_bbox(boxes[key], config["bbox"]):
+            status[path] = "old_bbox"
+        elif payload.get("time") is None:
+            raise ValueError(f"Snapshot {key} has no 'time' field; it cannot be checked against collection_windows.")
         else:
-            status[path] = "kept" if same_bbox(boxes[key], config["bbox"]) else "old_bbox"
-    counts = {path: count_states(path) for path in paths}
+            status[path] = time_status(payload["time"], windows, excluded)
     audit = {"require_current_bbox": bool(require), "snapshots_total": len(paths),
              "rows_total": sum(counts.values())}
-    for name in ("kept", "old_bbox", "missing_manifest"):
+    for name in SNAPSHOT_STATUSES:
         chosen = [p for p, s in status.items() if s == name]
         audit[f"snapshots_{name}"] = len(chosen)
         audit[f"rows_{name}"] = sum(counts[p] for p in chosen)
+    audit["excluded_period_reasons"] = "; ".join(label for _, _, label in excluded)
     return [p for p in paths if status[p] == "kept"], audit
 
 
-def count_states(path):
-    return len(json.loads(path.read_text()).get("states") or [])
+def snapshot_stages(audit):
+    """integration_audit rows before cleaning: all snapshots -> current bbox -> collection windows -> excluded periods."""
+    after_bbox = audit["rows_total"] - audit["rows_old_bbox"] - audit["rows_missing_manifest"]
+    after_windows = after_bbox - audit["rows_outside_windows"]
+    return pd.DataFrame([
+        {"stage": "raw_all_snapshots", "rows": audit["rows_total"], "lost": 0, "reason": ""},
+        {"stage": "current_bbox", "rows": after_bbox, "lost": audit["rows_total"] - after_bbox,
+         "reason": "snapshot with an older bbox or without a manifest entry"},
+        {"stage": "collection_windows", "rows": after_windows, "lost": audit["rows_outside_windows"],
+         "reason": "snapshot outside every collection_windows entry (e.g. a test run)"},
+        {"stage": "excluded_periods", "rows": audit["rows_kept"], "lost": audit["rows_excluded_period"],
+         "reason": audit["excluded_period_reasons"]}])
 
 
 def read_states(paths):
@@ -302,18 +353,15 @@ def main():
         raise SystemExit("Run the two collection commands before preparing data.")
     kept_paths, snapshot_audit = select_snapshots(paths, ROOT, config)
     if not kept_paths:
-        raise SystemExit("No snapshot matches the current bbox in config.json (see snapshot_bbox_audit). "
-                         "Set require_current_bbox to false only for exploratory pilot analysis.")
+        raise SystemExit("No snapshot matches the bbox, collection_windows and excluded_periods in config.json "
+                         "(see snapshot_bbox_audit). Set require_current_bbox to false only for exploratory "
+                         "pilot analysis.")
     # Pin the FIRST airport download for reproducibility; later downloads do not silently alter the join.
     raw = read_states(kept_paths)
     airport_raw = pd.read_csv(airport_paths[0])
     data, airports, audit, missing = clean_and_join(raw, airport_raw, config)
     neighbour_airports = select_neighbour_airports(airport_raw, config)
-    bbox_stages = pd.DataFrame([
-        {"stage": "raw_all_snapshots", "rows": snapshot_audit["rows_total"]},
-        {"stage": "current_bbox", "rows": snapshot_audit["rows_kept"],
-         "lost": snapshot_audit["rows_total"] - snapshot_audit["rows_kept"]}])
-    audit = pd.concat([bbox_stages, audit], ignore_index=True)
+    audit = pd.concat([snapshot_stages(snapshot_audit), audit], ignore_index=True)
     snapshot_audit = pd.DataFrame([snapshot_audit])
     typecodes = load_typecode_categories()  # data/reference/typecode_category.csv next to this code
     metadata_file = load_pinned_metadata(config)

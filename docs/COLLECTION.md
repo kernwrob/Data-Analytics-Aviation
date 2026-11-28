@@ -80,15 +80,15 @@ There is always **one** live `data/raw` folder and **one** active collector. The
 
 Never resume on the second computer before the first one is paused.
 
-## Current main collection (from 12 November 2026)
+## Current main collection (from 12 November 2026, two windows since 28 November 2026)
 
 | Item | Value |
 |---|---|
-| Device | Old MacBook Pro (A1502), macOS Monterey 12.7.6, user `Sammler`, automatic login, FileVault off, no system sleep on power (`pmset -c sleep 0`), display off after 10 min |
+| Device | Old MacBook Pro (A1502), macOS Monterey 12.7.6, user `Sammler`, automatic login, FileVault off, no system sleep on power **and battery** since 28.11. (`pmset -a sleep 0 disksleep 0 standby 0 powernap 0 autorestart 1`; before: `pmset -c sleep 0`, see «Lessons learned» below), display off after 10 min |
 | Repository on the collector | `~/Developer/Data-Analytics-Aviation`, branch `matteo/Data-Analytics-Aviation` (same collector code as `main`) |
-| Window | 12.11.2026 19:30 → 26.11.2026 19:30 Europe/Zurich, every 5 minutes, anonymous, `extended=1` |
+| Windows | **Window 1:** 12.11.2026 18:30 → 26.11.2026 18:30 UTC (schedule `data/raw/main_schedule_fenster1.json`), of which 23.11. 08:00 → 26.11. 18:30 UTC is excluded. **Window 2:** 28.11.2026 15:00 → 02.12.2026 15:00 UTC (`data/raw/main_schedule.json`). Every 5 minutes, anonymous, `extended=1`. Both windows and the excluded period are in `config.json` (`collection_windows`, `excluded_periods`) |
 | Bounding box | 45.6–48.2 °N, 5.2–10.6 °E from the switch on 12.11. (before: 45.7–48.0 °N, 5.8–10.6 °E) |
-| Expected volume | 288 snapshots per day, about 4,000 in total |
+| Expected volume | 288 snapshots per day; window 1: 3,042 valid slots after the exclusion (about 10.5 days), window 2: 1,152 slots (4 days) |
 | Monitoring | Matteo, daily |
 
 Daily check from another Mac in the same home network (the collector has *Remote Login* enabled for the user `Sammler`; the `.local` name does not resolve in this network, so use the IP address and update it if the router assigns a new one):
@@ -108,6 +108,16 @@ git pull --ff-only
 scripts/collection_mac.sh resume
 scripts/collection_mac.sh status
 ```
+
+### Lessons learned: power outage and DarkWake (23–28 November 2026)
+
+**What happened.** On 23.11. at 07:58 UTC the house fuse tripped. The collector ran on battery and, because only `pmset -c sleep 0` (power adapter) was set, went into idle sleep («Idle Sleep … Using Batt»). When power returned at 08:03 UTC it woke only into **DarkWake**, a maintenance half-sleep that `pmset sleep 0` does not end, and fell asleep again repeatedly. Until the end of window 1 the launchd agent ran only in short wake phases: about one snapshot every two hours plus roughly one dense hour each evening (about 18:00–18:50 UTC). Last regular snapshot: 23.11. 07:55:00 UTC; first irregular one: 08:03:48 UTC.
+
+**Why it matters.** Such snapshots are not missing at random: they cluster at the same hours of the day. Mixing them with the regular days would over-weight those hours, so the whole period 23.11. 08:00 → 26.11. 18:30 UTC is excluded in `prepare.py` (`excluded_periods`, counted in `snapshot_bbox_audit` and `integration_audit`) and counted as excluded time, not as a gap, in `src/presentation_figures.py`. Decision: `docs/DECISIONS.md`, «Two collection windows, sleep period excluded».
+
+**How to detect it.** A total count can look fine while single days are thin. Check the **successful snapshots per UTC day** (288 expected), not only the total. `scripts/collection_mac.sh status` now warns when `pmset -g log` shows «Entering Sleep» in the last 24 hours. «Using Batt» in the same log means the Mac is on battery.
+
+**How it was fixed (28.11.).** `sudo pmset -a sleep 0 disksleep 0 standby 0 powernap 0 autorestart 1` (`-a` = all power sources) and `caffeinate -u -t 5` to force a full wake (FullWake 14:21:50 UTC). `scripts/setup_sammler_mac.sh` now sets the same values. Window 2 was then started as a second, separate schedule.
 
 ### Copying the current data to an analysis Mac (read-only)
 
