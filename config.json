@@ -20,6 +20,7 @@
   "altitude_knot_m": 3000,
   "altitude_knot2_m": null,
   "inference": {"min_aircraft_per_level": 20},
+  "sensitivity": {"zone_thresholds_km": [[20, 50], [30, 60], [40, 80]]},
   "group_tests": {"altitude_bands_m": [-1000, 1000, 3000, 5000, 7000, 9000, 11000, 13000, 15000, 17000,
                                       19000, 21000]},
   "neighbour_airports": {"idents": ["LIMC", "LIME", "EDNY", "LSZB", "LSZA", "LSGS", "LFLB", "LFLP", "LSZR", "EDJA"],

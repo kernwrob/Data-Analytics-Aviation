@@ -121,7 +121,7 @@ Die Notebooks verweigern Modelle bei weniger als 7 Sammeltagen. Bis dahin Notebo
 
 > In Notebook 03: Merkmale `altitude_m`, `velocity`, `vertical_rate` (standardisiert, auf Punktebene) bzw. Profil pro Flugzeug und Tag (Median-Höhe, Median-Speed, Median |vertical_rate|, Anteil near, Median-Distanz). k = 2–6 mit Inertia und Silhouette (feste Stichprobe). Cluster mit Kategorie und Zone kreuztabellieren und vorsichtig als Flugphasen bzw. Flugzeugtypen beschreiben.
 
-### CC-12 · Sensitivität der Zonenschwellen — passt zu #50
+### CC-12 · Sensitivität der Zonenschwellen — passt zu #50 · ✅ erledigt 28.11. (`src/sensitivity.py`, Abschnitt in Notebook 03, 6 Varianten auf Fenster 1, Zahlen in `docs/RESULTS_PRELIMINARY.md`; Interpretationssatz durch die Gruppe offen)
 
 > Kern-Effekt near vs. far (Interaktionskoeffizient aus CC-8 oder Median-Differenz pro Höhenband) für 20/50, 30/60 und 40/80 km sowie mit und ohne Puffer um weitere Flughäfen (CC-10). Kleine Tabelle mit Effekt, Konfidenzintervall und n. Hauptschwellen 30/60 km bleiben, wie in `DECISIONS.md` eingefroren.
 

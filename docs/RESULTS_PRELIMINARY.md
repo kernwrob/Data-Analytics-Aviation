@@ -106,9 +106,32 @@ data (positions seconds apart) does not appear here. *DRAFT – preliminary, win
 for the group to check is that consecutive positions of one aircraft are five minutes apart in the collected
 data, so neighbouring rows of one flight are much less alike.
 
+## Sensitivity of the zone thresholds (CC-12)
+
+Source: notebook 03, cell 6 (`src/sensitivity.py`); table `zone_threshold_sensitivity.csv`, figure
+`zone_threshold_sensitivity.png`. The main OLS model of hypothesis 1 refitted for 20/50, 30/60 and 40/80 km, each
+with and without the neighbour-airport buffer (cleaning repeated in memory with the buffer rows kept). The main
+variant reproduces the database (171,566 rows) and the CC-8 coefficients exactly (assertion in the notebook).
+Interaction coefficients in km/h per 1,000 m vs. the far zone.
+
+| Thresholds | Buffer | Below 3,000 m × near (95 % CI), p | Above 3,000 m × near (95 % CI), p | Wald F, p | n obs. (near / far) | Aircraft | Buffer rows removed |
+|---|---|---|---|---|---|---|---|
+| 20/50 km | yes | -17.0 (-25.9 to -8.2), 1.6e-04 | -1.26 (-2.45 to -0.07), 0.038 | 22.5, 1.8e-10 | 171,499 (19,056 / 108,166) | 7,613 | 9,665 |
+| 20/50 km | no | -2.9 (-11.0 to 5.2), 0.48 | -1.69 (-2.85 to -0.53), 0.0043 | 8.4, 2.3e-04 | 181,164 (19,056 / 117,730) | 7,694 | 0 |
+| 30/60 km **(main)** | yes | -13.2 (-21.5 to -5.0), 0.0017 | -0.96 (-2.08 to 0.17), 0.095 | 15.7, 1.6e-07 | 171,566 (33,297 / 95,029) | 7,613 | 9,598 |
+| 30/60 km | no | 1.9 (-5.6 to 9.4), 0.62 | -1.53 (-2.62 to -0.44), 0.0058 | 4.8, 0.008 | 181,164 (33,297 / 104,569) | 7,694 | 0 |
+| 40/80 km | yes | -12.7 (-20.6 to -4.8), 0.0017 | -0.25 (-1.45 to 0.95), 0.68 | 8.7, 1.7e-04 | 171,584 (49,084 / 70,823) | 7,613 | 9,580 |
+| 40/80 km | no | 5.1 (-2.0 to 12.2), 0.16 | -0.92 (-2.07 to 0.24), 0.12 | 1.4, 0.24 | 181,164 (49,084 / 78,966) | 7,694 | 0 |
+
+*DRAFT – preliminary, window 1 only.* Description: with the buffer, the negative interaction below 3,000 m is
+present for all three threshold pairs (−17.0, −13.2, −12.7, all CIs below 0). Without the buffer it is close to
+zero for every pair (−2.9 to +5.1, all CIs include 0). Above 3,000 m all variants stay within about −1.7 to −0.2
+km/h per 1,000 m. So the thresholds matter little; the buffer around the neighbouring airports (9,580–9,665 rows)
+changes the sign of the main finding below 3,000 m. The group interprets this.
+
 ## Group tests with one observation per aircraft (CC-4)
 
-Source: notebook 03, cell 6 (`src/group_tests.py`); tables `kruskal_by_altitude_band.csv`, `chi2_category_zone.csv`,
+Source: notebook 03, cell 9 (`src/group_tests.py`); tables `kruskal_by_altitude_band.csv`, `chi2_category_zone.csv`,
 `chi2_category_zone_counts.csv`. Proposed 28.11.2026 choices: one random position per aircraft and band
 (`random_state=42`); aircraft zone = zone with most positions (ties: nearer zone); `Unbekannt` left out.
 
@@ -137,7 +160,7 @@ with a small effect (V = 0.12). The group interprets this.
 
 ## k-means: possible flight phases and aircraft profiles (CC-11)
 
-Source: notebook 03, cells 10–11 (`src/clusters.py`); tables `cluster_points_diagnostics.csv`,
+Source: notebook 03, cells 13–14 (`src/clusters.py`); tables `cluster_points_diagnostics.csv`,
 `cluster_points_centroids.csv`, `cluster_points_crosstab.csv`, `cluster_profiles_diagnostics.csv`,
 `cluster_profiles_centroids.csv`, `cluster_profiles_crosstab.csv` (cross tables for every k = 2–6). Standardised
 features, `KMeans(n_init=10, random_state=42)`. Rule fixed before looking (proposed 28.11.2026): describe the k
@@ -182,7 +205,7 @@ vertical_rate, so its cross table is not independent evidence. The group interpr
 - 1,363 clean observations (0.8 %) have a ground speed below 10 m/s; 1,164 of the 1,266 such rows above 300 m are
   in the categories Sonstige or Unbekannt (e.g. aircraft 4b44xx, probably gliders or balloons). They are kept
   (plausibility thresholds frozen in `docs/DECISIONS.md`).
-- Notebook 03, cell 5 (exploratory Spearman correlation) uses the analysis day 13.11.2026; the date rule is still
+- Notebook 03, cell 11 (exploratory Spearman correlation) uses the analysis day 13.11.2026; the date rule is still
   «Pending» in `docs/DECISIONS.md`.
 - Notebook 04 needs `python src/postgres_mirror.py` after every `prepare.py` run (otherwise it stops with
   «Mirror is out of date»); afterwards all row counts match.

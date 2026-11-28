@@ -647,3 +647,61 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 1. Die Entscheide bestätigen: mindestens 3 Positionen pro Profil, k nach höchster Silhouette, fehlende `vertical_rate` weglassen.
 2. Wie benennen wir die Cluster auf den Folien («mögliche Flugphasen» bzw. «Flugmuster»)?
 3. Der Steig-Cluster ist zu 100 % «climb». Das folgt aus der Konstruktion, weil die Flugphase aus `vertical_rate` abgeleitet ist. Das muss in die Präsentation, damit es nicht als Befund gelesen wird.
+
+---
+
+## Phase E – CC-12: Sensitivität der Zonenschwellen und des Puffers (Issue #50)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Neues Modul `src/sensitivity.py`. Es rechnet das Hauptmodell aus CC-8 neu für die Schwellen 20/50, 30/60 und 40/80 km, jeweils mit und ohne Puffer um die Nachbarflughäfen. Das sind 6 Varianten.
+- Pro Variante werden ausgegeben:
+  - Interaktion «nah × Höhe» unter und über 3'000 m, mit 95-%-KI und p
+  - Wald-Test nah gegen fern
+  - n Beobachtungen, Flugzeuge, nah, mittel, fern
+  - entfernte Puffer-Zeilen
+- Die Puffer-Zeilen stehen nicht in der Datenbank, und welche Zeilen gepuffert werden, hängt von der nahen Zone ab. Darum wiederholt `rebuild_unbuffered` die Bereinigung aus `prepare.py` im Speicher, mit erhaltenen Puffer-Zeilen. Dabei wird nichts geschrieben.
+- Neu in `config.json`: `sensitivity.zone_thresholds_km`. Die Hauptschwellen 30/60 km bleiben unverändert.
+- Notebook 03: neuer Abschnitt nach der OLS. Er enthält eine Assertion (die Hauptvariante muss genau die Datenbank und CC-8 reproduzieren), die Tabelle, eine Grafik und einen Platzhalter für den Interpretationssatz der Gruppe.
+- In `RESULTS_PRELIMINARY.md` habe ich die Zellnummern von Notebook 03 nachgeführt, weil sie sich durch den neuen Abschnitt verschoben haben.
+
+**Warum:** Issue #50 und `PROJECT_PLAN.md` versprechen zu zeigen, dass das Resultat nicht an einer willkürlichen Schwelle hängt. Review-Punkt H4 verlangt zusätzlich die Variante mit und ohne Puffer.
+
+**Geänderte Dateien und Funktionen:**
+- `src/sensitivity.py` (neu): `rebuild_unbuffered`, `assign_zone`, `variant_frame`, `core_effect`, `sensitivity_table`, `effect_figure`
+- `config.json`
+- `notebooks/03_statistics_and_clusters.ipynb` (3 neue Zellen)
+- `tests/test_sensitivity.py` (neu)
+- `docs/RESULTS_PRELIMINARY.md`, `docs/ROADMAP_5.5.md`, Logs
+
+**Wie getestet:**
+- 114/114 Unit-Tests grün. Davon 4 neu:
+  - Zonenregel wie in `prepare.py`
+  - Puffer hängt von Zone und Höhe ab (25 km ist bei 20/50 «mittel» und wird gepuffert, bei 30/60 ist es «nah» und wird nicht gepuffert)
+  - 6 Varianten, die Hauptvariante ist markiert, ohne Puffer gibt es mehr Zeilen
+  - die Hauptvariante ist identisch mit `inference.run_inference`, und die eingebaute synthetische Interaktion liegt im KI
+- Auf den echten Daten reproduziert die Hauptvariante genau 171'566 Zeilen und −13.230 (Assertion im Notebook).
+- Notebook 03 ohne Fehler und ohne Warnungen ausgeführt, Grafik angeschaut.
+- Ohne eigenen Offline-Test ist `rebuild_unbuffered`. Es wird nur durch die Assertion gegen die echte Datenbank geprüft.
+
+**Auswirkung auf Daten/Ergebnisse (vorläufig, nur Fenster 1):**
+
+| Variante | unter 3'000 m × nah | KI |
+|---|---|---|
+| 20/50 mit Puffer | −17.0 | −25.9 bis −8.2 |
+| **30/60 mit Puffer (Haupt)** | **−13.2** | −21.5 bis −5.0 |
+| 40/80 mit Puffer | −12.7 | −20.6 bis −4.8 |
+| 20/50 ohne Puffer | −2.9 | −11.0 bis 5.2 |
+| 30/60 ohne Puffer | +1.9 | −5.6 bis 9.4 |
+| 40/80 ohne Puffer | +5.1 | −2.0 bis 12.2 |
+
+Über 3'000 m liegen alle Varianten zwischen −1.7 und −0.2.
+
+- **Die Schwellen ändern wenig.**
+- **Der Puffer (rund 9'600 Zeilen) entscheidet über das Vorzeichen** unter 3'000 m.
+
+**Offene Fragen an die Gruppe:**
+1. Den einen Interpretationssatz formulieren: Ist das Resultat robust? Gegenüber den Schwellen ja, gegenüber dem Puffer nein.
+2. Was bedeutet das für Hypothese 1? Ohne Puffer zählen An- und Abflüge der Nachbarflughäfen (z. B. Bern, Lugano, Friedrichshafen) als «mittel» oder «fern». Das ist inhaltlich die Begründung für den Puffer, muss aber in der Präsentation offen gezeigt werden.
+3. Soll jemand anschauen, welche Flugzeuge der Puffer genau entfernt (Kategorie, Höhe)? Das wäre eine reine Beschreibung, ohne den Puffer nachträglich zu ändern.
