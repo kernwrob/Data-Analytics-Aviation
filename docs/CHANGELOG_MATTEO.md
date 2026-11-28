@@ -542,3 +542,56 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 2. Leakage-Demo: Zeigen wir sie trotzdem, mit dem ehrlichen Befund «auf unseren Daten kein Effekt, weil 5-Minuten-Abstand», oder lassen wir sie weg?
 3. Wind (Modell D) bringt den grössten Gewinn. Ist das plausibel genug, oder soll jemand den Wind-Join (Rückenwind-Komponente) nochmals prüfen, bevor wir es präsentieren?
 4. Analysetag für die explorative Korrelation (jetzt 13.11.) festlegen, die Regel steht in `DECISIONS.md` noch auf «Pending».
+
+---
+
+## Phase C – CC-4: Robustere Gruppentests in Notebook 03 (Issue #20)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Neues Modul `src/group_tests.py` mit zwei Tests, beide mit **einer Zeile pro Flugzeug**.
+- **Kruskal-Wallis:**
+  - Vergleicht die Geschwindigkeit nah/mittel/fern innerhalb jedes 2'000-m-Höhenbands (Bänder wie in Notebook 01, neu in `config.json` unter `group_tests.altitude_bands_m`).
+  - Pro Flugzeug und Band wird eine zufällige Position gewählt (`random_state=42`).
+  - Ein Band wird nur getestet, wenn jede Zone mindestens 20 Flugzeuge hat. Ausgelassene Bänder stehen mit Grund in der Tabelle.
+  - Ausgegeben werden H, p, n, Median pro Zone, ε² und Holm-korrigierte p-Werte.
+- **Chi²-Test Kategorie × Zone:**
+  - Die Zone eines Flugzeugs ist die Zone mit den meisten Positionen. Bei Gleichstand gilt die nähere Zone.
+  - «Unbekannt» wird weggelassen und gezählt.
+  - Seltene Kategorien werden zu «Sonstige» zusammengefasst.
+  - Ausgegeben wird Cramér's V.
+- Neuer Abschnitt in Notebook 03 nach der OLS: Er erklärt die Annahmen, schreibt die drei CSVs und hat einen Platzhalter für die Interpretation durch die Gruppe.
+
+**Warum:** Issue #20 und Kriterium Zusatz 4 verlangen einen Test nach Zone mit p-Wert, der die Abhängigkeit der Punkte desselben Flugzeugs berücksichtigt. Bei mehreren Höhenbändern braucht es eine Korrektur für multiples Testen.
+
+**Geänderte Dateien und Funktionen:**
+- `src/group_tests.py` (neu): `holm`, `band_labels`, `one_per_aircraft_and_band`, `kruskal_by_band`, `aircraft_zone`, `merge_rare_categories`, `chi2_category_zone`
+- `config.json`
+- `notebooks/03_statistics_and_clusters.ipynb` (3 neue Zellen)
+- `tests/test_group_tests.py` (neu)
+- `docs/RESULTS_PRELIMINARY.md`, `docs/ROADMAP_5.5.md`, Logs
+
+**Wie getestet:**
+- 106/106 Unit-Tests grün. Davon 8 neu:
+  - Holm gegen eine Handrechnung
+  - nur eine Zeile pro Flugzeug und Band, reproduzierbar
+  - ein bekannter Zoneneffekt wird gefunden, ohne Effekt kein kleiner p-Wert
+  - ein zu kleines Band wird ausgelassen
+  - Mehrheitszone mit Gleichstand-Regel
+  - seltene Kategorie wird zusammengefasst, «Unbekannt» weggelassen
+  - perfekte Abhängigkeit ergibt V = 1
+  - 7-Tage-Sperre
+- Notebook 03 auf den echten Daten ausgeführt (Kopie im Scratchpad), ohne Fehler und ohne Warnungen.
+
+**Auswirkung auf Daten/Ergebnisse (vorläufig, nur Fenster 1):**
+- **Kruskal-Wallis:** 8 Bänder getestet. Nach Holm unterscheiden sich die Zonen in 6 von 8 Bändern.
+  - Im untersten Band (bis 1'000 m) ist der Effekt gross: ε² = 0.22. Der Median nah liegt bei 247 km/h, fern bei 184 km/h.
+  - In allen anderen Bändern ist ε² unter 0.011, also sehr klein.
+  - Nicht signifikant: 3'000–5'000 m und 13'000–15'000 m.
+- **Chi²:** χ² = 187.9, df = 10, p = 5.3 × 10⁻³⁵, n = 6'459 Flugzeuge, Cramér's V = 0.12. 1'154 Flugzeuge mit «Unbekannt» sind weggelassen, keine Kategorie musste zusammengefasst werden.
+
+**Offene Fragen an die Gruppe:**
+1. Die drei Entscheide bestätigen: zufällige Position pro Flugzeug und Band, Mehrheitszone pro Flugzeug, «Unbekannt» weggelassen.
+2. Wie deuten wir «signifikant, aber winzig» (ε² < 0.01) in den oberen Bändern?
+3. Unterstes Band: Fern sind die Flugzeuge unter 1'000 m langsamer, vermutlich Kleinflugzeuge, Segelflieger und Helikopter («Sonstige»). Soll das in die Interpretation, eventuell mit einer Variante ohne «Sonstige»?

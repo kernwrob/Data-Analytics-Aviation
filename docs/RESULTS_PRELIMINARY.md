@@ -106,6 +106,35 @@ data (positions seconds apart) does not appear here. *DRAFT – preliminary, win
 for the group to check is that consecutive positions of one aircraft are five minutes apart in the collected
 data, so neighbouring rows of one flight are much less alike.
 
+## Group tests with one observation per aircraft (CC-4)
+
+Source: notebook 03, cell 6 (`src/group_tests.py`); tables `kruskal_by_altitude_band.csv`, `chi2_category_zone.csv`,
+`chi2_category_zone_counts.csv`. Proposed 28.11.2026 choices: one random position per aircraft and band
+(`random_state=42`); aircraft zone = zone with most positions (ties: nearer zone); `Unbekannt` left out.
+
+**Kruskal-Wallis, ground speed near / middle / far within 2,000 m altitude bands** (8 bands tested; the three
+bands above 15,000 m are empty and skipped; Holm correction over the 8 tested bands):
+
+| Band (m) | n near / middle / far | Median km/h near / middle / far | H | p | p (Holm) | ε² |
+|---|---|---|---|---|---|---|
+| (−1000, 1000] | 1,740 / 231 / 448 | 246.9 / 175.6 / 183.7 | 534.7 | 7.7 × 10⁻¹¹⁷ | 6.2 × 10⁻¹¹⁶ | 0.221 |
+| (1000, 3000] | 1,526 / 825 / 1,392 | 352.3 / 387.2 / 346.3 | 11.1 | 0.0038 | 0.012 | 0.003 |
+| (3000, 5000] | 777 / 961 / 1,773 | 565.2 / 573.3 / 573.4 | 3.5 | 0.17 | 0.34 | 0.001 |
+| (5000, 7000] | 300 / 806 / 2,334 | 667.6 / 674.5 / 683.0 | 12.2 | 0.0022 | 0.0089 | 0.004 |
+| (7000, 9000] | 225 / 565 / 2,808 | 732.1 / 732.2 / 748.5 | 17.9 | 0.00013 | 0.0007 | 0.005 |
+| (9000, 11000] | 450 / 1,091 / 3,255 | 831.3 / 825.8 / 801.4 | 44.1 | 2.6 × 10⁻¹⁰ | 1.8 × 10⁻⁹ | 0.009 |
+| (11000, 13000] | 411 / 1,099 / 2,739 | 856.8 / 837.5 / 825.0 | 21.2 | 2.5 × 10⁻⁵ | 0.00015 | 0.005 |
+| (13000, 15000] | 25 / 50 / 170 | 859.4 / 798.7 / 810.6 | 2.6 | 0.27 | 0.34 | 0.011 |
+
+**Chi-squared, aircraft category × zone** (one row per aircraft): χ² = 187.9, df = 10, p = 5.3 × 10⁻³⁵,
+n = 6,459 aircraft, Cramér's V = 0.12, 6 categories, smallest expected count 28.9 (no category merged),
+1,154 aircraft with `Unbekannt` left out. Observed (expected) near-zone counts: Regionaljet 49 (28.9),
+Business-Jet 142 (89.5), Kurzstrecke 301 (327.6), Sonstige 46 (71.5), Turboprop 18 (29.7), Langstrecke 160 (168.8).
+
+*DRAFT – preliminary, window 1 only.* Description: after the Holm correction the zones differ in 6 of 8 bands,
+but apart from the lowest band (ε² = 0.22) the effect sizes are below 0.01. The aircraft mix differs between zones
+with a small effect (V = 0.12). The group interprets this.
+
 ## Other observations from the run
 
 - 1,363 clean observations (0.8 %) have a ground speed below 10 m/s; 1,164 of the 1,266 such rows above 300 m are
