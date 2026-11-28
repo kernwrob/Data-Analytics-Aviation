@@ -1,0 +1,118 @@
+# Preliminary results
+
+> **Window 1 only, sleep period excluded, will be recomputed after 2.12.2026.**
+> Data: collection window 1 from 12.11.2026 18:30 to 23.11.2026 08:00 UTC (the DarkWake period 23.11. 08:00 to
+> 26.11. 18:30 UTC is excluded, see `docs/DECISIONS.md`, «Two collection windows, sleep period excluded»).
+> Window 2 (28.11. to 02.12.2026) is not included yet. Every number below changes once it is added.
+
+Built on 28.11.2026 with `src/prepare.py`, then notebooks 01–04 executed unchanged (`jupyter nbconvert --execute`,
+kernel `.venv`). The tables are written to `outputs/tables/` (not in Git); rerun the notebooks to rebuild them.
+
+## Data basis
+
+| Item | Value | Source |
+|---|---|---|
+| Snapshots used / excluded (sleep period) / excluded (old bbox) | 3,032 / 85 / 11 | `data/processed/snapshot_bbox_audit.csv` |
+| Clean observations | 171,566 | `integration_audit.csv`, stage `neighbour_airport_buffer` |
+| Distinct aircraft | 7,613 | `observations` |
+| Observed UTC dates | 12 (12.11.–23.11.; the first and last are partial days) | `outputs/tables/date_coverage.csv` |
+| Coverage of valid 5-minute slots | 3,032 of 3,042 (99.7 %); one gap of 50 min at the start (old bbox) | `outputs/tables/collection_coverage_windows.csv` |
+| Type join (observations) | 88.8 % | `metadata_integration_audit.csv` |
+| Wind match | 100 % | `weather_integration_audit.csv` |
+
+## Hypothesis 1 – altitude × zone interaction (CC-8)
+
+Source: notebook 03, cell 3 (`src/inference.py`); tables `ols_main_coefficients.csv`, `ols_interaction_tests.csv`,
+`ols_zone_slopes.csv`. Model: `speed_kmh ~ (alt_low_km + alt_high_km) * C(zone, Treatment('far')) + C(airport) +
+C(flight_phase)`, OLS with standard errors clustered by aircraft (7,613 clusters). Altitude knot at 3,000 m.
+
+**Interaction coefficients (difference in slope vs. the far zone), km/h per 1,000 m:**
+
+| Term | Estimate | 95 % CI | p |
+|---|---|---|---|
+| below 3,000 m × near | −13.2 | −21.5 to −5.0 | 0.0017 |
+| above 3,000 m × near | −1.0 | −2.1 to 0.2 | 0.095 |
+| below 3,000 m × middle | 11.0 | 4.2 to 17.7 | 0.0014 |
+| above 3,000 m × middle | −1.0 | −1.9 to 0.0 | 0.053 |
+
+**Joint Wald tests:**
+
+| Test | F | df | p |
+|---|---|---|---|
+| near vs. far (2 interaction terms) | 15.7 | 2, 7612 | 1.6 × 10⁻⁷ |
+| all zones (4 interaction terms) | 13.8 | 4, 7612 | 3.4 × 10⁻¹¹ |
+
+**Slopes per zone, km/h per 1,000 m (95 % CI):**
+
+| Zone | Below 3,000 m | Above 3,000 m | Observations | Aircraft |
+|---|---|---|---|---|
+| near | 130.0 (123.8–136.1) | 43.1 (42.4–43.9) | 33,297 | 4,963 |
+| middle | 154.2 (147.6–160.8) | 43.1 (42.2–44.0) | 43,240 | 5,964 |
+| far | 143.2 (137.5–148.9) | 44.1 (42.8–45.4) | 95,029 | 7,439 |
+
+**Per airport.** There is no zone × altitude test per airport. Variant (a) fits the near zone only with airport ×
+altitude (reference ZRH): joint test of the 4 airport × altitude terms F = 17.4 (df 4, 4962), p = 3.4 × 10⁻¹⁴
+(`ols_airport_slopes.csv`, `ols_airport_coefficients.csv`). Slopes in the near zone, km/h per 1,000 m:
+
+| Airport | Below 3,000 m | Above 3,000 m | Observations | Aircraft |
+|---|---|---|---|---|
+| ZRH | 136.6 (126.1–147.2) | 41.8 (40.9–42.7) | 15,514 | 3,087 |
+| BSL | 129.5 (123.0–136.0) | 38.2 (36.9–39.5) | 8,019 | 2,770 |
+| GVA | 127.8 (123.8–131.8) | 41.1 (39.9–42.3) | 9,764 | 2,580 |
+
+Variant (b), aircraft category × altitude (reference Kurzstrecke): F = 118.1 (df 12, 7612), p = 3.1 × 10⁻²⁷¹;
+all 7 categories have at least 20 aircraft (`ols_category_levels.csv`).
+
+*DRAFT – preliminary, window 1 only.* Description, not interpretation: below 3,000 m the near-zone slope is lower
+than the far-zone slope (negative interaction); slide 11 expected a positive near-zone interaction. Above 3,000 m
+the three zones differ by about 1 km/h per 1,000 m. The group interprets this.
+
+## Hypothesis 2 – models 0, A–D and RF (CC-9)
+
+Source: notebook 02, cell 7 (`src/model_comparison.py`); tables `model_metrics.csv` (also per zone),
+`model_rmse_bootstrap.csv`. Target `speed_kmh`. RMSE in km/h over all zones, 95 % bootstrap interval over test
+aircraft (200 samples). Split «later days»: train 12.–19.11., test 20.–23.11. (52,732 rows, 4,394 aircraft).
+Split «other aircraft»: 30 % of aircraft held out (52,316 rows, 2,284 aircraft).
+
+| Model | RMSE later days | R² later days | RMSE other aircraft | R² other aircraft |
+|---|---|---|---|---|
+| 0: mean baseline | 232.9 (227.9–237.2) | −0.014 | 243.9 (236.8–251.8) | −0.001 |
+| A: altitude knot | 104.9 (102.9–106.5) | 0.794 | 109.4 (106.9–111.9) | 0.799 |
+| B: + zone, airport, distance, flight phase | 100.6 (99.0–102.2) | 0.811 | 104.6 (102.4–106.8) | 0.816 |
+| C: B + aircraft category | 93.5 (92.0–94.9) | 0.837 | 97.4 (95.4–99.3) | 0.840 |
+| D: C + wind | 60.4 (58.8–62.3) | 0.932 | 62.9 (60.7–65.4) | 0.933 |
+| RF: random forest (B + lat/lon) | 84.9 (83.3–86.5) | 0.865 | 87.8 (85.9–89.9) | 0.870 |
+
+Step sizes in the later-days split (RMSE, km/h): 0 → A −128.0; A → B −4.2; B → C −7.1; **C → D −33.1** (largest
+step from added context; the bootstrap intervals of C and D do not overlap). The other-aircraft split shows the
+same order (A → B −4.8, B → C −7.2, C → D −34.4).
+
+*DRAFT – preliminary, window 1 only.* The test period is four days directly after training. After 2.12. the
+later-days test set will be almost only window 2 (see `docs/CHANGELOG_MATTEO.md`, CC-13, and the open group
+question on the split).
+
+## Leakage demonstration (random row split, not a result)
+
+Source: notebook 02, cells 6–7; table `model_metrics.csv`, split `random_rows_demo` (51,470 rows).
+
+| Model | Random rows | Later days | Other aircraft | Random minus later days | Random minus other aircraft |
+|---|---|---|---|---|---|
+| RF | 88.6 | 84.9 | 87.8 | +3.7 | +0.8 |
+| D | 63.6 | 60.4 | 62.9 | +3.2 | +0.7 |
+| C | 98.8 | 93.5 | 97.4 | +5.4 | +1.5 |
+
+On these data the random split is **not** better than the genuine splits; the leakage effect seen on synthetic
+data (positions seconds apart) does not appear here. *DRAFT – preliminary, window 1 only:* a possible reason
+for the group to check is that consecutive positions of one aircraft are five minutes apart in the collected
+data, so neighbouring rows of one flight are much less alike.
+
+## Other observations from the run
+
+- 1,363 clean observations (0.8 %) have a ground speed below 10 m/s; 1,164 of the 1,266 such rows above 300 m are
+  in the categories Sonstige or Unbekannt (e.g. aircraft 4b44xx, probably gliders or balloons). They are kept
+  (plausibility thresholds frozen in `docs/DECISIONS.md`).
+- Notebook 03, cell 5 (exploratory Spearman correlation) uses the analysis day 13.11.2026; the date rule is still
+  «Pending» in `docs/DECISIONS.md`.
+- Notebook 04 needs `python src/postgres_mirror.py` after every `prepare.py` run (otherwise it stops with
+  «Mirror is out of date»); afterwards all row counts match.
+- No warnings or errors in any notebook.

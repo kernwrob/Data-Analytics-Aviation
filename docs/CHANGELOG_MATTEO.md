@@ -502,3 +502,43 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 2. Split «spätere Tage»: Test = Fenster 2 bewusst so benennen, Split nur innerhalb Fenster 1, oder beides als Varianten (Empfehlung: beides)?
 3. Soll die Lücke 12.11. 18:30–19:20 UTC (alter Ausschnitt) auf den Folien als Lücke zählen, oder der Start von Fenster 1 auf 19:20 UTC gelegt werden? (Vorschlag: so lassen, als «1 Lücke, 50 min» mit Grund.)
 4. Startzeit Fenster 2 prüfen, sobald die Daten da sind: `config.json` sagt 15:00 UTC, die launchd-Datei heisst `20261128T152325-main-mac.plist`. Kommt der erste Snapshot später, entsteht am Anfang eine falsche Lücke. Dann `start_utc` auf den ersten echten Slot setzen (als Doku-Korrektur, nicht nach Resultaten).
+
+---
+
+## Phase B – Notebooks 01–04 auf den echten Daten (Fenster 1)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Die Notebooks 01, 02, 03 und 04 einmal komplett auf der echten Datenbank ausgeführt (Fenster 1, Schlafphase ausgeschlossen). Ausgeführt wurden nur Kopien im Scratchpad. Die Notebooks im Repo bleiben ohne Output.
+- Neue Datei `docs/RESULTS_PRELIMINARY.md` mit den Zahlen zu Hypothese 1, Hypothese 2 und der Leakage-Demo. Jede Zahl hat eine Quelle (Notebook, Zelle, CSV).
+- Notebook 02, Zelle 5: Der Text zur Leakage-Demo ist jetzt neutral formuliert («can look smaller»). Statt «Sekunden auseinander» steht dort neu «ein Snapshot alle fünf Minuten».
+
+**Warum:** Die erste Auswertung auf echten Daten zeigt, ob alles läuft, und liefert vorläufige Zahlen für Folien und Bericht. Der alte Leakage-Text behauptete etwas, das die echten Daten nicht zeigen.
+
+**Geänderte Dateien und Funktionen:** `docs/RESULTS_PRELIMINARY.md` (neu), `notebooks/02_models.ipynb` (nur Markdown-Zelle 5), `docs/ROADMAP_5.5.md` (CC-8, CC-9), Logs.
+
+**Wie getestet:**
+- Alle vier Notebooks laufen ohne Fehler und ohne Warnungen: 01 in 9 s, 02 in 20 s, 03 in 8 s, 04 in 3 s.
+- Notebook 04 lief erst, nachdem `src/postgres_mirror.py` neu ausgeführt war. Danach stimmen die Zeilenzahlen in SQLite und PostgreSQL überein.
+- Die Zahlen in der Ergebnisdatei sind per Skript aus `outputs/tables/` gezogen und gegengeprüft.
+- Die wichtigsten Grafiken habe ich angeschaut.
+- 98/98 Unit-Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse (vorläufig, nur Fenster 1):**
+- **Hypothese 1:** Interaktion «unter 3'000 m × nah» = **−13.2 km/h pro 1'000 m** (95-%-KI −21.5 bis −5.0, p = 0.0017). Über 3'000 m sind es −1.0 (−2.1 bis 0.2, p = 0.095). Der Wald-Test nah gegen fern ergibt F = 15.7, p = 1.6 × 10⁻⁷. Das Vorzeichen ist negativ, auf Folie 11 war positiv erwartet.
+- **Hypothese 2:** RMSE im Tag-Split, in km/h:
+
+  | Modell | 0 | A | B | C | D | RF |
+  |---|---|---|---|---|---|---|
+  | RMSE | 232.9 | 104.9 | 100.6 | 93.5 | **60.4** | 84.9 |
+
+  Der grösste Sprung durch Kontext ist C → D (Wind) mit −33 km/h. Der Flugzeug-Split zeigt dieselbe Reihenfolge.
+- **Leakage-Demo:** Der zufällige Split ist *nicht* besser als die echten Splits. Beim RF liegt er +3.7 km/h über dem Tag-Split und +0.8 über dem Flugzeug-Split.
+- **Langsame Flugzeuge:** 1'363 Beobachtungen haben unter 10 m/s, fast alle «Sonstige» oder «Unbekannt». Sie bleiben drin.
+
+**Offene Fragen an die Gruppe:**
+1. Hypothese 1: Wie deuten wir die negative Interaktion unter 3'000 m? (Entwurf in `RESULTS_PRELIMINARY.md`, als DRAFT markiert.)
+2. Leakage-Demo: Zeigen wir sie trotzdem, mit dem ehrlichen Befund «auf unseren Daten kein Effekt, weil 5-Minuten-Abstand», oder lassen wir sie weg?
+3. Wind (Modell D) bringt den grössten Gewinn. Ist das plausibel genug, oder soll jemand den Wind-Join (Rückenwind-Komponente) nochmals prüfen, bevor wir es präsentieren?
+4. Analysetag für die explorative Korrelation (jetzt 13.11.) festlegen, die Regel steht in `DECISIONS.md` noch auf «Pending».

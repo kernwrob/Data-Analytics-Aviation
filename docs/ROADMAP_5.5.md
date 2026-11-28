@@ -105,11 +105,11 @@ Die Notebooks verweigern Modelle bei weniger als 7 Sammeltagen. Bis dahin Notebo
 
 > Ausführlicher Auftrag: `Prompt/Claude_Code_Prompt_CC-7_Kategorie.md` (ausserhalb des Repos). Kurz: aktuelle OpenSky-Metadaten laden und als neue gepinnte Version dokumentieren; eigene Tabelle `data/reference/typecode_category.csv` mit den Kategorien Kurzstrecke, Regionaljet, Langstrecke, Turboprop, Business-Jet, Sonstige, Unbekannt; Reihenfolge Typecode → ICAO-Beschreibung → Unbekannt; ADS-B-Kategorie nur als Kreuzcheck; nicht gemappte Typecodes mit Anzahl; in `prepare.py` Snapshots mit altem Kartenausschnitt ausschliessen und im Audit zählen. Schema vor dem Blick auf Resultate in `DECISIONS.md` einfrieren.
 
-### CC-8 · Forschungsfrage direkt testen: OLS mit Interaktionen — passt zu #19 · ✅ erledigt 17.11. (Code und Tests; Auswertung nach dem 26.11.)
+### CC-8 · Forschungsfrage direkt testen: OLS mit Interaktionen — passt zu #19 · ✅ erledigt 17.11. (Code und Tests; Auswertung nach dem 26.11.) · **28.11.: erstmals auf echten Daten (Fenster 1) gelaufen, Zahlen vorläufig in `docs/RESULTS_PRELIMINARY.md`**
 
 > In Notebook 03 (oder 02) eine OLS-Regression mit `statsmodels`: `velocity ~ altitude_km + I(altitude_km**2) + C(zone) * altitude_km + C(airport)` mit cluster-robusten Standardfehlern nach `icao24` (`cov_type="cluster"`). Der Koeffizient `altitude_km:C(zone)[T.near]` mit p-Wert beantwortet Teilfrage 1. Zweite Variante mit `C(airport) * altitude_km` für ZRH vs. GVA vs. BSL, dritte mit `C(aircraft_category) * altitude_km`. Koeffiziententabelle und Steigung pro Zone mit 95-%-Konfidenzintervall, in m/s und km/h. `statsmodels` in `requirements.txt` und Lockfile. Test auf synthetischen Daten mit bekannter Interaktion.
 
-### CC-9 · Modellform, Koeffizienten, Leakage-Demo, Fehlergrafik — passt zu #18 · ✅ erledigt 17.11. (Code und Tests; Auswertung nach dem 26.11.)
+### CC-9 · Modellform, Koeffizienten, Leakage-Demo, Fehlergrafik — passt zu #18 · ✅ erledigt 17.11. (Code und Tests; Auswertung nach dem 26.11.) · **28.11.: erstmals auf echten Daten (Fenster 1) gelaufen, Zahlen vorläufig in `docs/RESULTS_PRELIMINARY.md`**
 
 > In `src/model_comparison.py` und Notebook 02: Modell A nicht-linear (Polynom 2. Grades oder `SplineTransformer`), `latitude`/`longitude` nicht als lineare Features (höchstens im Random Forest). Koeffiziententabelle der linearen Modelle (standardisiert und in Originaleinheiten). Leakage-Demo: dieselben Features einmal mit zufälligem Split (`random_state=42`), klar als «Demonstration, nicht Ergebnis» bezeichnet, gegen Split nach Tag und nach Flugzeug. Ergebnisgrafik: RMSE nach Modell (0, A–D) × Zone × Split, optional Bootstrap-Konfidenzintervall nach Flugzeug. R² nicht zwischen near und far vergleichen. Die 7-Tage-Sperre bleibt.
 
