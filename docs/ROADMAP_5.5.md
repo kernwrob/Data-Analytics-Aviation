@@ -34,7 +34,7 @@ Legende: ✅ steht · 🟡 Code steht, Ergebnis fehlt · ❌ fehlt
 | 2 | PostgreSQL o. ä. (kein SQLite) mit Joins/Aggregationen | ✅ (Vorbehalt) | Umgesetzt (CC-3 ✅: `src/postgres_mirror.py`, Notebook 04). Offen: zählt ein Mirror zusätzlich zu SQLite? Frage an Mario (#10, #22). |
 | 3 | Geografische Daten visualisiert | ✅ | Folium-Karte und Windkarte (CC-2 ✅). Optional: Residuen-Karte (#17). |
 | 4 | Chi², ANOVA oder Korrelation mit p-Wert | ✅ | Spearman steht. Seit 28.11. (CC-4 ✅): Kruskal-Wallis über Zonen innerhalb von Höhenbändern (Holm, ε²) und Chi² Kategorie × Zone (Cramér's V), je eine Zeile pro Flugzeug. |
-| 5 | k-Means zusätzlich | 🟡 | Läuft, aber nur auf 2 Merkmalen, Ergebnis trivial. Mehr Merkmale und Kreuztabelle mit Kategorie und Zone (→ CC-11, #21). |
+| 5 | k-Means zusätzlich | ✅ | Seit 28.11. (CC-11 ✅): standardisierte Merkmale auf Punktebene (Höhe, Speed, vertical_rate) und Profile pro Flugzeug und Tag (5 Merkmale), k = 2–6 mit Inertia und Silhouette, Kreuztabellen mit Kategorie, Zone und Flugphase. Interpretation durch die Gruppe offen. |
 | 6 | Öffentliches GitHub-Repo | 🟡 | Repo ist bereits **öffentlich**. Publishing-Check (→ CC-6), README, Lizenz, Datenquellen (#24, #51), URL auf die Folien. |
 
 ### Video (7 Punkte)
@@ -117,7 +117,7 @@ Die Notebooks verweigern Modelle bei weniger als 7 Sammeltagen. Bis dahin Notebo
 
 > In `src/prepare.py`, jede Stufe mit Zeile in `integration_audit`: `altitude_m` aus `geo_altitude`, sonst `baro_altitude`, plus `altitude_source`; Plausibilitätsfilter mit Schwellen in `config.json` (Höhe −300 bis 15'500 m, Speed 0–350 m/s, |vertical_rate| ≤ 40 m/s, fehlende Steigrate nicht filtern); Puffer um weitere Verkehrsflughäfen im Ausschnitt (mindestens LIMC, LIME, EDNY, LSZB, LSZA, LSGS, EDSB; Liste in `config.json`) mit Modus `exclude` oder `own_zone`, ohne die Zuordnung zu ZRH/GVA/BSL zu ändern; Spalte `airport` (ZRH/GVA/BSL); Spalte `flight_phase` (climb/level/descent, Schwelle ±2.5 m/s in `config.json`). EDA-Tabelle «ausgeschlossene Zeilen pro Grund». Tests für jede Stufe.
 
-### CC-11 · k-Means aussagekräftiger — passt zu #21
+### CC-11 · k-Means aussagekräftiger — passt zu #21 · ✅ erledigt 28.11. (`src/clusters.py`, Punkte und Profile pro Flugzeug und Tag, auf Fenster 1 gelaufen, Zahlen in `docs/RESULTS_PRELIMINARY.md`)
 
 > In Notebook 03: Merkmale `altitude_m`, `velocity`, `vertical_rate` (standardisiert, auf Punktebene) bzw. Profil pro Flugzeug und Tag (Median-Höhe, Median-Speed, Median |vertical_rate|, Anteil near, Median-Distanz). k = 2–6 mit Inertia und Silhouette (feste Stichprobe). Cluster mit Kategorie und Zone kreuztabellieren und vorsichtig als Flugphasen bzw. Flugzeugtypen beschreiben.
 

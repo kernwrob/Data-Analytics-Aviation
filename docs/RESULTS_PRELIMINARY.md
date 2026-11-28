@@ -135,6 +135,48 @@ Business-Jet 142 (89.5), Kurzstrecke 301 (327.6), Sonstige 46 (71.5), Turboprop 
 but apart from the lowest band (ε² = 0.22) the effect sizes are below 0.01. The aircraft mix differs between zones
 with a small effect (V = 0.12). The group interprets this.
 
+## k-means: possible flight phases and aircraft profiles (CC-11)
+
+Source: notebook 03, cells 10–11 (`src/clusters.py`); tables `cluster_points_diagnostics.csv`,
+`cluster_points_centroids.csv`, `cluster_points_crosstab.csv`, `cluster_profiles_diagnostics.csv`,
+`cluster_profiles_centroids.csv`, `cluster_profiles_crosstab.csv` (cross tables for every k = 2–6). Standardised
+features, `KMeans(n_init=10, random_state=42)`. Rule fixed before looking (proposed 28.11.2026): describe the k
+with the highest silhouette (ties: smaller k); profiles need at least 3 positions; points without a vertical rate
+are dropped. Centroids in original units; category shares within each cluster.
+
+**Diagnostics (silhouette on 5,000 rows):**
+
+| k | Points: inertia | Points: silhouette | Profiles: inertia | Profiles: silhouette |
+|---|---|---|---|---|
+| 2 | 258,283 | 0.511 | 55,026 | 0.423 |
+| 3 (chosen A) | 162,060 | 0.535 | 37,140 | 0.484 |
+| 4 (chosen B) | 110,221 | 0.516 | 28,936 | 0.502 |
+| 5 | 94,551 | 0.490 | 25,567 | 0.389 |
+| 6 | 80,918 | 0.476 | 22,470 | 0.279 |
+
+**A. Points, k = 3** (169,940 points; 1,626 without vertical rate dropped). Shares within each cluster: flight phase climb / descent / level; zone near / middle / far; category Kurzstrecke / Langstrecke / Regionaljet / Business-Jet / Turboprop / Sonstige / Unbekannt.
+
+| Cluster | n (share) | Altitude m | Speed km/h | Vertical rate m/s | Climb / descent / level | Near / middle / far | Categories |
+|---|---|---|---|---|---|---|---|
+| 1 | 47,400 (28 %) | 2,484 | 354 | -3.3 | 6 % / 55 % / 40 % | 31 % / 27 % / 42 % | 34 % / 5 % / 6 % / 6 % / 7 % / 25 % / 18 % |
+| 2 | 22,839 (13 %) | 5,292 | 607 | 10.8 | 100 % / 0 % / 0 % | 33 % / 20 % / 46 % | 59 % / 9 % / 9 % / 8 % / 3 % / 1 % / 12 % |
+| 0 | 99,701 (59 %) | 10,362 | 803 | -0.9 | 7 % / 16 % / 77 % | 11 % / 26 % / 64 % | 62 % / 13 % / 6 % / 6 % / 1 % / 0 % / 12 % |
+
+**B. Aircraft-day profiles, k = 4** (18,150 profiles with at least 3 positions; 3,989 with fewer dropped). Zone = majority zone of the profile.
+
+| Cluster | n (share) | Median altitude m | Median speed km/h | Median abs. vertical rate m/s | Near share | Median distance km | Near / middle / far | Categories |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 1,550 (9 %) | 1,907 | 233 | 1.5 | 3 % | 105 | 1 % / 23 % / 76 % | 1 % / 0 % / 1 % / 2 % / 12 % / 57 % / 27 % |
+| 1 | 5,077 (28 %) | 4,884 | 588 | 6.0 | 41 % | 41 | 62 % / 12 % / 26 % | 50 % / 11 % / 8 % / 13 % / 3 % / 2 % / 13 % |
+| 2 | 1,316 (7 %) | 6,949 | 680 | 6.8 | 2 % | 181 | 0 % / 1 % / 99 % | 56 % / 15 % / 5 % / 8 % / 2 % / 0 % / 15 % |
+| 0 | 10,207 (56 %) | 10,763 | 814 | 0.8 | 11 % | 76 | 3 % / 23 % / 75 % | 56 % / 19 % / 4 % / 7 % / 1 % / 0 % / 12 % |
+
+*DRAFT – preliminary, window 1 only.* Description: the point clusters line up with low traffic that is mostly
+descending or level, climbing traffic (100 % climb by construction of the vertical-rate feature) and cruise. The
+profile clusters separate cruise overflights, near-airport approach/departure days (62 % near), mid-altitude
+transits far from the airports and slow low traffic dominated by Sonstige/Unbekannt. Flight phase is derived from
+vertical_rate, so its cross table is not independent evidence. The group interprets this.
+
 ## Other observations from the run
 
 - 1,363 clean observations (0.8 %) have a ground speed below 10 m/s; 1,164 of the 1,266 such rows above 300 m are

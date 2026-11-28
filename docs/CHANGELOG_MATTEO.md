@@ -595,3 +595,55 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 1. Die drei Entscheide bestätigen: zufällige Position pro Flugzeug und Band, Mehrheitszone pro Flugzeug, «Unbekannt» weggelassen.
 2. Wie deuten wir «signifikant, aber winzig» (ε² < 0.01) in den oberen Bändern?
 3. Unterstes Band: Fern sind die Flugzeuge unter 1'000 m langsamer, vermutlich Kleinflugzeuge, Segelflieger und Helikopter («Sonstige»). Soll das in die Interpretation, eventuell mit einer Variante ohne «Sonstige»?
+
+---
+
+## Phase D – CC-11: k-Means aussagekräftiger (Issue #21)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- Neues Modul `src/clusters.py` mit zwei Varianten:
+  - **A, Punkte:** Höhe, Geschwindigkeit (km/h) und `vertical_rate` jeder Beobachtung, standardisiert. Punkte ohne `vertical_rate` werden weggelassen und gezählt.
+  - **B, Profile pro Flugzeug und Tag** (mindestens 3 Positionen): Median-Höhe, Median-Speed, Median |vertical_rate|, Anteil nah, Median-Distanz.
+- Beide Varianten:
+  - k = 2–6 mit `KMeans(n_init=10, random_state=42)`.
+  - Inertia und Silhouette auf einer festen Stichprobe von 5'000 Zeilen.
+  - Zentroide in Originaleinheiten.
+  - Kreuztabellen Cluster × Kategorie und Cluster × Zone, bei Variante A zusätzlich × Flugphase, und zwar **für jedes k**.
+  - Beschrieben wird das k mit der höchsten Silhouette (Regel vorher festgelegt).
+- Notebook 03: Die alte k-Means-Zelle (nur zwei Mediane pro Flugzeug) ist ersetzt durch einen Abschnitt mit Methode, Grenzen, zwei Code-Zellen mit Diagnosegrafik und Streudiagramm sowie einem Platzhalter für die Interpretation. Die alten CSVs `cluster_diagnostics.csv` und `cluster_centroids.csv` gibt es nicht mehr, dafür sechs neue `cluster_points_*` und `cluster_profiles_*`.
+
+**Warum:** Issue #21 und Kriterium Zusatz 5. Das alte Ergebnis war trivial, es trennte nur «tief und langsam» von «hoch und schnell». Mit `vertical_rate` und Tagesprofilen lassen sich die Cluster mit Flugphasen, Zonen und Kategorien vergleichen.
+
+**Geänderte Dateien und Funktionen:**
+- `src/clusters.py` (neu): `point_frame`, `aircraft_day_profiles`, `fit_kmeans`, `cross_tables`, `cluster_points`, `cluster_profiles`
+- `notebooks/03_statistics_and_clusters.ipynb`
+- `tests/test_clusters.py` (neu)
+- `docs/RESULTS_PRELIMINARY.md`, `docs/ROADMAP_5.5.md`, Logs
+
+**Wie getestet:**
+- 110/110 Unit-Tests grün. Davon 4 neu:
+  - drei klar getrennte Gruppen werden mit k = 3 gefunden, die Zentroide stimmen
+  - die Ergebnisse sind reproduzierbar
+  - jede Kreuztabelle zählt jeden Punkt genau einmal
+  - die Profilmerkmale stimmen nachgerechnet, inklusive der Regel für zu wenige Positionen und für Gleichstand
+  - zu wenige Zeilen geben eine klare Fehlermeldung
+- Notebook 03 auf den echten Daten ausgeführt (Kopie im Scratchpad, 11 s), ohne Fehler und ohne Warnungen.
+- Die Ergebnistabellen in der Doku sind per Skript aus den CSVs erzeugt.
+
+**Auswirkung auf Daten/Ergebnisse (vorläufig, nur Fenster 1):**
+- **Punkte:** 169'940 Punkte, 1'626 ohne `vertical_rate`. Gewählt wurde k = 3 (Silhouette 0.535).
+  - Reiseflug: 10'362 m, 803 km/h, 59 %
+  - tief: 2'484 m, 354 km/h, 55 % Sinkflug, 28 %
+  - Steigflug: 5'292 m, 607 km/h, +10.8 m/s, 13 %
+- **Profile:** 18'150 Profile, 3'989 mit weniger als 3 Positionen weggelassen. Gewählt wurde k = 4 (Silhouette 0.502).
+  - Überflüge im Reiseflug: 56 %
+  - Tage in Flughafennähe: 62 % davon in der Mehrheitszone «nah», 28 %
+  - Transit in mittlerer Höhe weit weg: 7 %
+  - langsamer tiefer Verkehr: 57 % «Sonstige», 9 %
+
+**Offene Fragen an die Gruppe:**
+1. Die Entscheide bestätigen: mindestens 3 Positionen pro Profil, k nach höchster Silhouette, fehlende `vertical_rate` weglassen.
+2. Wie benennen wir die Cluster auf den Folien («mögliche Flugphasen» bzw. «Flugmuster»)?
+3. Der Steig-Cluster ist zu 100 % «climb». Das folgt aus der Konstruktion, weil die Flugphase aus `vertical_rate` abgeleitet ist. Das muss in die Präsentation, damit es nicht als Befund gelesen wird.
