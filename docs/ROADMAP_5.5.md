@@ -93,7 +93,7 @@ Die Notebooks verweigern Modelle bei weniger als 7 Sammeltagen. Bis dahin Notebo
 
 > Ergänze `notebooks/03_statistics_and_clusters.ipynb` um (1) Kruskal-Wallis-Test der Grundgeschwindigkeit über near/middle/far **innerhalb** jedes Höhenbands mit genügend Daten (eine Beobachtung pro Flugzeug und Band, Mindestgrösse pro Gruppe 20), mit H-Statistik, p-Wert, n pro Gruppe und Effektgrösse (epsilon²); (2) Chi²-Unabhängigkeitstest Flugzeugkategorie × Zone (eine Zeile pro Flugzeug, Kategorien mit erwarteter Häufigkeit < 5 zusammenfassen), mit Cramér's V. Beide Tests mit Annahmen und Hinweis auf multiples Testen (Holm-Korrektur über die Höhenbänder). Keine Tests zwischen Variablen, die aus derselben Grösse abgeleitet sind (z. B. Speed-Bins vs. Speed-Cluster). Ergebnisse als CSV in `outputs/tables/`.
 
-### CC-5 · Mac-Reproduzierbarkeit — passt zu #25
+### CC-5 · Mac-Reproduzierbarkeit — passt zu #25 · ✅ erledigt 28.11. (README «Local setup (macOS)», Lockfile mit Umgebungsmarkern, mit frischer venv auf macOS geprüft; Windows-Gegenprobe offen)
 
 > Die README beschreibt nur Windows. Ergänze einen Abschnitt «Local setup (macOS)» mit `python3.13 -m venv .venv`, Installation aus `requirements-lock.txt` mit `pywinpty` ausgeschlossen (siehe Phase 0 in `docs/CHANGELOG_MATTEO.md`) und den Befehlen `src/weather.py fetch` und `src/prepare.py`. Kläre die offene Frage aus Phase 0: plattformabhängige Pakete (`pywinpty`, `appnope`, `pexpect`, `ptyprocess`) mit Umgebungsmarkern ins Lockfile aufnehmen, sodass dieselbe Datei auf Windows und macOS installiert. Prüfe mit einer frischen venv.
 

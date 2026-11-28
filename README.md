@@ -41,6 +41,30 @@ After collecting enough observations:
 
 Open notebooks in order and select the `.venv` kernel. The modeling notebook requires at least seven observed UTC dates, and recommends 14 complete collection days. It deliberately refuses to turn a single snapshot into a final evaluation.
 
+## Local setup (macOS)
+
+Tested on macOS with Python 3.13.17 from Homebrew (`python3.13`). In Terminal, in the project folder:
+
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements-lock.txt
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+`requirements-lock.txt` carries environment markers, so the same file installs on Windows and macOS: `pywinpty` only on Windows, `appnope` only on macOS, `pexpect` and `ptyprocess` everywhere except Windows.
+
+With a dated data export (see `docs/COLLABORATION.md`) or a read-only copy of the collector's `data/raw/` (see `docs/COLLECTION.md`), rebuild the analysis database and open the notebooks with the `.venv` kernel:
+
+```bash
+.venv/bin/python src/weather.py fetch      # modelled wind for the collected days (docs/WEATHER.md)
+.venv/bin/python src/prepare.py
+.venv/bin/python src/postgres_mirror.py    # optional, only for notebook 04 (docs/POSTGRESQL.md)
+.venv/bin/python -m jupyterlab
+```
+
+If `rsync` or `ssh` to the collector reports `No route to host` from the VS Code terminal, run it in the macOS Terminal app instead: VS Code may lack the macOS permission «Local Network».
+
 ## Contents
 
 - `PROJECT_PLAN.md`: recommended question, alternative aircraft questions, grading map, timeline, roles, risks, completion criteria.

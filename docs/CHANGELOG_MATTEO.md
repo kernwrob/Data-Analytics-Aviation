@@ -705,3 +705,33 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 1. Den einen Interpretationssatz formulieren: Ist das Resultat robust? Gegenüber den Schwellen ja, gegenüber dem Puffer nein.
 2. Was bedeutet das für Hypothese 1? Ohne Puffer zählen An- und Abflüge der Nachbarflughäfen (z. B. Bern, Lugano, Friedrichshafen) als «mittel» oder «fern». Das ist inhaltlich die Begründung für den Puffer, muss aber in der Präsentation offen gezeigt werden.
 3. Soll jemand anschauen, welche Flugzeuge der Puffer genau entfernt (Kategorie, Höhe)? Das wäre eine reine Beschreibung, ohne den Puffer nachträglich zu ändern.
+
+---
+
+## Phase F (1/2) – CC-5: Mac-Setup und Lockfile für beide Plattformen (Issue #25)
+
+**Datum · Branch · PR-Link:** 2026-11-28 · `matteo/Data-Analytics-Aviation` · – (noch nicht gepusht)
+
+**Was wurde geändert:**
+- `requirements-lock.txt` bekommt Umgebungsmarker:
+  - `pywinpty` nur auf Windows
+  - `appnope` 1.0.0 nur auf macOS
+  - `pexpect` 4.9.0 und `ptyprocess` 0.7.0 überall ausser Windows
+
+  Die Versionen stammen aus der funktionierenden `.venv`. Keine andere Version wurde geändert.
+- README: neuer Abschnitt «Local setup (macOS)» mit venv, Installation, Tests, Wind holen, `prepare.py`, optionalem PostgreSQL-Spiegel, JupyterLab und dem Hinweis zum macOS-Recht «Lokales Netzwerk» im VS-Code-Terminal.
+
+**Warum:** Die offene Frage aus Phase 0. Bisher scheiterte das Lockfile auf dem Mac an `pywinpty`, und drei Mac-Pakete wurden ohne feste Version installiert. Jetzt installiert dieselbe Datei auf beiden Systemen.
+
+**Geänderte Dateien und Funktionen:** `requirements-lock.txt`, `README.md`, `docs/ROADMAP_5.5.md`, Logs.
+
+**Wie getestet:**
+- Frische venv mit `python3.13` in einem temporären Ordner, `pip install -r requirements-lock.txt` ohne Fehler, `pip check` sauber.
+- `pip freeze` ist identisch mit dem Lockfile (ausser `pywinpty`).
+- 114/114 Tests mit dieser venv grün. Die bestehende `.venv` blieb unberührt.
+- **Windows nicht getestet**, dafür habe ich kein Gerät.
+
+**Auswirkung auf Daten/Ergebnisse:** keine.
+
+**Offene Fragen an die Gruppe:**
+1. Kann Kevin oder Robin auf Windows einmal `python -m pip install -r requirements-lock.txt` in einer frischen venv und danach die Tests laufen lassen?
