@@ -1043,3 +1043,19 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine.
 
 **Offene Fragen an die Gruppe:** Alle Entscheide in `GRUPPENENTSCHEIDE_2026-12.md`; Namen und Rollen für Folien und Video.
+
+## Phase F (04.12.) – Abschluss
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR zu `main` (Link in der Statusübersicht)
+
+**Was wurde geändert:** `docs/EVIDENCE_MATRIX.md` neu geschrieben (pro Punkt Datei, Notebook-Zelle und Grafik; neue Belege: Übersichtsgrafik, Karten-PNGs, HTML-Berichte, KI-Log mit Personen; Gruppenarbeit als offen markiert, `docs/AI_REFLECTION.md` als «noch zu schreiben»); `src/check_evidence.py` prüft alle Pfade der Matrix auf Existenz (`--generated` verlangt auch Dateien unter `outputs/` und `data/`); `tests/test_check_evidence.py`; `docs/ROADMAP_5.5.md` (Abschnitt 3 mit 4.12., Kriterien, Schritte 11–13) und `CLAUDE.md` nachgeführt.
+
+**Warum:** Die Matrix war die einzige Stelle mit einem Verweis auf eine fehlende Datei und ohne Zellenangaben; die Prüfung verhindert, dass sie wieder veraltet.
+
+**Geänderte Dateien und Funktionen:** `src/check_evidence.py` (`paths_in_matrix`, `check`, `main`), Doku.
+
+**Wie getestet:** `python src/check_evidence.py --generated` (nur `docs/AI_REFLECTION.md` offen, erwartet); 138 Tests grün; Zellennummern gegen die Notebook-JSON verglichen. Das Skript prüft Dateien, nicht Zellennummern.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** Siehe `presentation/GRUPPENENTSCHEIDE_2026-12.md`.
