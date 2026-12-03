@@ -791,3 +791,69 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** keine.
 
 **Offene Fragen an die Gruppe:** siehe Abschnitt 7, Schritt 7 der Roadmap (alle «Proposed»-Entscheide).
+
+---
+
+## Phase A – Sammelende dokumentiert (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `docs/COLLECTION_LOG.md`: Zeile «2026-12-03 22:27» (Schlussprüfung Fenster 2), Kopfbereich mit Fenster 2 als abgeschlossen (100 %) und Total beider Fenster.
+- `docs/COLLECTION.md`: Warnung, dass `rsync` das lokale `manifest.jsonl` überschreibt (Wetter-Zeilen gehen verloren), mit Vorgehen zum Sichern und Zusammenführen.
+- `docs/ROADMAP_5.5.md`: Pflicht 1 nachgeführt, Abschnitt 7 Schritt 1 abgehakt. `CLAUDE.md`: Status vom 03.12.
+- Zahlen aus `data/raw/manifest.jsonl` und `config.json` selbst nachgerechnet: Fenster 2 1'152 von 1'152 Slots, 108/288/288/288/180 Snapshots pro UTC-Tag, 0 Fehler, 0 deferred, grösster Abstand 5.1 Min., States Ø 88 (min 2, max 210), 27 Wetter-Zeilen identisch mit der Sicherung, keine doppelten Snapshot-Pfade.
+
+**Warum:** Das Sammelende und die Panne beim `rsync` sollen nachvollziehbar belegt sein (Pflicht 1: Lücken erklärt).
+
+**Geänderte Dateien und Funktionen:** `docs/COLLECTION_LOG.md`, `docs/COLLECTION.md`, `docs/ROADMAP_5.5.md`, `CLAUDE.md`; Nachrechnung mit `src/collection_coverage.py` (`window_coverage`), nichts am Code geändert.
+
+**Wie getestet:** Nachgerechnet aus Manifest und Config; 114/114 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine. Abweichung zur Erwartung: `window_coverage` zählt in Fenster 1 3'042 von 3'042 gültigen Slots (100 %), weil die 10 Snapshots mit altem Kartenausschnitt (12.11., #52) als Antwort zählen. `prepare.py` schliesst sie aus; verwendbar sind 3'032 (99.7 %). Im Log beides erklärt (Prüfung der 3'032 in Phase C).
+
+**Offene Fragen an die Gruppe:** Entscheid der Gruppe zu den zwei Fenstern und zum Ausschluss (DECISIONS.md, «Proposed»).
+
+---
+
+## Phase B – Wind für Fenster 2 geholt (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `python src/weather.py fetch` ohne Argumente. Vorher ohne Download geprüft, welche Tage fehlen: genau 28.11., 29.11., 30.11., 1.12. und 2.12. (Erwartung erfüllt, kein Tag aus Fenster 1).
+- Der fünfte Tag (2.12.) scheiterte zweimal (HTTP 429 Rate-Limit, dann 500) und klappte beim dritten Versuch nach einigen Minuten Pause. Die Fehlversuche stehen als `failure` im Manifest und werden von `fetch` ignoriert.
+- Ergebnis: 20 Tage mit Erfolg (12.–26.11. und 28.11.–2.12.), alle mit `grid_step_deg` 0.5 und denselben 11 Druckstufen wie bei Fenster 1; 20 Dateien in `data/raw/weather/`.
+- `docs/WEATHER.md`: Abschnitt «Coverage of the main collection» mit den Tagen beider Fenster.
+
+**Warum:** Ohne Wind für 28.11.–2.12. wäre Modell D und die Wind-Auswertung nur auf Fenster 1 möglich (Roadmap Abschnitt 7, Schritt 2).
+
+**Geänderte Dateien und Funktionen:** `docs/WEATHER.md`; neue Rohdateien `data/raw/weather/*` und `weather`-Zeilen im Manifest (nicht im Git). Kein Code geändert.
+
+**Wie getestet:** Manifest nach dem Lauf ausgewertet (20 Erfolge, gleiche Parameter); Wind-Match 100 % in Phase C bestätigt.
+
+**Auswirkung auf Daten/Ergebnisse:** Wind für alle 20 Sammeltage verfügbar; siehe Phase C (Match 100 %).
+
+**Offene Fragen an die Gruppe:** Keine.
+
+---
+
+## Phase C – `prepare.py` auf beiden Fenstern, Spalte `collection_window`, PostgreSQL-Mirror (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `python src/prepare.py` auf beiden Fenstern: 4'280 Snapshots, davon 4'183 verwendet (11 mit altem Kartenausschnitt, 1 ausserhalb aller Fenster, 85 in der Schlafphase). 376'645 Rohzeilen, 367'734 nach Snapshot-Auswahl, 235'450 Beobachtungen nach Bereinigung und Puffer.
+- Neue Spalte `observations.collection_window` (aus `config.json`, nach dem eigenen Zeitstempel des Snapshots) und neue Audit-Tabelle `collection_window_audit` (Beobachtungen, Flugzeuge, Snapshots, Tage pro Fenster; auch als CSV und im Postgres-Mirror). Funktionen `assign_windows` und `window_audit` in `src/prepare.py`.
+- Gefundener Randeffekt: der erste Snapshot von Fenster 2 (angefragt 28.11. 15:00:00.4 UTC) trägt von OpenSky die Zeit 14:59:49 und fällt deshalb vor `start_utc`; `prepare.py` zählt ihn als «ausserhalb der Fenster». Verwendet werden damit 3'032 + 1'151 = 4'183 statt 4'184 Snapshots. Nicht geändert (wäre Methodik), Meldung an die Gruppe.
+- `python src/postgres_mirror.py` (lokaler PostgreSQL 16 lief): alle 14 Tabellen mit gleicher Zeilenzahl wie SQLite, u. a. observations 235'450.
+
+**Warum:** Roadmap Abschnitt 7, Schritt 3. Jede Beobachtung muss einem Sammelfenster zugeordnet werden können, damit Fenster 1 allein gegen beide Fenster verglichen werden kann.
+
+**Geänderte Dateien und Funktionen:** `src/prepare.py` (`assign_windows`, `window_audit`, `main`), `src/postgres_mirror.py` (Spalte und Tabelle im Schema), `tests/test_collection_windows.py` (2 neue Tests).
+
+**Wie getestet:** 116/116 Tests grün (vorher 114). `prepare.py` und `postgres_mirror.py` auf den echten Daten gelaufen; Fenster 1 allein ergibt wie am 28.11. 171'566 Beobachtungen, 7'613 Flugzeuge, 12 Tage.
+
+**Auswirkung auf Daten/Ergebnisse:** Fenster 2 bringt 63'884 Beobachtungen, 4'952 Flugzeuge und 5 UTC-Tage dazu. Total: 235'450 Beobachtungen, 8'747 Flugzeuge, 17 UTC-Tage. Typ-Join 88.8 % (208'979 von 235'450; Fenster 1 allein 88.8 %), Anteil «Unbekannt» 14.0 %, Wind-Match 100 %, 99.76 % interpoliert. Beobachtungen pro Bereinigungsstufe: airborne 259'986, Pflichtfelder 258'846, gültig und frisch 248'842, Höhe 248'840, Speed 248'837, Steigrate 248'808, Puffer 235'450.
+
+**Offene Fragen an die Gruppe:** Der erste Snapshot von Fenster 2 fällt wegen 11 s Zeitversatz vor den Fensterstart (1 von 4'184 Snapshots). Soll die Fensterzuordnung die Anfragezeit statt der Snapshot-Zeit nehmen? Bisher nicht geändert.

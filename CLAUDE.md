@@ -30,7 +30,6 @@ grading criteria and status per criterion: `docs/ROADMAP_5.5.md`. Decisions: `do
 
 ## Current status / next steps
 
-- 2026-11-28: CC-13 (two windows, DarkWake 23.11. 08:00–26.11. 18:30 UTC excluded), CC-4, CC-11, CC-12, CC-5, CC-6 done; all notebooks run on window 1.
-- Preliminary results in `docs/RESULTS_PRELIMINARY.md`; hypothesis 1 depends on the neighbour buffer (CC-12).
-- Window 2 is collected until 02.12. 15:00 UTC; then follow `docs/ROADMAP_5.5.md`, section 7 (rsync, wind, prepare, all notebooks).
-- Merged into `main` via PR #62 (28.11.); group decisions still open (day split: issue #61).
+- 2026-12-03: collection finished (window 1: 12.–26.11. with 23.11. 08:00–26.11. 18:30 UTC excluded; window 2: 28.11.–02.12., 1'152 of 1'152 slots). Collector job paused; all raw data is local.
+- Done so far (`docs/ROADMAP_5.5.md`, section 7): step 1 (collection documented). Next: wind for window 2, `prepare.py`, notebooks, export, results with both windows.
+- Group decisions still open (day split: issue #61; all «Proposed» entries in `docs/DECISIONS.md`).

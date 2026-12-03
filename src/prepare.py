@@ -99,6 +99,28 @@ def time_status(snapshot_time, windows, excluded):
     return "excluded_period" if in_periods(moment, excluded) else "kept"
 
 
+def assign_windows(snapshot_times, windows):
+    """Name of the collection window of each snapshot time (Unix seconds, UTC); None if no window contains it."""
+    moments = pd.to_datetime(snapshot_times, unit="s", utc=True)
+    names = pd.Series(None, index=snapshot_times.index, dtype="object")
+    for start, end, label in windows:
+        names[(moments >= start) & (moments < end)] = label
+    return names
+
+
+def window_audit(data):
+    """One row per collection window (CC-13): observations, aircraft, snapshots and days that remain after cleaning.
+
+    "snapshots_with_observations" counts snapshots that contribute at least one retained observation; an observation
+    belongs to the first snapshot that contained it (duplicates are dropped in clean_and_join).
+    """
+    grouped = data.groupby("collection_window")
+    return pd.DataFrame({"observations": grouped.size(), "aircraft": grouped.icao24.nunique(),
+                         "snapshots_with_observations": grouped.snapshot_time.nunique(),
+                         "days_utc": grouped.date_utc.nunique(), "first_observed_utc": grouped.date_utc.min(),
+                         "last_observed_utc": grouped.date_utc.max()}).reset_index()
+
+
 def select_snapshots(paths, root, config):
     """Keep only snapshots with the current config.json bbox (unless require_current_bbox is false), inside a
     collection window and outside every excluded period (CC-13). Each snapshot gets exactly one status,
@@ -360,6 +382,11 @@ def main():
     raw = read_states(kept_paths)
     airport_raw = pd.read_csv(airport_paths[0])
     data, airports, audit, missing = clean_and_join(raw, airport_raw, config)
+    windows = utc_periods(config.get("collection_windows"))
+    data["collection_window"] = assign_windows(data.snapshot_time, windows)
+    if windows and data.collection_window.isna().any():
+        raise ValueError("Observations without a collection window; select_snapshots should have removed them.")
+    window_summary = window_audit(data)  # empty without "collection_windows" in config.json
     neighbour_airports = select_neighbour_airports(airport_raw, config)
     audit = pd.concat([snapshot_stages(snapshot_audit), audit], ignore_index=True)
     snapshot_audit = pd.DataFrame([snapshot_audit])
@@ -388,6 +415,7 @@ def main():
         missing.to_sql("missing_fields_audit", db, if_exists="replace", index=False)
         neighbour_airports.to_sql("neighbour_airports", db, if_exists="replace", index=False)
         snapshot_audit.to_sql("snapshot_bbox_audit", db, if_exists="replace", index=False)
+        window_summary.to_sql("collection_window_audit", db, if_exists="replace", index=False)
         db.execute("CREATE UNIQUE INDEX observation_key ON observations(icao24,time_position)")
         db.execute("CREATE UNIQUE INDEX airport_key ON airports(ident)")
         metadata.to_sql("aircraft_metadata", db, if_exists="replace", index=False)
@@ -479,11 +507,13 @@ def main():
     category_summary.to_csv(folder / "aircraft_categories.csv", index=False)
     wind_audit.to_csv(folder / "weather_integration_audit.csv", index=False)
     snapshot_audit.to_csv(folder / "snapshot_bbox_audit.csv", index=False)
+    window_summary.to_csv(folder / "collection_window_audit.csv", index=False)
     category_audit.to_csv(folder / "category_audit.csv", index=False)
     tables = ROOT / "outputs/tables"
     tables.mkdir(parents=True, exist_ok=True)
     unmapped.to_csv(tables / "unmapped_typecodes.csv", index=False)
     print(snapshot_audit.to_string(index=False))
+    print(window_summary.to_string(index=False))
     print(audit.to_string(index=False))
     print(missing.loc[missing.missing_all_rows.gt(0)].to_string(index=False))
     print(summary.to_string(index=False))
