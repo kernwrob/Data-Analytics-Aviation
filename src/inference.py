@@ -17,14 +17,16 @@ import numpy as np
 import pandas as pd
 
 try:
+    from .plot_style import save_figure
     from .features import (KMH_PER_MS, REFERENCE_ZONE, ZONES, add_model_features, altitude_terms,
                            check_observed_dates, knot_settings, residual_profile)
 except ImportError:
+    from plot_style import save_figure
     from features import (KMH_PER_MS, REFERENCE_ZONE, ZONES, add_model_features, altitude_terms,
                           check_observed_dates, knot_settings, residual_profile)
 
 ZONE_FACTOR = "C(zone, Treatment('far'))"
-ZONE_LABELS = {"near": "nah", "middle": "mittel", "far": "fern"}
+ZONE_LABELS = {"near": "near", "middle": "middle", "far": "far"}
 ZONE_COLORS = {"near": "#DD8452", "middle": "#55A868", "far": "#4C72B0"}
 REQUIRED = ["icao24", "date_utc", "altitude_m", "velocity", "zone", "airport", "flight_phase"]
 
@@ -112,12 +114,17 @@ def group_slopes(result, data, terms, column, factor_text, levels, reference, se
     return table
 
 
-def segment_labels(config):
-    """German labels of the altitude segments, e.g. «unter 3'000 m» / «über 3'000 m»."""
+def segment_labels(config, english=False):
+    """Labels of the altitude segments: German for the tables («unter 3'000 m»), English for figures."""
     knot, knot2 = knot_settings(config)
 
     def metres(value):
         return f"{value:,.0f}".replace(",", "'") + " m"
+    if english:
+        if knot2 is None:
+            return {"alt_low_km": f"below {metres(knot)}", "alt_high_km": f"above {metres(knot)}"}
+        return {"alt_low_km": f"below {metres(knot)}", "alt_high_km": f"{metres(knot)} to {metres(knot2)}",
+                "alt_top_km": f"above {metres(knot2)}"}
     if knot2 is None:
         return {"alt_low_km": f"unter {metres(knot)}", "alt_high_km": f"über {metres(knot)}"}
     return {"alt_low_km": f"unter {metres(knot)}", "alt_high_km": f"{metres(knot)} bis {metres(knot2)}",
@@ -200,13 +207,14 @@ def run_inference(frame, config):
 
 
 def slope_figure(slopes, path, config):
-    """«Steigung pro Zone mit 95-%-KI»: one panel per altitude segment, zones in their slide colours."""
+    """Slope per zone with 95 % CI: one panel per altitude segment, zones in their slide colours."""
     import matplotlib.pyplot as plt
     labels = segment_labels(config)
-    segments = [labels[t] for t in altitude_terms(config)]
+    titles = segment_labels(config, english=True)
+    segments = [(labels[t], titles[t]) for t in altitude_terms(config)]
     with plt.rc_context({"font.size": 13}):
         fig, axes = plt.subplots(1, len(segments), figsize=(5 * len(segments), 4.5), sharey=False)
-        for ax, segment in zip(np.atleast_1d(axes), segments):
+        for ax, (segment, title) in zip(np.atleast_1d(axes), segments):
             part = slopes.loc[slopes.segment.eq(segment)].set_index("zone").reindex(ZONES)
             for x, zone in enumerate(ZONES):
                 row = part.loc[zone]
@@ -216,12 +224,12 @@ def slope_figure(slopes, path, config):
             ax.axhline(0, color="#999999", linewidth=0.8)
             ax.set_xticks(range(len(ZONES)), [ZONE_LABELS[z] for z in ZONES])
             ax.set_xlim(-0.5, len(ZONES) - 0.5)
-            ax.set_title(f"Höhe {segment}")
+            ax.set_title(f"Altitude {title}")
             ax.set_xlabel("Zone")
-            ax.set_ylabel("Steigung (km/h pro 1'000 m)")
-        fig.suptitle("Steigung der Geschwindigkeit über Grund pro Zone, mit 95-%-Konfidenzintervall")
+            ax.set_ylabel("Slope (km/h per 1,000 m)")
+        fig.suptitle("Slope of ground speed with altitude by zone, with 95 % confidence interval")
         fig.tight_layout()
-        fig.savefig(path, dpi=200, facecolor="white")
+        save_figure(fig, path, "opensky", "airports", dpi=200)
         plt.close(fig)
 
 
@@ -234,10 +242,10 @@ def residual_figure(profile, path):
         ax.plot(part.band_low_m + 500, part.median_residual_kmh, marker="o", color=ZONE_COLORS[zone],
                 label=ZONE_LABELS[zone])
     ax.axhline(0, color="black", linewidth=0.8)
-    ax.set_xlabel("Flughöhe (m), Bandmitte")
-    ax.set_ylabel("Median-Residuum (km/h)")
-    ax.set_title("Formprüfung des Knick-Modells: Residuen pro 1'000-m-Band")
+    ax.set_xlabel("Altitude (m), band centre")
+    ax.set_ylabel("Median residual (km/h)")
+    ax.set_title("Shape check of the knot model: residuals per 1,000 m band")
     ax.legend(title="Zone")
     fig.tight_layout()
-    fig.savefig(path, dpi=160, facecolor="white")
+    save_figure(fig, path, "opensky", "airports")
     plt.close(fig)

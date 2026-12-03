@@ -965,3 +965,24 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine.
 
 **Offene Fragen an die Gruppe:** `.env.example` konnte ich wegen der Berechtigungseinstellungen nicht lesen: bitte kurz von Hand prüfen, dass nur Platzhalter drinstehen.
+
+## Phase B (04.12.) – Grafiken abgabereif
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:**
+- Neu `src/plot_style.py`: `save_figure` schreibt unter jede Grafik eine Quellenzeile (nur die tatsächlich verwendeten Quellen, inkl. «Open-Meteo (CC BY 4.0)») und speichert; `screenshot_map` speichert Folium-Karten mit Chrome headless als PNG (keine neue Python-Abhängigkeit; ohne Chrome wird übersprungen).
+- Alle Grafiken aus Notebooks 01–04 und `src/` (`inference`, `model_comparison`, `sensitivity`) auf Englisch, mit Titel, Achsen, Legende und Quellenzeile; Notebook 01 Zelle 6, 7, Notebook 02 Zelle 3 und Notebook 03 Zellen 13/14 hatten Titel/Legenden gar nicht. Die Präsentationsgrafiken in `src/presentation_figures.py` bleiben deutsch (sie gehören zu den deutschen Konzeptfolien).
+- Neu `src/integration_overview.py`: Übersichtsgrafik «Quelle → Schlüssel → Join → Zeilen verloren/gewonnen» aus den drei Audit-CSVs (`outputs/figures/integration_overview.png`, Zahlen in `outputs/tables/integration_overview.csv`).
+- Karten `aircraft_map.png` und `wind_map.png` neben den HTML-Karten.
+- Neu `src/build_report.py` (siehe Phase C): führt die Notebooks aus; damit alle PNGs neu erzeugt.
+
+**Warum:** Kriterium «Qualität der Darstellung» und die Namensnennung bei Open-Meteo; ein einheitlicher Helfer statt Kopien.
+
+**Geänderte Dateien und Funktionen:** `src/plot_style.py`, `src/integration_overview.py` (neu); `inference.slope_figure/residual_figure`, `model_comparison.rmse_figure`, `sensitivity.effect_figure`; Notebooks 01–04 (nur Plot-Zellen, weiter ohne Outputs); `tests/test_plot_style.py`.
+
+**Wie getestet:** 128 Tests grün; Notebooks 01–04 neu ausgeführt (14/27/25/4 s, ohne Fehler und ohne stderr); `outputs/tables/`: 40 CSVs byteweise gleich, 8 nur im Gleitkomma-Rauschen anders, keine inhaltliche Änderung; alle neuen PNGs angeschaut.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine. Die Spalte `segment` in `ols_*.csv` bleibt deutsch («unter 3'000 m»), weil eine Änderung die Tabellen ändern würde; nur die Grafik-Titel sind englisch.
+
+**Offene Fragen an die Gruppe:** Sprache der Schlussfolien (die Präsentationsgrafiken sind deutsch).
