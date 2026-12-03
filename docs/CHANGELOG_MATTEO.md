@@ -946,3 +946,22 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine zusätzliche Auswirkung auf Daten oder Ergebnisse.
 
 **Offene Fragen an die Gruppe:** Alle Gruppenentscheide und die Gruppenarbeit, siehe `Projekt_Status_2026-12-03.md`.
+
+## Phase A (04.12.) – KI-Log und Datenschutz
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:**
+- `docs/AI_USAGE_LOG.csv`: neue Spalte `person` (alle 33 bisherigen Einträge «Matteo»), `tool_model` vereinheitlicht («Claude Code (model not recorded)», «Claude Cowork (…)»). Kein Eintrag inhaltlich geändert.
+- Private IP des Sammel-Macs in `COLLECTION.md`, `COLLECTION_LOG.md`, `REVIEW_2026-11-15.md`, `SETUP_MACBOOK.md` durch `<collector-ip>` ersetzt; Vermerk in `PUBLISHING_CHECK.md`. Historie nicht umgeschrieben.
+- Neuer Test `tests/test_docs_integrity.py` (CSV gültig, Spalten, Datumsformat, Personen, Werkzeugnamen).
+
+**Warum:** Der KI-Nachweis (Pflicht 8) muss pro Person auswertbar sein, und die öffentliche Doku soll keine Heimnetz-Adresse zeigen.
+
+**Geänderte Dateien und Funktionen:** siehe oben; kein Code in `src/`.
+
+**Wie getestet:** Alte und neue CSV Spalte für Spalte verglichen (nur `tool_model` unterscheidet sich); `git grep 192.168` findet nur noch den Vermerk.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** `.env.example` konnte ich wegen der Berechtigungseinstellungen nicht lesen: bitte kurz von Hand prüfen, dass nur Platzhalter drinstehen.

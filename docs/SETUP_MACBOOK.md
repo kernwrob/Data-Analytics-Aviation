@@ -99,9 +99,9 @@ Die Sammlung hört von selbst auf. Danach erstellst du den Daten-Export für die
 
 Auf dem Sammel-Mac unter Systemeinstellungen → Freigaben **Bildschirmfreigabe** und **Entfernte Anmeldung** einschalten, jeweils nur für den Benutzer `Sammler`.
 
-- Status: `ssh sammler@192.168.0.59 "cd ~/Developer/Data-Analytics-Aviation && scripts/collection_mac.sh status"`
-- Terminal auf dem Sammel-Mac: `ssh sammler@192.168.0.59` (beenden mit `exit`)
-- Bildschirm: Finder → Cmd + K → `vnc://192.168.0.59`. Danach nur das Fenster schliessen, **nicht abmelden**.
+- Status: `ssh sammler@<collector-ip> "cd ~/Developer/Data-Analytics-Aviation && scripts/collection_mac.sh status"`
+- Terminal auf dem Sammel-Mac: `ssh sammler@<collector-ip>` (beenden mit `exit`)
+- Bildschirm: Finder → Cmd + K → `vnc://<collector-ip>`. Danach nur das Fenster schliessen, **nicht abmelden**.
 
 Der Name `matteos-mbp.local` funktioniert in diesem Netz nicht, deshalb die IP-Adresse. Ändert sie sich, auf dem Sammel-Mac `ipconfig getifaddr en0` ausführen. Eine feste IP im Router (DHCP-Reservierung) verhindert das.
 
