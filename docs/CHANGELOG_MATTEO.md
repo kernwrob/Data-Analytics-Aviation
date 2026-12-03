@@ -925,3 +925,24 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine, nur Dokumentation.
 
 **Offene Fragen an die Gruppe:** Mail-Datum von Herrn Gellrich in `docs/DECISIONS.md` nachtragen (Matteo). Lizenz (#24, #51).
+
+---
+
+## Phase G – Abschluss, Merge und Statusübersicht (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · https://github.com/kernwrob/Data-Analytics-Aviation/pull/64
+
+**Was wurde geändert:**
+- `docs/ROADMAP_5.5.md`: Stand aller Kriterien nachgeführt (Pflicht 1, 4, 6 ✅; 5, 8, 9 🟡; 7 ❌; Bonus 1–5 ✅, Bonus 6 🟡), Abschnitt 3 «Bereits umgesetzt» mit **3. Dezember 2026**, Abschnitt 7 mit Haken. `CLAUDE.md`: Status vom 03.12.
+- Tests grün (116/116), Push, PR #64 auf `main` erstellt und mit Merge-Commit gemergt (Vorgehen wie bei #62/#63). Im PR-Text auf den falsch benannten Commit `204c675` («Spring Boot Extension Pack») hingewiesen; er wurde nicht umgeschrieben.
+- Statusübersicht ausserhalb des Repos: `~/Developer/ZHAW/data_analytics/LN/Projekt_Status_2026-12-03.md` (Deutsch).
+
+**Warum:** Die Arbeit des Tages soll auf `main` liegen und der Stand für spätere Rückfragen an einer Stelle zusammengefasst sein.
+
+**Geänderte Dateien und Funktionen:** `docs/ROADMAP_5.5.md`, `CLAUDE.md`, `docs/CHANGELOG_MATTEO.md`, `docs/AI_USAGE_LOG.csv`; ausserhalb des Repos `Projekt_Status_2026-12-03.md`.
+
+**Wie getestet:** 116/116 Tests grün; Diff des Branchs gegen `main` gelesen (nur Code in `src/prepare.py`, `src/postgres_mirror.py`, Test; keine Dateien aus `data/`, `outputs/`, `exports/`, `.venv/`, keine `.env`, keine Notebook-Änderungen).
+
+**Auswirkung auf Daten/Ergebnisse:** Keine zusätzliche Auswirkung auf Daten oder Ergebnisse.
+
+**Offene Fragen an die Gruppe:** Alle Gruppenentscheide und die Gruppenarbeit, siehe `Projekt_Status_2026-12-03.md`.
