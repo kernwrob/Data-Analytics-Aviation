@@ -52,7 +52,7 @@ TABLES = {
                     "airport": TEXT, "zone": TEXT, "flight_phase": TEXT, "observed_at_utc": TIMESTAMPTZ,
                     "date_utc": DATE, "hour_local": SMALLINT, "weekday_local": SMALLINT, "speed_kmh": DOUBLE,
                     "neighbour_ident": TEXT, "neighbour_distance_km": DOUBLE, "neighbour_height_m": DOUBLE,
-                    "neighbour_buffer": SMALLINT},
+                    "neighbour_buffer": SMALLINT, "collection_window": TEXT},
         "primary_key": ["icao24", "time_position"],
         "foreign_keys": [(["airport_ident"], "airports", ["ident"])], "required": True},
     "aircraft_metadata": {
@@ -92,6 +92,11 @@ TABLES = {
                     "rows_missing_manifest": INTEGER, "snapshots_outside_windows": INTEGER,
                     "rows_outside_windows": INTEGER, "snapshots_excluded_period": INTEGER,
                     "rows_excluded_period": INTEGER, "excluded_period_reasons": TEXT},
+        "primary_key": [], "foreign_keys": [], "required": False},
+    "collection_window_audit": {
+        "columns": {"collection_window": TEXT, "observations": INTEGER, "aircraft": INTEGER,
+                    "snapshots_with_observations": INTEGER, "days_utc": INTEGER, "first_observed_utc": TEXT,
+                    "last_observed_utc": TEXT},
         "primary_key": [], "foreign_keys": [], "required": False},
     "category_audit": {
         "columns": {"aircraft_category": TEXT, "category_source": TEXT, "observations": INTEGER,

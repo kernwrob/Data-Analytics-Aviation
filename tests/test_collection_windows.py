@@ -41,6 +41,15 @@ class TimeStatusTests(unittest.TestCase):
             prepare.utc_periods([{"start_utc": iso(T0), "end_utc": iso(T0)}])
 
 
+class AssignWindowsTests(unittest.TestCase):
+    def test_names_follow_half_open_windows_and_none_outside(self):
+        windows = prepare.utc_periods([{"name": "w1", "start_utc": iso(T0), "end_utc": iso(T0 + 100)},
+                                       {"name": "w2", "start_utc": iso(T0 + 200), "end_utc": iso(T0 + 300)}])
+        times = pd.Series([T0 - 1, T0, T0 + 99, T0 + 100, T0 + 200, T0 + 300])
+        names = prepare.assign_windows(times, windows)
+        self.assertEqual(names.fillna("none").tolist(), ["none", "w1", "w1", "none", "w2", "none"])
+
+
 class WindowFilterTests(PrepareFixture):
     """Snapshots before, in and after an excluded period, plus one before the window and one with an old bbox."""
 
@@ -80,6 +89,17 @@ class WindowFilterTests(PrepareFixture):
         self.assertEqual(stages.loc[["raw_all_snapshots", "current_bbox", "collection_windows", "excluded_periods",
                                      "raw"], "rows"].tolist(), [22, 15, 7, 5, 5])
         self.assertEqual(stages.loc["excluded_periods", "reason"], "collector asleep")
+
+    def test_every_observation_gets_its_collection_window(self):
+        with self.run_prepare():
+            pass
+        windows = dict(self.query("SELECT substr(icao24, 1, 3), collection_window FROM observations"))
+        self.assertEqual(windows, {"bef": "window_1", "sec": "window_2"})
+        audit = pd.read_csv(self.root / "data/processed/collection_window_audit.csv").set_index("collection_window")
+        self.assertEqual(audit.observations.to_dict(), {"window_1": 1, "window_2": 4})
+        self.assertEqual(audit.aircraft.to_dict(), {"window_1": 1, "window_2": 4})
+        self.assertEqual(audit.snapshots_with_observations.to_dict(), {"window_1": 1, "window_2": 1})
+        self.assertEqual(self.query("SELECT COUNT(*) FROM collection_window_audit")[0][0], 2)
 
     def test_snapshot_exactly_at_a_period_end_is_kept_or_outside(self):
         self.timed_snapshot("edge", T0 + 7200, 1)    # end of window 1 and of the exclusion: outside both

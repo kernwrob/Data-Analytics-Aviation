@@ -30,7 +30,7 @@ grading criteria and status per criterion: `docs/ROADMAP_5.5.md`. Decisions: `do
 
 ## Current status / next steps
 
-- 2026-11-28: CC-13 (two windows, DarkWake 23.11. 08:00–26.11. 18:30 UTC excluded), CC-4, CC-11, CC-12, CC-5, CC-6 done; all notebooks run on window 1.
-- Preliminary results in `docs/RESULTS_PRELIMINARY.md`; hypothesis 1 depends on the neighbour buffer (CC-12).
-- Window 2 is collected until 02.12. 15:00 UTC; then follow `docs/ROADMAP_5.5.md`, section 7 (rsync, wind, prepare, all notebooks).
-- Merged into `main` via PR #62 (28.11.); group decisions still open (day split: issue #61).
+- 2026-12-03: collection finished (window 1: 12.–26.11. with 23.11. 08:00–26.11. 18:30 UTC excluded; window 2: 28.11.–02.12., 1'152 of 1'152 slots). Collector job paused; all raw data is local.
+- 2026-12-03: wind for all 20 days, `prepare.py` on both windows (235'450 observations, 8'747 aircraft, 17 UTC dates, new column `collection_window`), PostgreSQL mirror, notebooks 01–04, presentation figures, export package and `docs/RESULTS_PRELIMINARY.md` rebuilt; `docs/ROADMAP_5.5.md` section 7, steps 1–6 done. 116 tests green.
+- Open (group): interpretation (#23), day split (#61), all «Proposed» entries in `docs/DECISIONS.md`, licence, report notebooks (#48), slide values (#55), Moodle package (#25, #29), video (#27, #28). Matteo: upload the export to the group folder, add the Gellrich mail date to `docs/DECISIONS.md`.
+- Known boundary effect: the first window-2 snapshot (OpenSky time 14:59:49) falls before `start_utc` and is dropped by `prepare.py`; not changed (window rule, group question).

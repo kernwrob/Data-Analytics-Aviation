@@ -1,6 +1,8 @@
 # Main collection on a travelling laptop
 
-**Status 12 November 2026: the main collection is running** on the old MacBook Pro at Matteo's home (`scripts/collection_mac.sh`), every 5 minutes from 12.11. 19:30 to 26.11. 19:30 Europe/Zurich. The bounding box was enlarged on the first evening to 45.6–48.2 °N, 5.2–10.6 °E. Details and reasons: `DECISIONS.md` («Main collection» and «Bounding box enlarged»). The Windows collector stays off.
+**Status 3 December 2026: the main collection is finished** (window 1 12.11.–26.11., of which 23.–26.11. excluded; window 2 28.11.–02.12.2026, 1,152 of 1,152 slots) and the collector job is paused; all raw data is on the analysis Mac (`docs/COLLECTION_LOG.md`). The rest of this page describes how the collection was run and stays valid for a new collection.
+
+**Status 12 November 2026 (historical): the main collection is running** on the old MacBook Pro at Matteo's home (`scripts/collection_mac.sh`), every 5 minutes from 12.11. 19:30 to 26.11. 19:30 Europe/Zurich. The bounding box was enlarged on the first evening to 45.6–48.2 °N, 5.2–10.6 °E. Details and reasons: `DECISIONS.md` («Main collection» and «Bounding box enlarged»). The Windows collector stays off.
 
 The technical pilot passed and was stopped on 1 October at 15:56:57 Europe/Zurich. The original pilot task is disabled and preserved.
 
@@ -89,7 +91,7 @@ Never resume on the second computer before the first one is paused.
 | Windows | **Window 1:** 12.11.2026 18:30 → 26.11.2026 18:30 UTC (schedule `data/raw/main_schedule_fenster1.json`), of which 23.11. 08:00 → 26.11. 18:30 UTC is excluded. **Window 2:** 28.11.2026 15:00 → 02.12.2026 15:00 UTC (`data/raw/main_schedule.json`). Every 5 minutes, anonymous, `extended=1`. Both windows and the excluded period are in `config.json` (`collection_windows`, `excluded_periods`) |
 | Bounding box | 45.6–48.2 °N, 5.2–10.6 °E from the switch on 12.11. (before: 45.7–48.0 °N, 5.8–10.6 °E) |
 | Expected volume | 288 snapshots per day; window 1: 3,042 valid slots after the exclusion (about 10.5 days), window 2: 1,152 slots (4 days) |
-| Monitoring | Matteo, daily |
+| Monitoring | Matteo, daily; finished 02.12.2026 15:00 UTC, job paused 03.12.2026 |
 
 Daily check from another Mac in the same home network (the collector has *Remote Login* enabled for the user `Sammler`; the `.local` name does not resolve in this network, so use the IP address and update it if the router assigns a new one):
 
@@ -130,3 +132,5 @@ python src/prepare.py
 ```
 
 `rsync -a` without `--delete` adds new snapshots and replaces `manifest.jsonl` with the collector's copy. Files that exist only locally (the pinned aircraft metadata CSV, wind files) stay, but their manifest lines are gone; the metadata file remains pinned by path and SHA-256 in `config.json` (see `METADATA.md`). Wind for the main collection is fetched after the collection ends (#22). Before the first copy, move an older local `data/raw` aside (e.g. `data/raw_backup_YYYY-MM-DD`, ignored by Git) instead of merging different datasets.
+
+**Warning – `rsync` overwrites the local manifest (learned 3 December 2026).** The collector's `manifest.jsonl` replaces the local one, so manifest lines that exist only on the analysis Mac are lost, for example the `weather` entries written by `src/weather.py`. Wind files stay on disk, but without their manifest lines `weather.py fetch` would download those days again. Either copy the manifest aside first (`cp data/raw/manifest.jsonl data/raw/manifest_local_before_rsync.jsonl`) and append its non-snapshot lines (`weather`, `airports`) to the new manifest afterwards, or fetch the wind only after the transfer. Never edit the `snapshot` lines. After the merge, check that no snapshot line appears twice.

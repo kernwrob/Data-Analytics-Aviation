@@ -791,3 +791,158 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** keine.
 
 **Offene Fragen an die Gruppe:** siehe Abschnitt 7, Schritt 7 der Roadmap (alle «Proposed»-Entscheide).
+
+---
+
+## Phase A – Sammelende dokumentiert (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `docs/COLLECTION_LOG.md`: Zeile «2026-12-03 22:27» (Schlussprüfung Fenster 2), Kopfbereich mit Fenster 2 als abgeschlossen (100 %) und Total beider Fenster.
+- `docs/COLLECTION.md`: Warnung, dass `rsync` das lokale `manifest.jsonl` überschreibt (Wetter-Zeilen gehen verloren), mit Vorgehen zum Sichern und Zusammenführen.
+- `docs/ROADMAP_5.5.md`: Pflicht 1 nachgeführt, Abschnitt 7 Schritt 1 abgehakt. `CLAUDE.md`: Status vom 03.12.
+- Zahlen aus `data/raw/manifest.jsonl` und `config.json` selbst nachgerechnet: Fenster 2 1'152 von 1'152 Slots, 108/288/288/288/180 Snapshots pro UTC-Tag, 0 Fehler, 0 deferred, grösster Abstand 5.1 Min., States Ø 88 (min 2, max 210), 27 Wetter-Zeilen identisch mit der Sicherung, keine doppelten Snapshot-Pfade.
+
+**Warum:** Das Sammelende und die Panne beim `rsync` sollen nachvollziehbar belegt sein (Pflicht 1: Lücken erklärt).
+
+**Geänderte Dateien und Funktionen:** `docs/COLLECTION_LOG.md`, `docs/COLLECTION.md`, `docs/ROADMAP_5.5.md`, `CLAUDE.md`; Nachrechnung mit `src/collection_coverage.py` (`window_coverage`), nichts am Code geändert.
+
+**Wie getestet:** Nachgerechnet aus Manifest und Config; 114/114 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine. Korrektur nachgetragen in Phase D: Meine erste Nachrechnung von Fenster 1 (3'042 von 3'042) war falsch, weil ich `window_coverage` mit den rohen Manifest-Zeilen aufgerufen hatte, inklusive der 10 Snapshots mit altem Kartenausschnitt. Mit dem Filter aus `presentation_figures.py` stimmen die Erwartungen: Fenster 1 3'032 von 3'042 (99.7 %), Fenster 2 1'152 von 1'152, total 4'184 von 4'194 (99.76 %). `COLLECTION_LOG.md` und Roadmap sind korrigiert.
+
+**Offene Fragen an die Gruppe:** Entscheid der Gruppe zu den zwei Fenstern und zum Ausschluss (DECISIONS.md, «Proposed»).
+
+---
+
+## Phase B – Wind für Fenster 2 geholt (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `python src/weather.py fetch` ohne Argumente. Vorher ohne Download geprüft, welche Tage fehlen: genau 28.11., 29.11., 30.11., 1.12. und 2.12. (Erwartung erfüllt, kein Tag aus Fenster 1).
+- Der fünfte Tag (2.12.) scheiterte zweimal (HTTP 429 Rate-Limit, dann 500) und klappte beim dritten Versuch nach einigen Minuten Pause. Die Fehlversuche stehen als `failure` im Manifest und werden von `fetch` ignoriert.
+- Ergebnis: 20 Tage mit Erfolg (12.–26.11. und 28.11.–2.12.), alle mit `grid_step_deg` 0.5 und denselben 11 Druckstufen wie bei Fenster 1; 20 Dateien in `data/raw/weather/`.
+- `docs/WEATHER.md`: Abschnitt «Coverage of the main collection» mit den Tagen beider Fenster.
+
+**Warum:** Ohne Wind für 28.11.–2.12. wäre Modell D und die Wind-Auswertung nur auf Fenster 1 möglich (Roadmap Abschnitt 7, Schritt 2).
+
+**Geänderte Dateien und Funktionen:** `docs/WEATHER.md`; neue Rohdateien `data/raw/weather/*` und `weather`-Zeilen im Manifest (nicht im Git). Kein Code geändert.
+
+**Wie getestet:** Manifest nach dem Lauf ausgewertet (20 Erfolge, gleiche Parameter); Wind-Match 100 % in Phase C bestätigt.
+
+**Auswirkung auf Daten/Ergebnisse:** Wind für alle 20 Sammeltage verfügbar; siehe Phase C (Match 100 %).
+
+**Offene Fragen an die Gruppe:** Keine.
+
+---
+
+## Phase C – `prepare.py` auf beiden Fenstern, Spalte `collection_window`, PostgreSQL-Mirror (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `python src/prepare.py` auf beiden Fenstern: 4'280 Snapshots, davon 4'183 verwendet (11 mit altem Kartenausschnitt, 1 ausserhalb aller Fenster, 85 in der Schlafphase). 376'645 Rohzeilen, 367'734 nach Snapshot-Auswahl, 235'450 Beobachtungen nach Bereinigung und Puffer.
+- Neue Spalte `observations.collection_window` (aus `config.json`, nach dem eigenen Zeitstempel des Snapshots) und neue Audit-Tabelle `collection_window_audit` (Beobachtungen, Flugzeuge, Snapshots, Tage pro Fenster; auch als CSV und im Postgres-Mirror). Funktionen `assign_windows` und `window_audit` in `src/prepare.py`.
+- Gefundener Randeffekt: der erste Snapshot von Fenster 2 (angefragt 28.11. 15:00:00.4 UTC) trägt von OpenSky die Zeit 14:59:49 und fällt deshalb vor `start_utc`; `prepare.py` zählt ihn als «ausserhalb der Fenster». Verwendet werden damit 3'032 + 1'151 = 4'183 statt 4'184 Snapshots. Nicht geändert (wäre Methodik), Meldung an die Gruppe.
+- `python src/postgres_mirror.py` (lokaler PostgreSQL 16 lief): alle 14 Tabellen mit gleicher Zeilenzahl wie SQLite, u. a. observations 235'450.
+
+**Warum:** Roadmap Abschnitt 7, Schritt 3. Jede Beobachtung muss einem Sammelfenster zugeordnet werden können, damit Fenster 1 allein gegen beide Fenster verglichen werden kann.
+
+**Geänderte Dateien und Funktionen:** `src/prepare.py` (`assign_windows`, `window_audit`, `main`), `src/postgres_mirror.py` (Spalte und Tabelle im Schema), `tests/test_collection_windows.py` (2 neue Tests).
+
+**Wie getestet:** 116/116 Tests grün (vorher 114). `prepare.py` und `postgres_mirror.py` auf den echten Daten gelaufen; Fenster 1 allein ergibt wie am 28.11. 171'566 Beobachtungen, 7'613 Flugzeuge, 12 Tage.
+
+**Auswirkung auf Daten/Ergebnisse:** Fenster 2 bringt 63'884 Beobachtungen, 4'952 Flugzeuge und 5 UTC-Tage dazu. Total: 235'450 Beobachtungen, 8'747 Flugzeuge, 17 UTC-Tage. Typ-Join 88.8 % (208'979 von 235'450; Fenster 1 allein 88.8 %), Anteil «Unbekannt» 14.0 %, Wind-Match 100 %, 99.76 % interpoliert. Beobachtungen pro Bereinigungsstufe: airborne 259'986, Pflichtfelder 258'846, gültig und frisch 248'842, Höhe 248'840, Speed 248'837, Steigrate 248'808, Puffer 235'450.
+
+**Offene Fragen an die Gruppe:** Der erste Snapshot von Fenster 2 fällt wegen 11 s Zeitversatz vor den Fensterstart (1 von 4'184 Snapshots). Soll die Fensterzuordnung die Anfragezeit statt der Snapshot-Zeit nehmen? Bisher nicht geändert.
+
+---
+
+## Phase D – Notebooks und Präsentationsgrafiken auf beiden Fenstern (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- Notebooks 01, 02, 03 und 04 nacheinander mit `jupyter nbconvert --execute` in eine temporäre Kopie ausgeführt (Kernel `.venv`, Originale unverändert, keine Outputs im Repo): 0 Fehler, 0 Warnungen. Notebook 04 nach `postgres_mirror.py`.
+- `python src/presentation_figures.py`: Abdeckung wie erwartet (Fenster 1 3'032 von 3'042 = 99.67 %, Fenster 2 1'152 von 1'152, total 4'184 von 4'194 = 99.76 %, 14.6 gültige Tage); `outputs/tables/presentation_numbers.csv` und die Grafiken Titelkarte und Streudiagramm neu.
+- Split «spätere Tage» festgehalten (nicht geändert, #61): 17 Daten, Training 12.–22.11. (11 Daten, 169'254 Zeilen), Test 23.11. und 28.11.–2.12. (6 Daten, 66'196 Zeilen, 5'086 Flugzeuge); der Test besteht zu 97 % aus Fenster 2.
+- Kennzahlen Fenster 1 allein (Lauf vom 28.11., gesichert) gegen beide Fenster verglichen: Hypothese 1, Hypothese 2, Leakage-Demo, Kruskal-Wallis, Chi², k-Means, Sensitivität. Der Vergleich steht in `docs/RESULTS_PRELIMINARY.md` (Phase E).
+- Deutlichste Änderungen: Hypothese 1 unter 3'000 m praktisch gleich (−13.0 statt −13.2 km/h pro 1'000 m, Konfidenzintervall enger); über 3'000 m Differenz nah vs. fern −1.9 statt −1.0 (Intervall schliesst 0 jetzt aus); Wind-Gewinn im Split «spätere Tage» von −33.1 auf −12.5 km/h gesunken; Leakage-Demo mit gemischten Vorzeichen.
+
+**Warum:** Roadmap Abschnitt 7, Schritt 4: alle Ergebnisse mit beiden Fenstern neu, ohne neue Methodik.
+
+**Geänderte Dateien und Funktionen:** Keine Code-Änderung in dieser Phase. Neu erzeugt (nicht im Git): `outputs/tables/*`, `outputs/figures/*`, `outputs/figures/presentation/*`.
+
+**Wie getestet:** Notebooks fehlerfrei durchgelaufen, `assert` in Notebook 03 (Hauptvariante gleich Datenbank und CC-8) bestanden; Abdeckung gegen die Erwartung aus dem Auftrag geprüft; 116/116 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Alle Ergebnisse jetzt auf 235'450 Beobachtungen, 8'747 Flugzeugen, 17 Daten. Zahlen siehe `docs/RESULTS_PRELIMINARY.md`.
+
+**Offene Fragen an die Gruppe:** Split «spätere Tage» (#61): Test ist praktisch Fenster 2, Wind-Gewinn und Leakage-Demo hängen davon ab. Interpretation (#23).
+
+---
+
+## Phase E – Einfrieren, Resultate, Folien-Werte (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `python src/export_data.py`: Paket `exports/aircraft-data-20261203T215757080231Z` (ZIP 95 MB, SHA-256 `aa0d8f5575bdd5a0edb5d2702132d2cae199a35b479f47b2fa6a503733fbd2e4`). Geprüft: beide Zeitpläne (`main_schedule_fenster1.json`, `main_schedule.json`, `schedules/`), `config.json`, Manifest mit 4'326 Zeilen (4'319 plus 7 neue Wetter-Zeilen), 4'280 Snapshots, 20 Wetterdateien, Audits in `data/processed/`; keine `.env`, keine Zugangsdaten. Das Paket liegt im ignorierten Ordner `exports/`; Hochladen in den Gruppenordner macht Matteo (#14, #15).
+- `docs/RESULTS_PRELIMINARY.md` mit beiden Fenstern neu, mit dem Abschnitt «Changes vs. window 1 only» und allen DRAFT-Markierungen («DRAFT – both windows, to be interpreted by the group»). Die Tabellen sind per Skript aus den CSVs erzeugt, nicht abgetippt.
+- `presentation/KONZEPT_OFFENE_PUNKTE.md`: für B1–B15 neuer Wert, Quelle und Status eingetragen; Grafiken für B1 (`outputs/figures/presentation/title_map.png`) und B6 (`outputs/figures/presentation/altitude_speed_kmh.png`) neu erzeugt. Die PowerPoint wurde nicht angefasst.
+- Hinweise in der Datei: Der Titel «Hauptsammlung 12.–26.11., 14 Tage» stimmt nicht mehr (zwei Fenster); «ca. 12 % unbekannt» ist jetzt 14.0 %; die Liste der Nachbarflughäfen hat 10 statt 8 Einträge; die Aussage «Wind ein Viertel der Geschwindigkeit» (Check vom 22.10.) gilt jetzt als 12 %.
+
+**Warum:** Roadmap Abschnitt 7, Schritte 5, 6 und 9: Daten einfrieren, Resultate mit beiden Fenstern, Folien-Werte bereitstellen.
+
+**Geänderte Dateien und Funktionen:** `docs/RESULTS_PRELIMINARY.md`, `presentation/KONZEPT_OFFENE_PUNKTE.md`; Export in `exports/` (nicht im Git).
+
+**Wie getestet:** Export lief durch (inklusive Neuaufbau im Paket); Manifest-Zeilen, Zeitpläne und Dateianzahl nachgezählt; Werte in der Folien-Datei gegen `presentation_numbers.csv` und die Audit-CSVs geprüft; 116/116 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine neuen Daten. Die Ergebnisse in `RESULTS_PRELIMINARY.md` ersetzen die Zahlen vom 28.11. (Fenster 1 allein).
+
+**Offene Fragen an die Gruppe:** Interpretation (#23). Split «spätere Tage» (#61). Folien-Werte von Matteo in die PowerPoint eintragen (#55). Export in den Gruppenordner (#14, #15).
+
+---
+
+## Phase F – Restliche Repo-Punkte (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `docs/DECISIONS.md`: Zeile «SQLite plus optional PostgreSQL» von Pending auf entschieden: SQLite Pflicht, PostgreSQL-Mirror als Bonus, bestätigt per Mail von Herrn Gellrich bis 28.11.2026; das genaue Mail-Datum steht als «to be added by Matteo». Roadmap: Bonus 2 ohne Vorbehalt, Risiko 6 erledigt, Hinweis bei den Fragen an Mario.
+- `README.md`: Status-Block (noch vom Pilot) durch den aktuellen Stand ersetzt: zwei Fenster, Pipeline, Notebooks, Verweise auf Roadmap, Resultate und Collection-Log. Setup-Abschnitte Windows und macOS unverändert. Drei weitere veraltete Sätze korrigiert (Hauptsammlung nicht gestartet, SQLite aus Pilotdaten, kein Remote).
+- `docs/FINAL_CHECKLIST.md`: 12 von 24 Punkten abgehakt, jeweils mit Beleg (Datei, Notebook, Tabelle); Gruppenarbeit und alles Unbelegte bleibt offen mit Grund.
+- `docs/EVIDENCE_MATRIX.md`: auf beide Fenster und die neuen Ergebnisse nachgeführt.
+- Veraltete Aussagen gesucht und korrigiert: `docs/COLLECTION.md` (Status und Monitoring), Roadmap (Legende, Abschnitt 7, CC-8/CC-9). Bewusst historisch gelassen: CHANGELOG, COLLECTION_LOG, REVIEW-Dateien, PILOT, REORIENTATION, COLLABORATION, SETUP_MACBOOK, `presentation/Konzeptpraesentation_Aufbau.md` (Folienentwurf, Abweichungen stehen in `KONZEPT_OFFENE_PUNKTE.md`).
+
+**Warum:** Die Repo-Doku soll den Stand nach dem Sammelende zeigen und keine Pilot- oder Fenster-1-Aussagen mehr enthalten, die falsch geworden sind.
+
+**Geänderte Dateien und Funktionen:** `docs/DECISIONS.md`, `docs/ROADMAP_5.5.md`, `README.md`, `docs/FINAL_CHECKLIST.md`, `docs/EVIDENCE_MATRIX.md`, `docs/COLLECTION.md`.
+
+**Wie getestet:** Belege der Checkliste einzeln geprüft (z. B. `TARGET_DERIVED` in `src/model_comparison.py`, Test in `tests/test_models.py`, Pipeline-Fit auf Trainingszeilen); 116/116 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine, nur Dokumentation.
+
+**Offene Fragen an die Gruppe:** Mail-Datum von Herrn Gellrich in `docs/DECISIONS.md` nachtragen (Matteo). Lizenz (#24, #51).
+
+---
+
+## Phase G – Abschluss, Merge und Statusübersicht (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · https://github.com/kernwrob/Data-Analytics-Aviation/pull/64
+
+**Was wurde geändert:**
+- `docs/ROADMAP_5.5.md`: Stand aller Kriterien nachgeführt (Pflicht 1, 4, 6 ✅; 5, 8, 9 🟡; 7 ❌; Bonus 1–5 ✅, Bonus 6 🟡), Abschnitt 3 «Bereits umgesetzt» mit **3. Dezember 2026**, Abschnitt 7 mit Haken. `CLAUDE.md`: Status vom 03.12.
+- Tests grün (116/116), Push, PR #64 auf `main` erstellt und mit Merge-Commit gemergt (Vorgehen wie bei #62/#63). Im PR-Text auf den falsch benannten Commit `204c675` («Spring Boot Extension Pack») hingewiesen; er wurde nicht umgeschrieben.
+- Statusübersicht ausserhalb des Repos: `~/Developer/ZHAW/data_analytics/LN/Projekt_Status_2026-12-03.md` (Deutsch).
+
+**Warum:** Die Arbeit des Tages soll auf `main` liegen und der Stand für spätere Rückfragen an einer Stelle zusammengefasst sein.
+
+**Geänderte Dateien und Funktionen:** `docs/ROADMAP_5.5.md`, `CLAUDE.md`, `docs/CHANGELOG_MATTEO.md`, `docs/AI_USAGE_LOG.csv`; ausserhalb des Repos `Projekt_Status_2026-12-03.md`.
+
+**Wie getestet:** 116/116 Tests grün; Diff des Branchs gegen `main` gelesen (nur Code in `src/prepare.py`, `src/postgres_mirror.py`, Test; keine Dateien aus `data/`, `outputs/`, `exports/`, `.venv/`, keine `.env`, keine Notebook-Änderungen).
+
+**Auswirkung auf Daten/Ergebnisse:** Keine zusätzliche Auswirkung auf Daten oder Ergebnisse.
+
+**Offene Fragen an die Gruppe:** Alle Gruppenentscheide und die Gruppenarbeit, siehe `Projekt_Status_2026-12-03.md`.

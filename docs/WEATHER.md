@@ -45,3 +45,8 @@ The join is a row-preserving left join keyed by `(icao24, time_position)`: table
 ## First real check (22 October 2026, one snapshot, 124 observations)
 
 All 124 observations matched. With nearest-level matching, 22 % had a vertical mismatch over 500 m (mostly above 6 km). With interpolation, 96 % are interpolated and only the observations above the then-highest level (200 hPa) remain unbracketed; adding 150 hPa covers them after a re-fetch. Median wind at 9–11 km was about 53 m/s from west-northwest, roughly a quarter of the observed ground speed.
+
+## Coverage of the main collection (3 December 2026)
+
+Wind was fetched for **all 20 UTC days with snapshots**: window 1 (12.11.–26.11., 15 days, including the excluded 23.–26.11.) and window 2 (28.11., 29.11., 30.11., 01.12., 02.12.; 27.11. has no snapshots). All 20 downloads use the same grid (`grid_step_deg` 0.5, 50 points) and the same 11 pressure levels (1000–150 hPa). The window-2 days were fetched on 3 December; the fifth day (02.12.) needed three attempts because Open-Meteo answered with HTTP 429 (rate limit) and 500; the failed attempts stay in the manifest as `failure` and are ignored by `fetch`. The manifest line with the wind entries of window 1 was lost once by an `rsync` overwrite and restored from a backup (`docs/COLLECTION.md`, warning at the end).
+
