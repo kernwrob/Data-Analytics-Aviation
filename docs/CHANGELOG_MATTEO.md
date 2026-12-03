@@ -986,3 +986,23 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine. Die Spalte `segment` in `ols_*.csv` bleibt deutsch («unter 3'000 m»), weil eine Änderung die Tabellen ändern würde; nur die Grafik-Titel sind englisch.
 
 **Offene Fragen an die Gruppe:** Sprache der Schlussfolien (die Präsentationsgrafiken sind deutsch).
+
+## Phase C (04.12.) – Berichtsversion und Moodle-Paket
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:**
+- Neu `src/build_report.py`: führt Notebooks 01–04 in einem frischen Kernel aus und schreibt `outputs/report/<name>.ipynb` (mit Outputs) und `.html` (nicht in Git; die Notebooks in `notebooks/` bleiben ohne Outputs).
+- `src/export_data.py`: nimmt ausgeführte Notebooks, HTML, `outputs/figures/` und `outputs/tables/` ins Paket (ohne `temporal_predictions.csv`), schliesst `.DS_Store` und `__pycache__` aus und bricht ab, wenn der Bericht fehlt. `REPRODUCE.md` mit macOS- und Windows-Befehlen und den Abhängigkeiten pro Notebook (01 Manifest, 03 `data/raw/opensky` und `data/raw/airports`, 04 `DATABASE_URL` und Mirror).
+- Neuer Test `tests/test_export_package.py` (Notebooks mit Outputs, HTML, Grafiken, Ausschlüsse, Abbruch ohne Bericht).
+- Testbau des Pakets (nur im Scratchpad, nicht final): Zip 113 MB, entpackt 391 MB.
+
+**Warum:** Pflicht 9 verlangt Notebooks mit Outputs und Grafiken im Paket; das alte Paket enthielt nur leere Notebooks und nur Windows-Befehle.
+
+**Geänderte Dateien und Funktionen:** `src/build_report.py` (neu), `src/export_data.py` (`add_report_files`, `REPRODUCE`, `IGNORE`), `tests/test_export_package.py`.
+
+**Wie getestet:** 132 Tests grün; Testbau mit Prüfung des Zips (kein `.DS_Store`, keine `temporal_predictions.csv`, 34 Dateien in `outputs/report` und `outputs/figures`).
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** Moodle-Upload-Limit (Mail an Herrn Gellrich); finales Paket erst nach Interpretation und Gruppenentscheiden. Grössen für die Entscheidung: Gesamt 113 MB komprimiert; ohne OpenSky-Rohdaten und Metadaten ca. 77 MB (aber Notebook 03 braucht die Rohdaten); ohne SQLite (rebuildable mit `prepare.py`) ca. 57 MB.

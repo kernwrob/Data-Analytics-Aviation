@@ -15,6 +15,83 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".ipynb_checkpoints", ".DS_Store")
+# outputs/tables/temporal_predictions.csv (38 MB, one row per test observation) is rebuilt by notebook 02.
+EXCLUDED_TABLES = {"temporal_predictions.csv"}
+REPORT_NOTEBOOKS = ["01_data_and_eda", "02_models", "03_statistics_and_clusters", "04_postgresql"]
+REPRODUCE = """# Restricted dated data package
+
+Use only for this university project under docs/SHARING.md and the linked source conditions.
+The raw acquisition manifest was frozen before copying. All referenced raw bytes were
+checksum-verified; SQLite was rebuilt from exactly the copied source files and config.
+Original project files were preserved. This package does not collect new snapshots.
+
+## What is in the package
+
+- `outputs/report/`: the four notebooks executed with their outputs (.ipynb) and as HTML (open in any browser).
+- `outputs/figures/`, `outputs/tables/`: every figure (PNG, maps as HTML and PNG) and result table.
+  `outputs/tables/temporal_predictions.csv` (38 MB) is left out; notebook 02 recreates it.
+- `notebooks/`: the same notebooks without outputs (the versions in Git). `src/`, `docs/`, `config.json`.
+- `data/raw/` (frozen manifest, OpenSky snapshots, airports, aircraft metadata, wind) and
+  `data/processed/aircraft.sqlite` (rebuilt from the raw files).
+
+## Re-run (Python 3.12 or newer)
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-lock.txt
+.venv/bin/python src/prepare.py
+.venv/bin/python -m jupyterlab
+```
+
+Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.venv\\Scripts\\python.exe -m pip install -r requirements-lock.txt
+.venv\\Scripts\\python.exe src/prepare.py
+.venv\\Scripts\\python.exe -m jupyterlab
+```
+
+Select `.venv` as the notebook kernel. Run the notebooks in the order 01, 02, 03, 04, or all at once with
+`python src/build_report.py` (writes `outputs/report/`).
+
+## What each notebook needs
+
+| Notebook | Needs |
+|---|---|
+| 01 data and EDA | `data/processed/aircraft.sqlite` and `data/raw/manifest.jsonl` (collection coverage). The two map PNGs need Google Chrome (set `CHROME_BIN` for another path); without Chrome they are skipped |
+| 02 models | `data/processed/aircraft.sqlite` |
+| 03 statistics and clusters | `data/processed/aircraft.sqlite` and the raw files `data/raw/opensky/` and `data/raw/airports/` (sensitivity analysis rebuilds the data without the neighbour buffer) |
+| 04 PostgreSQL | a running PostgreSQL server, the variable `DATABASE_URL` (or a `.env` line `DATABASE_URL=postgresql+psycopg://localhost/aviation`) and the mirror: `python src/postgres_mirror.py` after `src/prepare.py`; see `docs/POSTGRESQL.md` |
+
+`python src/integration_overview.py` redraws the source/join overview figure from the audit tables.
+
+## Notes
+
+Do not run a second collector. To use this dataset with your Git clone, copy the package's data/ folder into
+that clone, retain its dated config.json as the data version's configuration, and record the export timestamp.
+Review configuration differences before switching datasets. If your analysis clone already has data/, preserve
+that whole folder outside the clone before copying the new data/ folder. Do not merge exports: preparation
+reads all raw snapshot files, so leftover files would change the dataset. Never replace the live collector's data.
+Verify package_contents.json hashes after extraction. The ZIP's adjacent .sha256 file checks transfer integrity
+of the archive. Missing collection periods are missing observations, not zero aircraft activity.
+"""
+
+
+def add_report_files(package, root=ROOT):
+    """Copy the executed notebooks (+ HTML), figures and tables into the package; fail if the report is missing."""
+    missing = [f"{name}.{ext}" for name in REPORT_NOTEBOOKS for ext in ("ipynb", "html")
+               if not (root / "outputs/report" / f"{name}.{ext}").exists()]
+    if missing:
+        raise FileNotFoundError(f"Run python src/build_report.py first; missing in outputs/report: {missing}")
+    shutil.copytree(root / "outputs/report", package / "outputs/report", ignore=IGNORE)
+    shutil.copytree(root / "outputs/figures", package / "outputs/figures", ignore=IGNORE)
+    shutil.copytree(root / "outputs/tables", package / "outputs/tables",
+                    ignore=shutil.ignore_patterns(*EXCLUDED_TABLES, "__pycache__", ".DS_Store"))
+
 
 def checksum(path):
     digest = hashlib.sha256()
@@ -66,7 +143,7 @@ def main():
         (package / pinned).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, package / pinned)
     for folder in ("src", "notebooks", "docs", "data/reference"):
-        shutil.copytree(ROOT / folder, package / folder, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".ipynb_checkpoints"))
+        shutil.copytree(ROOT / folder, package / folder, ignore=IGNORE)
     for name in ("config.json", "requirements.txt", "requirements-lock.txt", "README.md", "PROJECT_PLAN.md"):
         shutil.copy2(ROOT / name, package / name)
     # Schedules of every collection window (CC-13): main_schedule.json points to the newest window only,
@@ -82,40 +159,15 @@ def main():
         path = ROOT / "outputs/pilot" / name
         if path.exists():
             shutil.copy2(path, evidence / name)
+    add_report_files(package)
     # Rebuilding from the frozen manifest's copied files prevents a stale database /
     # new-manifest mismatch. No API requests are made in this subprocess.
     environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     subprocess.run([sys.executable, str(package / "src/prepare.py")], cwd=package, check=True, env=environment)
-    (package / "REPRODUCE.md").write_text("""# Restricted dated data package
-
-Use only for this university project under docs/SHARING.md and the linked source conditions.
-The raw acquisition manifest was frozen before copying. All referenced raw bytes were
-checksum-verified; SQLite was rebuilt from exactly the copied source files and config.
-Original project files were preserved. This package does not collect new snapshots.
-
-Extract to your own local folder (outside the collector's folder). On Windows/Python 3.13:
-
-```powershell
-python -m venv .venv
-.venv\\Scripts\\python.exe -m pip install -r requirements-lock.txt
-.venv\\Scripts\\python.exe src/prepare.py
-.venv\\Scripts\\python.exe -m jupyterlab
-```
-
-Select .venv as the notebook kernel. Do not run a second collector. To use this dataset
-with your Git clone, copy the package's data/ folder into that clone, retain its dated
-config.json as the data version's configuration, and record the export timestamp.
-Review configuration differences before switching datasets. If your analysis clone
-already has data/, preserve that whole folder outside the clone before copying the
-new data/ folder. Do not merge exports: preparation reads all raw snapshot files,
-so leftover files would change the dataset. Never replace the live collector's data.
-Verify package_contents.json hashes after extraction. The ZIP's adjacent .sha256 file
-checks transfer integrity of the archive. Missing collection periods are missing
-observations, not zero aircraft activity. Do not fit final models on pilot-only data.
-""", encoding="utf-8")
+    (package / "REPRODUCE.md").write_text(REPRODUCE, encoding="utf-8")
     contents = [{"path": str(path.relative_to(package)).replace("\\", "/"),
                  "bytes": path.stat().st_size, "sha256": checksum(path)}
-                for path in sorted(package.rglob("*")) if path.is_file() and "__pycache__" not in path.parts]
+                for path in sorted(package.rglob("*")) if path.is_file() and "__pycache__" not in path.parts and path.name != ".DS_Store"]
     (package / "package_contents.json").write_text(json.dumps({"exported_at_utc": stamp,
         "python_version": sys.version, "acquisition_entries": len(entries), "files": contents}, indent=2) + "\n", encoding="utf-8")
     archive = Path(shutil.make_archive(str(package), "zip", root_dir=package))
