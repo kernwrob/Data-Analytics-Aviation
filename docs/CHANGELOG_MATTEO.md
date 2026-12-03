@@ -902,3 +902,26 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine neuen Daten. Die Ergebnisse in `RESULTS_PRELIMINARY.md` ersetzen die Zahlen vom 28.11. (Fenster 1 allein).
 
 **Offene Fragen an die Gruppe:** Interpretation (#23). Split «spätere Tage» (#61). Folien-Werte von Matteo in die PowerPoint eintragen (#55). Export in den Gruppenordner (#14, #15).
+
+---
+
+## Phase F – Restliche Repo-Punkte (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `docs/DECISIONS.md`: Zeile «SQLite plus optional PostgreSQL» von Pending auf entschieden: SQLite Pflicht, PostgreSQL-Mirror als Bonus, bestätigt per Mail von Herrn Gellrich bis 28.11.2026; das genaue Mail-Datum steht als «to be added by Matteo». Roadmap: Bonus 2 ohne Vorbehalt, Risiko 6 erledigt, Hinweis bei den Fragen an Mario.
+- `README.md`: Status-Block (noch vom Pilot) durch den aktuellen Stand ersetzt: zwei Fenster, Pipeline, Notebooks, Verweise auf Roadmap, Resultate und Collection-Log. Setup-Abschnitte Windows und macOS unverändert. Drei weitere veraltete Sätze korrigiert (Hauptsammlung nicht gestartet, SQLite aus Pilotdaten, kein Remote).
+- `docs/FINAL_CHECKLIST.md`: 12 von 24 Punkten abgehakt, jeweils mit Beleg (Datei, Notebook, Tabelle); Gruppenarbeit und alles Unbelegte bleibt offen mit Grund.
+- `docs/EVIDENCE_MATRIX.md`: auf beide Fenster und die neuen Ergebnisse nachgeführt.
+- Veraltete Aussagen gesucht und korrigiert: `docs/COLLECTION.md` (Status und Monitoring), Roadmap (Legende, Abschnitt 7, CC-8/CC-9). Bewusst historisch gelassen: CHANGELOG, COLLECTION_LOG, REVIEW-Dateien, PILOT, REORIENTATION, COLLABORATION, SETUP_MACBOOK, `presentation/Konzeptpraesentation_Aufbau.md` (Folienentwurf, Abweichungen stehen in `KONZEPT_OFFENE_PUNKTE.md`).
+
+**Warum:** Die Repo-Doku soll den Stand nach dem Sammelende zeigen und keine Pilot- oder Fenster-1-Aussagen mehr enthalten, die falsch geworden sind.
+
+**Geänderte Dateien und Funktionen:** `docs/DECISIONS.md`, `docs/ROADMAP_5.5.md`, `README.md`, `docs/FINAL_CHECKLIST.md`, `docs/EVIDENCE_MATRIX.md`, `docs/COLLECTION.md`.
+
+**Wie getestet:** Belege der Checkliste einzeln geprüft (z. B. `TARGET_DERIVED` in `src/model_comparison.py`, Test in `tests/test_models.py`, Pipeline-Fit auf Trainingszeilen); 116/116 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine, nur Dokumentation.
+
+**Offene Fragen an die Gruppe:** Mail-Datum von Herrn Gellrich in `docs/DECISIONS.md` nachtragen (Matteo). Lizenz (#24, #51).

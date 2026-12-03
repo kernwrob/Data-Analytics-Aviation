@@ -12,7 +12,7 @@ Confirmed: aircraft movements; three students; six or more weeks.
 | 2026-11-28 | Two collection windows (12.11.–26.11. and 28.11.–02.12.2026); 23.11. 08:00 → 26.11. 18:30 UTC excluded | Collector stuck in DarkWake after a power outage: only sparse, time-biased snapshots | Matteo (proposal), **proposed, to be acknowledged by the group** | See «Two collection windows, sleep period excluded» below, issues #4, #15 |
 | Pending | 30/60 km cutoffs and freshness rule | Freeze before inspecting final results | All | Pilot review |
 | Pending | Analysis date rule for exploratory correlation | Avoid selecting a date for a desired p-value | Student C | Pending |
-| Pending | SQLite plus optional PostgreSQL | Resolve conflicting minimum and bonus wording | All | Pending |
+| 2026-11-28 (mail date to be added by Matteo) | SQLite is mandatory; the PostgreSQL mirror (`src/postgres_mirror.py`, notebook 04) counts as the bonus in addition to SQLite | Resolve conflicting minimum and bonus wording | Matteo (asked the lecturer) | Confirmed by e-mail from Mr Gellrich by 28.11.2026 («Bonus erhalten wir»); exact mail date to be added by Matteo; issue #10 |
 | Pending | Names, language, deadline | Final deliverables | All | Pending |
 
 Record scope changes and why. Do not silently overwrite decisions after seeing test results.

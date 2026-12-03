@@ -1,7 +1,14 @@
 # Aircraft movements around Switzerland: project starter
 
-**Status: technical pilot passed and stopped; optional aircraft metadata integrated; main collection awaits group dates.**
-On 1 October 2026 the stopped pilot produced 35 successful snapshots: 5,664 raw reports, 4,115 retained observations and 968 distinct aircraft. Its specific scheduled task is disabled and preserved. See `docs/PILOT.md` and `outputs/pilot/report.md` for evidence. Metadata matches 67.27% of retained observations and 68.08% of aircraft; unmatched rows remain. No project models have been fitted and no final findings are claimed. The old group's data are not reused.
+**Status (3 December 2026): data collection finished (two windows), pipeline and notebooks run on both windows; interpretation, the report version of the notebooks, the video and the Moodle package are group work.**
+
+- **Collection:** OpenSky snapshots every 5 minutes on a dedicated Mac. Window 1: 12.11.2026 18:30 to 26.11.2026 18:30 UTC, of which 23.11. 08:00 to 26.11. 18:30 UTC is excluded (collector stuck in DarkWake after a power outage); window 2: 28.11. 15:00 to 02.12.2026 15:00 UTC. 4,184 of 4,194 valid slots have a snapshot (99.76 %), about 14.5 clean days (`docs/COLLECTION_LOG.md`, `docs/COLLECTION.md`).
+- **Data:** 235,450 clean observations of 8,747 aircraft on 17 UTC dates (`data/processed/aircraft.sqlite`, not in Git). Sources: OpenSky states, OurAirports, the OpenSky aircraft database (type, 88.8 % matched) and modelled Open-Meteo wind (100 % matched).
+- **Pipeline:** `src/collect.py` (collection) → `src/weather.py fetch` → `src/prepare.py` (cleaning with audit per stage, SQLite) → optional `src/postgres_mirror.py` (bonus) → notebooks 01–04 → `src/presentation_figures.py` → `src/export_data.py` (dated package).
+- **Notebooks:** 01 data and EDA, 02 models (0, A–D, random forest, later-days and other-aircraft splits, leakage demonstration), 03 statistics and clusters (OLS interaction, sensitivity, Kruskal-Wallis, chi-squared, k-means), 04 PostgreSQL. All run without errors on both windows.
+- **Results are preliminary and described, not interpreted:** `docs/RESULTS_PRELIMINARY.md` (both windows, with the changes against window 1 only). Open group decisions are listed in `docs/DECISIONS.md` (entries marked «Proposed»). Plan, criteria and what is still open: `docs/ROADMAP_5.5.md`, `docs/FINAL_CHECKLIST.md`, `docs/EVIDENCE_MATRIX.md`.
+
+The first technical pilot (1 October 2026, 35 snapshots) is documented in `docs/PILOT.md`.
 
 Read `PROJECT_PLAN.md` first. The group has three students and at least six weeks available. The selected direction is aircraft movements. Confirm the exact deadline and presentation language.
 
@@ -30,7 +37,7 @@ On the tested machine, `python` works while `py -0p` reports no installed Python
 
 Metadata is optional; skip its download if unavailable. Original dated files and SHA-256 acquisition records are preserved. The official metadata is out of date (server timestamp November 2024); see `docs/METADATA.md` for fields, duplicate resolution, coverage and limitations.
 
-Main collection has not been started. Choose its date, duration and designated computer after reviewing the pilot. `scripts/collection.ps1` (Windows) and `scripts/collection_mac.sh` (macOS, launchd) provide Start, Pause, Resume and Status, sharing one schedule so the collector can be handed over between computers; optional modelled wind is fetched afterwards with `src/weather.py fetch` (see `docs/WEATHER.md`); see `docs/COLLECTION.md` for exact commands and travelling-laptop behavior. It keeps five-minute sampling, uses absolute paths and preserves normal sleep/shutdown behavior. Offline/sleep periods are missing observations. After reboot sign in and inspect the manifest; deliberate pauses require Resume. Do not launch competing collectors. Failure entries record status and retry information without credentials.
+The main collection ran from 12 November to 2 December 2026 in two windows (see Status above) and is finished; the job on the collector is paused. For a new collection, choose its date, duration and designated computer. `scripts/collection.ps1` (Windows) and `scripts/collection_mac.sh` (macOS, launchd) provide Start, Pause, Resume and Status, sharing one schedule so the collector can be handed over between computers; optional modelled wind is fetched afterwards with `src/weather.py fetch` (see `docs/WEATHER.md`); see `docs/COLLECTION.md` for exact commands and travelling-laptop behavior. It keeps five-minute sampling, uses absolute paths and preserves normal sleep/shutdown behavior. Offline/sleep periods are missing observations. After reboot sign in and inspect the manifest; deliberate pauses require Resume. Do not launch competing collectors. Failure entries record status and retry information without credentials.
 
 After collecting enough observations:
 
@@ -102,13 +109,13 @@ A license for the code is proposed in `docs/PUBLISHING_CHECK.md` and still to be
 
 Windows setup, anonymous scheduled downloads, cleaning, row-preserving airport/metadata joins and SQLite integrity have been checked locally. Focused offline tests (`.venv\Scripts\python.exe -m unittest discover -s tests -v`) cover collection failures, coverage states, optional metadata and unseen categories; fixtures are not project evidence. OAuth, actual sleep/reboot recovery, extended collection, final multi-day model evaluation and lecturer acceptance remain unverified. `requirements-lock.txt` records the tested environment.
 
-SQLite has been built from pilot data. An optional PostgreSQL mirror (bonus) is built from SQLite with explicit types and keys; SQLite stays the primary database (see `docs/POSTGRESQL.md`). Maps and EDA can be explored on the pilot; modeling still requires at least seven observed dates. A final presentation must use real generated outputs and group-approved interpretations.
+SQLite is built from the two collection windows (`src/prepare.py`). The PostgreSQL mirror (confirmed as the bonus in addition to SQLite, `docs/DECISIONS.md`) (bonus) is built from SQLite with explicit types and keys; SQLite stays the primary database (see `docs/POSTGRESQL.md`). Maps, EDA and the models run on the collected data (modeling requires at least seven observed dates). A final presentation must use real generated outputs and group-approved interpretations.
 
 For public GitHub, publish code and documentation first. Decide what raw OpenSky data can be redistributed under its terms before adding datasets. Deliver required data on Moodle in accordance with those terms and course instructions. Do not upload credentials found in the reference files.
 
 ## Three-student access and dated exports
 
-A local Git repository on `main` is prepared; no remote or author identity was supplied, so no commit/push or invitations have occurred. See `docs/COLLABORATION.md` for private repository creation, invitations, cloning, environment/kernel selection, data placement, branches and pull requests. Keep one collector and independent local copies for the other students.
+The code lives in the public GitHub repository `kernwrob/Data-Analytics-Aviation`; each student works on their own branch and merges through pull requests. See `docs/COLLABORATION.md` for private repository creation, invitations, cloning, environment/kernel selection, data placement, branches and pull requests. Keep one collector and independent local copies for the other students.
 
 ```powershell
 .venv\Scripts\python.exe src/export_data.py
