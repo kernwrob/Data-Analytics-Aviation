@@ -18,10 +18,12 @@ import pandas as pd
 
 try:
     from . import prepare
+    from .plot_style import save_figure
     from .inference import ZONE_FACTOR, fit_clustered, formulas, inference_frame, interaction_name, wald_interaction
     from .features import altitude_terms
 except ImportError:
     import prepare
+    from plot_style import save_figure
     from inference import ZONE_FACTOR, fit_clustered, formulas, inference_frame, interaction_name, wald_interaction
     from features import altitude_terms
 
@@ -90,7 +92,7 @@ def effect_figure(table, path, config):
     """Near x altitude interaction with 95 % CI per variant, one panel per altitude segment."""
     import matplotlib.pyplot as plt
     terms = altitude_terms(config)
-    labels = [f"{r.near_km}/{r.far_km} km\n{'mit' if r.buffer else 'ohne'} Puffer" for r in table.itertuples()]
+    labels = [f"{r.near_km}/{r.far_km} km\n{'with' if r.buffer else 'without'} buffer" for r in table.itertuples()]
     fig, axes = plt.subplots(1, len(terms), figsize=(6 * len(terms), 4.5), squeeze=False)
     for ax, term in zip(axes[0], terms):
         estimate = table[f"{term}_x_near_kmh"]
@@ -101,11 +103,11 @@ def effect_figure(table, path, config):
             ax.errorbar(i, estimate.iloc[i], yerr=error[:, [i]], fmt="o", color=colors[i], capsize=4)
         ax.axhline(0, color="grey", linewidth=0.8)
         ax.set_xticks(x, labels, fontsize=8)
-        ax.set_ylabel("Interaktion nah × Höhe (km/h pro 1'000 m)")
-        ax.set_title({"alt_low_km": "unter dem Knick", "alt_high_km": "über dem Knick"}.get(term, term))
-    fig.suptitle("Sensitivität: Interaktion nah vs. fern (rot = Hauptvariante 30/60 km mit Puffer)")
+        ax.set_ylabel("Interaction near × altitude (km/h per 1,000 m)")
+        ax.set_title({"alt_low_km": "below the knot", "alt_high_km": "above the knot"}.get(term, term))
+    fig.suptitle("Sensitivity: near vs. far interaction (red = main variant 30/60 km with buffer)")
     fig.tight_layout()
-    fig.savefig(path, dpi=160)
+    save_figure(fig, path, "opensky", "airports")
     plt.close(fig)
 
 

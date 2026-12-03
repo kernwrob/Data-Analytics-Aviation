@@ -21,7 +21,7 @@ the current files. **Nothing was rewritten.** Values found are masked here on pu
 |---|---|---|---|---|
 | 1 | gitleaks: **no leaks found** | all branches | – | Keep `.env` out of Git (already ignored) and run gitleaks again before the final submission |
 | 2 | **Personal e-mail addresses in the commit metadata**: a private Gmail address (37 commits) and a ZHAW student address (1 commit) as author/committer | commit headers, not file contents | Low to medium: visible to anyone who clones the repository; cannot be removed without rewriting history | Each member sets the GitHub no-reply address for future commits: `git config user.email "<id>+<login>@users.noreply.github.com"` and, on GitHub, *Settings → Emails → Keep my email addresses private*. Do not rewrite history |
-| 3 | **Private IP address of the collector Mac** (`192.168.…`) in documentation | `docs/COLLECTION.md`, `docs/COLLECTION_LOG.md`, `docs/SETUP_MACBOOK.md`, `docs/REVIEW_2026-11-15.md` (added or changed in 4 commits) | Low: an address inside a home network, not reachable from the internet; with the user name `sammler` it tells an attacker on the same network where SSH runs | Optional: replace it with `<collector-ip>` in the current files; leave the history |
+| 3 | **Private IP address of the collector Mac** (`192.168.…`) in documentation | `docs/COLLECTION.md`, `docs/COLLECTION_LOG.md`, `docs/SETUP_MACBOOK.md`, `docs/REVIEW_2026-11-15.md` (added or changed in 4 commits) | Low: an address inside a home network, not reachable from the internet; with the user name `sammler` it tells an attacker on the same network where SSH runs | Done on 4 Dec 2026: replaced by `<collector-ip>` in the current files (the file list in the column to the left names the four files). The old address remains in the git history, which is not rewritten |
 | 4 | `.DS_Store` (macOS Finder metadata, 8 KB) | added in `1956797` (11.11.2026), removed in `056d923`; now ignored by `.gitignore` | Very low: contains only Finder window settings and file names of one folder | None |
 | 5 | Database URL with a password | `tests/test_postgres_mirror.py` | None: a made-up value in a test of the redaction function (`redact` must hide it) | None |
 | 6 | `client_secret` / `token` assignments | `src/collect.py` (one commit) | None: values come from environment variables (`OPENSKY_CLIENT_SECRET`) or the OAuth response at run time | None |
@@ -50,3 +50,7 @@ standard MIT text with «Copyright (c) 2026 Kevin, Matteo, Robin» (full names a
 The section «Data sources and terms» was added to `README.md` (sources only, no decision). It names OpenSky
 (terms of use, citation Schäfer et al. 2014), the OpenSky aircraft database (no license), OurAirports (public
 domain) and Open-Meteo (CC BY 4.0, attribution required).
+
+## Note 4.12.2026: export package
+
+A review found that `data/raw/schedules/*.plist` (copied into the Moodle package) contain the collector's home folder. These files are not in Git. `src/export_data.py` now replaces the home folder with `<collector-home>` in the copies and scans every text file of the package for private paths (`/Users/<name>`, `C:\Users\<name>`) and database credentials before it writes the archive; a hit stops the export.

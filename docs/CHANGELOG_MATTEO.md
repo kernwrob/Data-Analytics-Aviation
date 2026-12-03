@@ -946,3 +946,124 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine zusätzliche Auswirkung auf Daten oder Ergebnisse.
 
 **Offene Fragen an die Gruppe:** Alle Gruppenentscheide und die Gruppenarbeit, siehe `Projekt_Status_2026-12-03.md`.
+
+## Phase A (04.12.) – KI-Log und Datenschutz
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:**
+- `docs/AI_USAGE_LOG.csv`: neue Spalte `person` (alle 33 bisherigen Einträge «Matteo»), `tool_model` vereinheitlicht («Claude Code (model not recorded)», «Claude Cowork (…)»). Kein Eintrag inhaltlich geändert.
+- Private IP des Sammel-Macs in `COLLECTION.md`, `COLLECTION_LOG.md`, `REVIEW_2026-11-15.md`, `SETUP_MACBOOK.md` durch `<collector-ip>` ersetzt; Vermerk in `PUBLISHING_CHECK.md`. Historie nicht umgeschrieben.
+- Neuer Test `tests/test_docs_integrity.py` (CSV gültig, Spalten, Datumsformat, Personen, Werkzeugnamen).
+
+**Warum:** Der KI-Nachweis (Pflicht 8) muss pro Person auswertbar sein, und die öffentliche Doku soll keine Heimnetz-Adresse zeigen.
+
+**Geänderte Dateien und Funktionen:** siehe oben; kein Code in `src/`.
+
+**Wie getestet:** Alte und neue CSV Spalte für Spalte verglichen (nur `tool_model` unterscheidet sich); `git grep 192.168` findet nur noch den Vermerk.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** `.env.example` konnte ich wegen der Berechtigungseinstellungen nicht lesen: bitte kurz von Hand prüfen, dass nur Platzhalter drinstehen.
+
+## Phase B (04.12.) – Grafiken abgabereif
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:**
+- Neu `src/plot_style.py`: `save_figure` schreibt unter jede Grafik eine Quellenzeile (nur die tatsächlich verwendeten Quellen, inkl. «Open-Meteo (CC BY 4.0)») und speichert; `screenshot_map` speichert Folium-Karten mit Chrome headless als PNG (keine neue Python-Abhängigkeit; ohne Chrome wird übersprungen).
+- Alle Grafiken aus Notebooks 01–04 und `src/` (`inference`, `model_comparison`, `sensitivity`) auf Englisch, mit Titel, Achsen, Legende und Quellenzeile; Notebook 01 Zelle 6, 7, Notebook 02 Zelle 3 und Notebook 03 Zellen 13/14 hatten Titel/Legenden gar nicht. Die Präsentationsgrafiken in `src/presentation_figures.py` bleiben deutsch (sie gehören zu den deutschen Konzeptfolien).
+- Neu `src/integration_overview.py`: Übersichtsgrafik «Quelle → Schlüssel → Join → Zeilen verloren/gewonnen» aus den drei Audit-CSVs (`outputs/figures/integration_overview.png`, Zahlen in `outputs/tables/integration_overview.csv`).
+- Karten `aircraft_map.png` und `wind_map.png` neben den HTML-Karten.
+- Neu `src/build_report.py` (siehe Phase C): führt die Notebooks aus; damit alle PNGs neu erzeugt.
+
+**Warum:** Kriterium «Qualität der Darstellung» und die Namensnennung bei Open-Meteo; ein einheitlicher Helfer statt Kopien.
+
+**Geänderte Dateien und Funktionen:** `src/plot_style.py`, `src/integration_overview.py` (neu); `inference.slope_figure/residual_figure`, `model_comparison.rmse_figure`, `sensitivity.effect_figure`; Notebooks 01–04 (nur Plot-Zellen, weiter ohne Outputs); `tests/test_plot_style.py`.
+
+**Wie getestet:** 128 Tests grün; Notebooks 01–04 neu ausgeführt (14/27/25/4 s, ohne Fehler und ohne stderr); `outputs/tables/`: 40 CSVs byteweise gleich, 8 nur im Gleitkomma-Rauschen anders, keine inhaltliche Änderung; alle neuen PNGs angeschaut.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine. Die Spalte `segment` in `ols_*.csv` bleibt deutsch («unter 3'000 m»), weil eine Änderung die Tabellen ändern würde; nur die Grafik-Titel sind englisch.
+
+**Offene Fragen an die Gruppe:** Sprache der Schlussfolien (die Präsentationsgrafiken sind deutsch).
+
+## Phase C (04.12.) – Berichtsversion und Moodle-Paket
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:**
+- Neu `src/build_report.py`: führt Notebooks 01–04 in einem frischen Kernel aus und schreibt `outputs/report/<name>.ipynb` (mit Outputs) und `.html` (nicht in Git; die Notebooks in `notebooks/` bleiben ohne Outputs).
+- `src/export_data.py`: nimmt ausgeführte Notebooks, HTML, `outputs/figures/` und `outputs/tables/` ins Paket (ohne `temporal_predictions.csv`), schliesst `.DS_Store` und `__pycache__` aus und bricht ab, wenn der Bericht fehlt. `REPRODUCE.md` mit macOS- und Windows-Befehlen und den Abhängigkeiten pro Notebook (01 Manifest, 03 `data/raw/opensky` und `data/raw/airports`, 04 `DATABASE_URL` und Mirror).
+- Neuer Test `tests/test_export_package.py` (Notebooks mit Outputs, HTML, Grafiken, Ausschlüsse, Abbruch ohne Bericht).
+- Testbau des Pakets (nur im Scratchpad, nicht final): Zip 113 MB, entpackt 391 MB.
+
+**Warum:** Pflicht 9 verlangt Notebooks mit Outputs und Grafiken im Paket; das alte Paket enthielt nur leere Notebooks und nur Windows-Befehle.
+
+**Geänderte Dateien und Funktionen:** `src/build_report.py` (neu), `src/export_data.py` (`add_report_files`, `REPRODUCE`, `IGNORE`), `tests/test_export_package.py`.
+
+**Wie getestet:** 132 Tests grün; Testbau mit Prüfung des Zips (kein `.DS_Store`, keine `temporal_predictions.csv`, 34 Dateien in `outputs/report` und `outputs/figures`).
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** Moodle-Upload-Limit (Mail an Herrn Gellrich); finales Paket erst nach Interpretation und Gruppenentscheiden. Grössen für die Entscheidung: Gesamt 113 MB komprimiert; ohne OpenSky-Rohdaten und Metadaten ca. 77 MB (aber Notebook 03 braucht die Rohdaten); ohne SQLite (rebuildable mit `prepare.py`) ca. 57 MB.
+
+## Phase D (04.12.) – Doku bereinigen
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:**
+- `README.md`: Starter-Sätze ersetzt (Status 4.12., öffentliches Repo, Termine statt «confirm the deadline»), «Contents» vollständig (u. a. `weather.py`, `group_tests.py`, `clusters.py`, `sensitivity.py`, `build_report.py`, `plot_style.py`, `integration_overview.py`), «Verification and limits» ohne «final evaluation unverified», Windows-only-Aussagen auf macOS/Windows korrigiert.
+- `docs/COLLABORATION.md`: «Private GitHub»-Abschnitt durch den tatsächlichen Ablauf ersetzt (öffentliches Repo von Robin, Branch pro Person, PR, GitHub-No-Reply-Adresse); `docs/DECISIONS.md`: Zeilen «Pending» nur noch dort, wo die Gruppe wirklich entscheidet (Forschungsfrage, Analysetag, Namen/Sprache/Rollen) mit Verweis auf `presentation/GRUPPENENTSCHEIDE_2026-12.md`; 30/60 km als «Proposed, in allen Resultaten verwendet»; Starter-Texte «Private GitHub» und «later authorized step» entfernt.
+- `docs/FINAL_CHECKLIST.md`: Grafikpunkt und Notebook-Lauf auf den Stand vom 4.12. gebracht.
+- Notebook-Kopfzellen: 01-Z0 («No results are supplied» entfernt), 03-Z0 und 03-Z11 (Analysetag nicht bestätigt statt «after pilot»), 03-Z2 (Hypothese 1 bleibt wie formuliert, plus Hinweis auf die Besprechung im Resultatteil). Keine Interpretation hinzugefügt.
+- Neue Tests in `tests/test_sensitivity.py` für `rebuild_unbuffered` (Pufferzeilen bleiben in Zone «neighbour», Config unverändert, `prepare` mit gleicher Config entfernt sie).
+
+**Warum:** Prüfung 4.9: Widersprüche zwischen Doku und Realität kosten Glaubwürdigkeit bei der Bewertung.
+
+**Geänderte Dateien und Funktionen:** siehe oben; kein Produktivcode.
+
+**Wie getestet:** Tests grün; Diff gelesen; Notebooks weiter ohne Outputs.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** Die verbleibenden «Pending»-/«Proposed»-Einträge, siehe Entscheidungsvorlage.
+
+## Phase E (04.12.) – Vorlagen für die Gruppe
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:** Fünf neue deutsche Dateien in `presentation/`: `GRUPPENENTSCHEIDE_2026-12.md` (7 offene Entscheide mit Optionen, Zahlen, Empfehlung, leerem Entscheidfeld; Zahlen für den Split #61 und den Spearman-Tag mit Skripten ausserhalb des Repos gerechnet), `INTERPRETATION_ENTWURF.md` (Fakten, zulässige Aussage, Fallstricke und Formulierungsvorschlag pro Platzhalterzelle, Antwort auf die Forschungsfrage), `KI_REFLEXION_VORLAGE.md` (Fakten aus dem Log, 8 dokumentierte Fehlschläge, Leitfragen mit leeren Feldern für Kevin, Matteo, Robin), `SCHLUSSFOLIEN_GLIEDERUNG.md` (Folie für Folie plus Anhang «Wie wir die Punkte erreicht haben» mit Snippets), `VIDEO_SKRIPT_ENTWURF.md` (3 × 5 Minuten, Stichworte, Aufnahme-Checkliste).
+
+**Warum:** Gruppenentscheide und Interpretation dürfen nicht von mir getroffen werden (Pflicht 7, KI-Reflexion muss ehrlich sein); die Vorlagen sparen der Gruppe Zeit.
+
+**Geänderte Dateien und Funktionen:** nur die fünf Dateien; kein Code, keine Notebooks.
+
+**Wie getestet:** Zahlen gegen `outputs/tables/` und `docs/RESULTS_PRELIMINARY.md` geprüft; einige Ungenauigkeiten im ersten Entwurf korrigiert; Snippets S2, S4, S5, S7, S10 gegen den Code geprüft. Tests grün (134).
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** Alle Entscheide in `GRUPPENENTSCHEIDE_2026-12.md`; Namen und Rollen für Folien und Video.
+
+## Phase F (04.12.) – Abschluss
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR zu `main` (Link in der Statusübersicht)
+
+**Was wurde geändert:** `docs/EVIDENCE_MATRIX.md` neu geschrieben (pro Punkt Datei, Notebook-Zelle und Grafik; neue Belege: Übersichtsgrafik, Karten-PNGs, HTML-Berichte, KI-Log mit Personen; Gruppenarbeit als offen markiert, `docs/AI_REFLECTION.md` als «noch zu schreiben»); `src/check_evidence.py` prüft alle Pfade der Matrix auf Existenz (`--generated` verlangt auch Dateien unter `outputs/` und `data/`); `tests/test_check_evidence.py`; `docs/ROADMAP_5.5.md` (Abschnitt 3 mit 4.12., Kriterien, Schritte 11–13) und `CLAUDE.md` nachgeführt.
+
+**Warum:** Die Matrix war die einzige Stelle mit einem Verweis auf eine fehlende Datei und ohne Zellenangaben; die Prüfung verhindert, dass sie wieder veraltet.
+
+**Geänderte Dateien und Funktionen:** `src/check_evidence.py` (`paths_in_matrix`, `check`, `main`), Doku.
+
+**Wie getestet:** `python src/check_evidence.py --generated` (nur `docs/AI_REFLECTION.md` offen, erwartet); 138 Tests grün; Zellennummern gegen die Notebook-JSON verglichen. Das Skript prüft Dateien, nicht Zellennummern.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** Siehe `presentation/GRUPPENENTSCHEIDE_2026-12.md`.
+
+## Nachtrag Phase F (04.12.) – Befund aus dem Code-Review
+
+**Was wurde geändert:** Der `code-reviewer` fand, dass `data/raw/schedules/*.plist` im Export-Paket den privaten Home-Ordner des Sammel-Macs enthalten (nicht in Git, aber im Moodle-Zip). `src/export_data.py`: `redact_schedules` ersetzt ihn in den Kopien durch `<collector-home>`, `find_leaks` sucht vor dem Archiv in allen Textdateien nach privaten Pfaden und Datenbank-Zugangsdaten und bricht bei einem Treffer ab; Test in `tests/test_export_package.py`; Vermerk in `docs/PUBLISHING_CHECK.md`.
+
+**Wie getestet:** 139 Tests grün; Scan über Quellcode, Doku, Notebooks, Berichtsversion und Tabellen ohne Treffer. Den kompletten Export habe ich danach nicht neu gebaut.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine. Weitere Review-Punkte (kein Filter für `docs/`, kein Aktualitätscheck des Berichts, `--strict` für `build_report.py`) sind in der Statusübersicht notiert, nicht umgesetzt.

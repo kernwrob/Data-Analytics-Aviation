@@ -34,10 +34,12 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 try:
     from .aircraft_metadata import UNKNOWN
+    from .plot_style import save_figure
     from .features import (KMH_PER_MS, TARGET, ZONES, add_model_features, altitude_terms, check_observed_dates,
                            interaction_columns)
 except ImportError:
     from aircraft_metadata import UNKNOWN
+    from plot_style import save_figure
     from features import (KMH_PER_MS, TARGET, ZONES, add_model_features, altitude_terms, check_observed_dates,
                           interaction_columns)
 
@@ -46,8 +48,8 @@ WIND = ["tailwind_ms", "crosswind_ms"]
 CONTEXT = ["airport", "flight_phase"]
 CATEGORY = ["aircraft_category"]
 TARGET_DERIVED = {"velocity", "speed_kmh", "airspeed_est_ms", "icao24"}
-SPLIT_LABELS = {"later_days": "Spätere Tage (Hauptergebnis)", "other_aircraft": "Andere Flugzeuge",
-                "random_rows_demo": "Zufälliger Split: Demonstration, nicht Ergebnis"}
+SPLIT_LABELS = {"later_days": "Later days (main result)", "other_aircraft": "Other aircraft",
+                "random_rows_demo": "Random split: demonstration, not a result"}
 GROUPS = ["all", *ZONES]
 
 
@@ -238,7 +240,7 @@ def rmse_figure(metrics, path, intervals=None):
     """RMSE (km/h) per model x zone x split; the random split is labelled as a demonstration."""
     import matplotlib.pyplot as plt
     colors = {"all": "#8C8C8C", "near": "#DD8452", "middle": "#55A868", "far": "#4C72B0"}
-    labels = {"all": "alle", "near": "nah", "middle": "mittel", "far": "fern"}
+    labels = {"all": "all", "near": "near", "middle": "middle", "far": "far"}
     splits = [s for s in SPLIT_LABELS if s in set(metrics.split)]
     models = list(dict.fromkeys(metrics.model))
     fig, axes = plt.subplots(1, len(splits), figsize=(6 * len(splits), 5), sharey=True, squeeze=False)
@@ -255,10 +257,10 @@ def rmse_figure(metrics, path, intervals=None):
             ax.bar(x, values, width, color=colors[group], label=labels[group], yerr=error, capsize=2)
         ax.set_xticks(np.arange(len(models)), [m.split(":")[0] for m in models])
         ax.set_title(SPLIT_LABELS[split], fontsize=11, color="#B03030" if split == "random_rows_demo" else "black")
-        ax.set_xlabel("Modell")
+        ax.set_xlabel("Model")
     axes[0][0].set_ylabel("RMSE (km/h)")
     axes[0][-1].legend(title="Zone")
-    fig.suptitle("Vorhersagefehler pro Modell, Zone und Split (tiefer = besser)")
+    fig.suptitle("Prediction error by model, zone and split (lower = better)")
     fig.tight_layout()
-    fig.savefig(path, dpi=160, facecolor="white")
+    save_figure(fig, path, "opensky", "airports", "aircraft_db", "wind")
     plt.close(fig)

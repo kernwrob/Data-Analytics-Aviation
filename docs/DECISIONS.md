@@ -4,16 +4,16 @@ Confirmed: aircraft movements; three students; six or more weeks.
 
 | Date | Decision | Reason | Owner | Evidence / lecturer response |
 |---|---|---|---|---|
-| Pending | Final research question | Airport/feature-set/generalization comparisons | All | Pending |
+| Pending | Final research question | Airport/feature-set/generalization comparisons. The results use hypotheses 1 and 2 as formulated on the concept slides; the wording is frozen only once the group decides | All | Open: options and a proposal in `presentation/GRUPPENENTSCHEIDE_2026-12.md` |
 | 2026-11-12 | Collection: old MacBook at Matteo, 24/7, every 5 min, 12.11. 19:30 → 26.11. 19:30 (Europe/Zurich), enlarged bounding box | Reliable repeated group-owned collection; full coverage around all three airports | Matteo (collector and daily monitoring) | See «Main collection» and «Bounding box enlarged» below, issue #47 |
 | 2026-11-12 | Aircraft category by typecode (7 fixed categories incl. Unbekannt), frozen before inspecting main-collection results; metadata pinned to the 2025-08 complete dump | Lecturer wants the category central; old mapping was too coarse | Matteo (proposal), to be acknowledged by all | See «Aircraft metadata version and aircraft category» below, issue #12 |
 | 2026-11-17 | Cleaning order, plausibility thresholds, buffer around 10 neighbouring airports (15 km, up to 3,000 m above the airport, exclude), flight phase ±2.5 m/s, altitude geo else baro | Review 15.11. (H2, H4, M3, NEU-3); CC-10 | Matteo (proposal), **proposed, to be acknowledged by the group** | See «Cleaning stages, plausibility thresholds, …» below, issue #13 |
 | 2026-11-17 | Model specification: altitude knot at 3,000 m, flight phase as control, OLS interaction test with cluster-robust SE, models 0/A–D/RF on all three zones, leakage demo | Slides 9 and 11; review 15.11. (K3, H1, H3, M5); CC-8, CC-9 | Matteo (proposal), **proposed, to be acknowledged by the group** | See «Model specification for the research question» below, issues #18, #19 |
 | 2026-11-28 | Two collection windows (12.11.–26.11. and 28.11.–02.12.2026); 23.11. 08:00 → 26.11. 18:30 UTC excluded | Collector stuck in DarkWake after a power outage: only sparse, time-biased snapshots | Matteo (proposal), **proposed, to be acknowledged by the group** | See «Two collection windows, sleep period excluded» below, issues #4, #15 |
-| Pending | 30/60 km cutoffs and freshness rule | Freeze before inspecting final results | All | Pilot review |
-| Pending | Analysis date rule for exploratory correlation | Avoid selecting a date for a desired p-value | Student C | Pending |
+| 2026-11-17 (used in all results) | 30/60 km cutoffs and 60-second freshness rule | Fixed in `config.json` before the main data were inspected; sensitivity to 20/50 and 40/80 km in notebook 03 | Matteo (proposal), **proposed, to be acknowledged by the group** | See «Cleaning stages» and `docs/RESULTS_PRELIMINARY.md` |
+| Pending | Analysis date rule for exploratory correlation (notebook 03 currently uses the second observed date, 13.11.) | Avoid selecting a date for a desired p-value | All | Open: options in `presentation/GRUPPENENTSCHEIDE_2026-12.md` |
 | 2026-11-28 (mail date to be added by Matteo) | SQLite is mandatory; the PostgreSQL mirror (`src/postgres_mirror.py`, notebook 04) counts as the bonus in addition to SQLite | Resolve conflicting minimum and bonus wording | Matteo (asked the lecturer) | Confirmed by e-mail from Mr Gellrich by 28.11.2026 («Bonus erhalten wir»); exact mail date to be added by Matteo; issue #10 |
-| Pending | Names, language, deadline | Final deliverables | All | Pending |
+| Pending | Names (spelling on slide 1), language of the final slides and video, roles | Final deliverables; submission 10.01.2027, concept presentation 15.12.2026 | All | Open: `presentation/GRUPPENENTSCHEIDE_2026-12.md` |
 
 Record scope changes and why. Do not silently overwrite decisions after seeing test results.
 
@@ -30,9 +30,9 @@ Local Python setup and anonymous source retrieval were verified. A bounded one-d
 | Add optional pinned OpenSky aircraft metadata | Explain aircraft mix while preserving existing airport/speed analysis | 520,000 source records audited; 67.27% observation / 68.08% aircraft key coverage; left join preserves 4,115 rows |
 | Use deterministic duplicate selection and unknown/other | No trustworthy recency field for choosing conflicting records; avoid unsupported categories | Most complete retained attributes, original record order tie-break; candidates/conflicts logged; fixed conservative description mapping documented |
 | Prepare optional A/B/C category comparison | Isolate additional category information using the same observations and splits | Defined and tested for unseen categories; not run on pilot-only data |
-| Private GitHub for code; restricted university folder for dated data | Separate code history from growing datasets and environments | Local Git/index prepared; author, private remote, collaborator usernames and folder location still needed; nothing uploaded |
+| Code on GitHub; restricted university folder for dated data | Separate code history from growing datasets and environments | Superseded: the repository `kernwrob/Data-Analytics-Aviation` is public (grading bonus), data stay outside Git; licence still open (`presentation/GRUPPENENTSCHEIDE_2026-12.md`) |
 
-Primary question, 30/60 km cutoffs, freshness, analysis-date rule, PostgreSQL choice and final deliverable decisions remain pending. Public code publication is a later authorized step. See `COLLABORATION.md`, `COLLECTION.md`, `METADATA.md` and `SHARING.md` for concrete workflows and conditions.
+Primary question, 30/60 km cutoffs, freshness, analysis-date rule, PostgreSQL choice and final deliverable decisions remain pending. The repository has since been made public (see `PUBLISHING_CHECK.md`). See `COLLABORATION.md`, `COLLECTION.md`, `METADATA.md` and `SHARING.md` for concrete workflows and conditions.
 
 ## Handover recheck — 1 October 2026
 

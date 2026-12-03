@@ -1,10 +1,12 @@
 """Offline checks for CC-12 (src/sensitivity.py): zone thresholds and neighbour buffer, on synthetic data."""
+import copy
 import unittest
 
 import numpy as np
 import pandas as pd
 from src import inference, sensitivity
 from tests.synthetic import CONFIG, SLOPES_INTERACTION, make_observations
+from tests.test_category_and_bbox import NEW_BBOX, T0, PrepareFixture
 
 NEIGHBOURS = {"idents": ["XXXX"], "radius_km": 15, "max_height_above_airport_m": 3000, "mode": "exclude"}
 TEST_CONFIG = {**CONFIG, "near_km": 30, "far_km": 60, "neighbour_airports": NEIGHBOURS,
@@ -63,6 +65,37 @@ class TableTests(unittest.TestCase):
         self.assertAlmostEqual(main.alt_low_km_ci_low, coefficients.loc[term, "ci_low_kmh"], places=8)
         # the built-in near interaction (95 - 60 = 35 km/h per 1,000 m below the knot) is inside the CI
         self.assertTrue(main.alt_low_km_ci_low < 35 < main.alt_low_km_ci_high)
+
+class RebuildUnbufferedTests(PrepareFixture):
+    """rebuild_unbuffered repeats prepare.py in memory with the buffer rows kept (mode own_zone)."""
+
+    @staticmethod
+    def state(icao24, lon):
+        return [icao24, "T", "X", T0, T0, lon, 47.0, 1000., False, 100., 90., 0., None, 1000., None, False, 0, 3]
+
+    def setUp(self):
+        super().setUp()
+        airports = pd.read_csv(self.root / "data/raw/airports/a.csv")
+        neighbour = pd.DataFrame({"ident": ["NBR"], "name": ["Neighbour"], "latitude_deg": [47.0],
+                                  "longitude_deg": [9.0], "elevation_ft": [100.0]})
+        pd.concat([airports, neighbour]).to_csv(self.root / "data/raw/airports/a.csv", index=False)
+        self.config["neighbour_airports"] = {"idents": ["NBR"], "radius_km": 15, "max_height_above_airport_m": 3000,
+                                             "mode": "exclude"}
+        # One aircraft above the main airport (near), one inside the neighbour's buffer, one far from both.
+        self.snapshot("one", [self.state("aaaaaa", 8.0), self.state("bbbbbb", 9.0), self.state("cccccc", 10.4)],
+                      NEW_BBOX)
+
+    def test_buffer_rows_are_kept_in_their_own_zone_and_the_config_is_not_changed(self):
+        original = copy.deepcopy(self.config)
+        data = sensitivity.rebuild_unbuffered(self.root, self.config)
+        self.assertEqual(self.config, original)  # mode stays "exclude" for the caller
+        zones = dict(zip(data.icao24, data.zone))
+        self.assertEqual(zones, {"aaaaaa": "near", "bbbbbb": "neighbour", "cccccc": "far"})
+
+    def test_prepare_with_the_same_config_removes_the_buffer_rows(self):
+        with self.run_prepare() as db:
+            kept = {row[0] for row in db.execute("SELECT icao24 FROM observations")}
+        self.assertEqual(kept, {"aaaaaa", "cccccc"})
 
 
 if __name__ == "__main__":

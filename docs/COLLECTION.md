@@ -96,7 +96,7 @@ Never resume on the second computer before the first one is paused.
 Daily check from another Mac in the same home network (the collector has *Remote Login* enabled for the user `Sammler`; the `.local` name does not resolve in this network, so use the IP address and update it if the router assigns a new one):
 
 ```bash
-ssh sammler@192.168.0.59 "cd ~/Developer/Data-Analytics-Aviation && scripts/collection_mac.sh status"
+ssh sammler@<collector-ip> "cd ~/Developer/Data-Analytics-Aviation && scripts/collection_mac.sh status"
 ```
 
 Good: `ENABLED`, the last manifest entry is a `snapshot` with `success` and at most 5–10 minutes old (times are UTC). Several `failure` entries in a row: send the last lines of `data/raw/manifest.jsonl` and `data/raw/logs/collector_mac.log` to the group.
@@ -127,7 +127,7 @@ Added 12 November 2026. The collector is only read, never changed. In a normal T
 
 ```bash
 cd ~/Developer/ZHAW/data_analytics/LN/Data-Analytics-Aviation
-rsync -a sammler@192.168.0.59:Developer/Data-Analytics-Aviation/data/raw/ data/raw/
+rsync -a sammler@<collector-ip>:Developer/Data-Analytics-Aviation/data/raw/ data/raw/
 python src/prepare.py
 ```
 
