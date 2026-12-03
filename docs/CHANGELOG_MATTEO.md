@@ -1027,3 +1027,19 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine.
 
 **Offene Fragen an die Gruppe:** Die verbleibenden «Pending»-/«Proposed»-Einträge, siehe Entscheidungsvorlage.
+
+## Phase E (04.12.) – Vorlagen für die Gruppe
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:** Fünf neue deutsche Dateien in `presentation/`: `GRUPPENENTSCHEIDE_2026-12.md` (7 offene Entscheide mit Optionen, Zahlen, Empfehlung, leerem Entscheidfeld; Zahlen für den Split #61 und den Spearman-Tag mit Skripten ausserhalb des Repos gerechnet), `INTERPRETATION_ENTWURF.md` (Fakten, zulässige Aussage, Fallstricke und Formulierungsvorschlag pro Platzhalterzelle, Antwort auf die Forschungsfrage), `KI_REFLEXION_VORLAGE.md` (Fakten aus dem Log, 8 dokumentierte Fehlschläge, Leitfragen mit leeren Feldern für Kevin, Matteo, Robin), `SCHLUSSFOLIEN_GLIEDERUNG.md` (Folie für Folie plus Anhang «Wie wir die Punkte erreicht haben» mit Snippets), `VIDEO_SKRIPT_ENTWURF.md` (3 × 5 Minuten, Stichworte, Aufnahme-Checkliste).
+
+**Warum:** Gruppenentscheide und Interpretation dürfen nicht von mir getroffen werden (Pflicht 7, KI-Reflexion muss ehrlich sein); die Vorlagen sparen der Gruppe Zeit.
+
+**Geänderte Dateien und Funktionen:** nur die fünf Dateien; kein Code, keine Notebooks.
+
+**Wie getestet:** Zahlen gegen `outputs/tables/` und `docs/RESULTS_PRELIMINARY.md` geprüft; einige Ungenauigkeiten im ersten Entwurf korrigiert; Snippets S2, S4, S5, S7, S10 gegen den Code geprüft. Tests grün (134).
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** Alle Entscheide in `GRUPPENENTSCHEIDE_2026-12.md`; Namen und Rollen für Folien und Video.
