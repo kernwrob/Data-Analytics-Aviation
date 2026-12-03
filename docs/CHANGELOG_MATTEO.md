@@ -810,7 +810,7 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 
 **Wie getestet:** Nachgerechnet aus Manifest und Config; 114/114 Tests grün.
 
-**Auswirkung auf Daten/Ergebnisse:** Keine. Abweichung zur Erwartung: `window_coverage` zählt in Fenster 1 3'042 von 3'042 gültigen Slots (100 %), weil die 10 Snapshots mit altem Kartenausschnitt (12.11., #52) als Antwort zählen. `prepare.py` schliesst sie aus; verwendbar sind 3'032 (99.7 %). Im Log beides erklärt (Prüfung der 3'032 in Phase C).
+**Auswirkung auf Daten/Ergebnisse:** Keine. Korrektur nachgetragen in Phase D: Meine erste Nachrechnung von Fenster 1 (3'042 von 3'042) war falsch, weil ich `window_coverage` mit den rohen Manifest-Zeilen aufgerufen hatte, inklusive der 10 Snapshots mit altem Kartenausschnitt. Mit dem Filter aus `presentation_figures.py` stimmen die Erwartungen: Fenster 1 3'032 von 3'042 (99.7 %), Fenster 2 1'152 von 1'152, total 4'184 von 4'194 (99.76 %). `COLLECTION_LOG.md` und Roadmap sind korrigiert.
 
 **Offene Fragen an die Gruppe:** Entscheid der Gruppe zu den zwei Fenstern und zum Ausschluss (DECISIONS.md, «Proposed»).
 
@@ -857,3 +857,48 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Fenster 2 bringt 63'884 Beobachtungen, 4'952 Flugzeuge und 5 UTC-Tage dazu. Total: 235'450 Beobachtungen, 8'747 Flugzeuge, 17 UTC-Tage. Typ-Join 88.8 % (208'979 von 235'450; Fenster 1 allein 88.8 %), Anteil «Unbekannt» 14.0 %, Wind-Match 100 %, 99.76 % interpoliert. Beobachtungen pro Bereinigungsstufe: airborne 259'986, Pflichtfelder 258'846, gültig und frisch 248'842, Höhe 248'840, Speed 248'837, Steigrate 248'808, Puffer 235'450.
 
 **Offene Fragen an die Gruppe:** Der erste Snapshot von Fenster 2 fällt wegen 11 s Zeitversatz vor den Fensterstart (1 von 4'184 Snapshots). Soll die Fensterzuordnung die Anfragezeit statt der Snapshot-Zeit nehmen? Bisher nicht geändert.
+
+---
+
+## Phase D – Notebooks und Präsentationsgrafiken auf beiden Fenstern (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- Notebooks 01, 02, 03 und 04 nacheinander mit `jupyter nbconvert --execute` in eine temporäre Kopie ausgeführt (Kernel `.venv`, Originale unverändert, keine Outputs im Repo): 0 Fehler, 0 Warnungen. Notebook 04 nach `postgres_mirror.py`.
+- `python src/presentation_figures.py`: Abdeckung wie erwartet (Fenster 1 3'032 von 3'042 = 99.67 %, Fenster 2 1'152 von 1'152, total 4'184 von 4'194 = 99.76 %, 14.6 gültige Tage); `outputs/tables/presentation_numbers.csv` und die Grafiken Titelkarte und Streudiagramm neu.
+- Split «spätere Tage» festgehalten (nicht geändert, #61): 17 Daten, Training 12.–22.11. (11 Daten, 169'254 Zeilen), Test 23.11. und 28.11.–2.12. (6 Daten, 66'196 Zeilen, 5'086 Flugzeuge); der Test besteht zu 97 % aus Fenster 2.
+- Kennzahlen Fenster 1 allein (Lauf vom 28.11., gesichert) gegen beide Fenster verglichen: Hypothese 1, Hypothese 2, Leakage-Demo, Kruskal-Wallis, Chi², k-Means, Sensitivität. Der Vergleich steht in `docs/RESULTS_PRELIMINARY.md` (Phase E).
+- Deutlichste Änderungen: Hypothese 1 unter 3'000 m praktisch gleich (−13.0 statt −13.2 km/h pro 1'000 m, Konfidenzintervall enger); über 3'000 m Differenz nah vs. fern −1.9 statt −1.0 (Intervall schliesst 0 jetzt aus); Wind-Gewinn im Split «spätere Tage» von −33.1 auf −12.5 km/h gesunken; Leakage-Demo mit gemischten Vorzeichen.
+
+**Warum:** Roadmap Abschnitt 7, Schritt 4: alle Ergebnisse mit beiden Fenstern neu, ohne neue Methodik.
+
+**Geänderte Dateien und Funktionen:** Keine Code-Änderung in dieser Phase. Neu erzeugt (nicht im Git): `outputs/tables/*`, `outputs/figures/*`, `outputs/figures/presentation/*`.
+
+**Wie getestet:** Notebooks fehlerfrei durchgelaufen, `assert` in Notebook 03 (Hauptvariante gleich Datenbank und CC-8) bestanden; Abdeckung gegen die Erwartung aus dem Auftrag geprüft; 116/116 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Alle Ergebnisse jetzt auf 235'450 Beobachtungen, 8'747 Flugzeugen, 17 Daten. Zahlen siehe `docs/RESULTS_PRELIMINARY.md`.
+
+**Offene Fragen an die Gruppe:** Split «spätere Tage» (#61): Test ist praktisch Fenster 2, Wind-Gewinn und Leakage-Demo hängen davon ab. Interpretation (#23).
+
+---
+
+## Phase E – Einfrieren, Resultate, Folien-Werte (03.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-03 · `matteo/Data-Analytics-Aviation` · – (Merge in Phase G)
+
+**Was wurde geändert:**
+- `python src/export_data.py`: Paket `exports/aircraft-data-20261203T215757080231Z` (ZIP 95 MB, SHA-256 `aa0d8f5575bdd5a0edb5d2702132d2cae199a35b479f47b2fa6a503733fbd2e4`). Geprüft: beide Zeitpläne (`main_schedule_fenster1.json`, `main_schedule.json`, `schedules/`), `config.json`, Manifest mit 4'326 Zeilen (4'319 plus 7 neue Wetter-Zeilen), 4'280 Snapshots, 20 Wetterdateien, Audits in `data/processed/`; keine `.env`, keine Zugangsdaten. Das Paket liegt im ignorierten Ordner `exports/`; Hochladen in den Gruppenordner macht Matteo (#14, #15).
+- `docs/RESULTS_PRELIMINARY.md` mit beiden Fenstern neu, mit dem Abschnitt «Changes vs. window 1 only» und allen DRAFT-Markierungen («DRAFT – both windows, to be interpreted by the group»). Die Tabellen sind per Skript aus den CSVs erzeugt, nicht abgetippt.
+- `presentation/KONZEPT_OFFENE_PUNKTE.md`: für B1–B15 neuer Wert, Quelle und Status eingetragen; Grafiken für B1 (`outputs/figures/presentation/title_map.png`) und B6 (`outputs/figures/presentation/altitude_speed_kmh.png`) neu erzeugt. Die PowerPoint wurde nicht angefasst.
+- Hinweise in der Datei: Der Titel «Hauptsammlung 12.–26.11., 14 Tage» stimmt nicht mehr (zwei Fenster); «ca. 12 % unbekannt» ist jetzt 14.0 %; die Liste der Nachbarflughäfen hat 10 statt 8 Einträge; die Aussage «Wind ein Viertel der Geschwindigkeit» (Check vom 22.10.) gilt jetzt als 12 %.
+
+**Warum:** Roadmap Abschnitt 7, Schritte 5, 6 und 9: Daten einfrieren, Resultate mit beiden Fenstern, Folien-Werte bereitstellen.
+
+**Geänderte Dateien und Funktionen:** `docs/RESULTS_PRELIMINARY.md`, `presentation/KONZEPT_OFFENE_PUNKTE.md`; Export in `exports/` (nicht im Git).
+
+**Wie getestet:** Export lief durch (inklusive Neuaufbau im Paket); Manifest-Zeilen, Zeitpläne und Dateianzahl nachgezählt; Werte in der Folien-Datei gegen `presentation_numbers.csv` und die Audit-CSVs geprüft; 116/116 Tests grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine neuen Daten. Die Ergebnisse in `RESULTS_PRELIMINARY.md` ersetzen die Zahlen vom 28.11. (Fenster 1 allein).
+
+**Offene Fragen an die Gruppe:** Interpretation (#23). Split «spätere Tage» (#61). Folien-Werte von Matteo in die PowerPoint eintragen (#55). Export in den Gruppenordner (#14, #15).
