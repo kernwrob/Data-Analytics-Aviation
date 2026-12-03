@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -101,6 +102,35 @@ def checksum(path):
     return digest.hexdigest()
 
 
+LEAK_PATTERNS = (
+    re.compile(r"/Users/[A-Za-z0-9_.-]+"),
+    re.compile(r"[A-Za-z]:\\Users\\[A-Za-z0-9_.-]+"),
+    re.compile(r"postgres(?:ql)?://[^\s:@/]+:[^\s@/]+@"),
+)
+TEXT_SUFFIXES = {".py", ".md", ".json", ".jsonl", ".plist", ".xml", ".txt", ".csv", ".html", ".ipynb", ".sh", ".ps1"}
+COLLECTOR_HOME = re.compile("/Users/" "sammler")
+
+
+def redact_schedules(folder):
+    """Replace the collector's home folder in copied launchd files; the originals stay untouched."""
+    for path in folder.glob("*.plist"):
+        path.write_text(COLLECTOR_HOME.sub("<collector-home>", path.read_text(encoding="utf-8")), encoding="utf-8")
+
+
+def find_leaks(package):
+    """(relative path, matched text) for private paths or database credentials in the text files of the package."""
+    hits = []
+    for path in sorted(package.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES or path.stat().st_size > 20_000_000:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for pattern in LEAK_PATTERNS:
+            match = pattern.search(text)
+            if match:
+                hits.append((str(path.relative_to(package)).replace("\\", "/"), match.group(0)))
+    return hits
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--destination", type=Path, default=ROOT / "exports",
@@ -153,6 +183,7 @@ def main():
             shutil.copy2(path, package / "data/raw" / path.name)
     if (ROOT / "data/raw/schedules").is_dir():
         shutil.copytree(ROOT / "data/raw/schedules", package / "data/raw/schedules")
+        redact_schedules(package / "data/raw/schedules")
     evidence = package / "provenance"
     evidence.mkdir()
     for name in ("schedule.json", "stop.json", "coverage_summary.json", "task-before-stop.xml", "task_verification.json"):
@@ -165,6 +196,9 @@ def main():
     environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     subprocess.run([sys.executable, str(package / "src/prepare.py")], cwd=package, check=True, env=environment)
     (package / "REPRODUCE.md").write_text(REPRODUCE, encoding="utf-8")
+    leaks = find_leaks(package)
+    if leaks:
+        raise ValueError("Private path or credential in the package: " + "; ".join(f"{p}: {t}" for p, t in leaks[:10]))
     contents = [{"path": str(path.relative_to(package)).replace("\\", "/"),
                  "bytes": path.stat().st_size, "sha256": checksum(path)}
                 for path in sorted(package.rglob("*")) if path.is_file() and "__pycache__" not in path.parts and path.name != ".DS_Store"]

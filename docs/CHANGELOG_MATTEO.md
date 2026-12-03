@@ -1059,3 +1059,11 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine.
 
 **Offene Fragen an die Gruppe:** Siehe `presentation/GRUPPENENTSCHEIDE_2026-12.md`.
+
+## Nachtrag Phase F (04.12.) – Befund aus dem Code-Review
+
+**Was wurde geändert:** Der `code-reviewer` fand, dass `data/raw/schedules/*.plist` im Export-Paket den privaten Home-Ordner des Sammel-Macs enthalten (nicht in Git, aber im Moodle-Zip). `src/export_data.py`: `redact_schedules` ersetzt ihn in den Kopien durch `<collector-home>`, `find_leaks` sucht vor dem Archiv in allen Textdateien nach privaten Pfaden und Datenbank-Zugangsdaten und bricht bei einem Treffer ab; Test in `tests/test_export_package.py`; Vermerk in `docs/PUBLISHING_CHECK.md`.
+
+**Wie getestet:** 139 Tests grün; Scan über Quellcode, Doku, Notebooks, Berichtsversion und Tabellen ohne Treffer. Den kompletten Export habe ich danach nicht neu gebaut.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine. Weitere Review-Punkte (kein Filter für `docs/`, kein Aktualitätscheck des Berichts, `--strict` für `build_report.py`) sind in der Statusübersicht notiert, nicht umgesetzt.

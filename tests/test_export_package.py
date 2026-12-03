@@ -60,3 +60,23 @@ class PackageContentTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LeakScan(unittest.TestCase):
+    def test_finds_private_paths_and_credentials_and_redacts_schedules(self):
+        import tempfile
+        from pathlib import Path
+
+        from src import export_data
+
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp)
+            (package / "a.md").write_text("see /Users/someone/project", encoding="utf-8")
+            (package / "b.json").write_text('{"url": "postgresql://user:secret@localhost/db"}', encoding="utf-8")
+            (package / "c.md").write_text("clean text, clang-2100.3.34.2", encoding="utf-8")
+            schedules = package / "schedules"
+            schedules.mkdir()
+            (schedules / "x.plist").write_text("<string>/Users/sammler/app</string>", encoding="utf-8")
+            export_data.redact_schedules(schedules)
+            self.assertEqual((schedules / "x.plist").read_text(encoding="utf-8"), "<string><collector-home>/app</string>")
+            self.assertEqual([path for path, _ in export_data.find_leaks(package)], ["a.md", "b.json"])

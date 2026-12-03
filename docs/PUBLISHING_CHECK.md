@@ -50,3 +50,7 @@ standard MIT text with «Copyright (c) 2026 Kevin, Matteo, Robin» (full names a
 The section «Data sources and terms» was added to `README.md` (sources only, no decision). It names OpenSky
 (terms of use, citation Schäfer et al. 2014), the OpenSky aircraft database (no license), OurAirports (public
 domain) and Open-Meteo (CC BY 4.0, attribution required).
+
+## Note 4.12.2026: export package
+
+A review found that `data/raw/schedules/*.plist` (copied into the Moodle package) contain the collector's home folder. These files are not in Git. `src/export_data.py` now replaces the home folder with `<collector-home>` in the copies and scans every text file of the package for private paths (`/Users/<name>`, `C:\Users\<name>`) and database credentials before it writes the archive; a hit stops the export.
