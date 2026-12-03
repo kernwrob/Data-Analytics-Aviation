@@ -2,42 +2,40 @@
 
 Use one designated collection computer. Each student has a separate local Git clone for code and notebooks. Keep accumulating data outside Git, and use dated, immutable exports in a restricted university OneDrive/Teams folder under `SHARING.md`. Do not sync the live collector folder or `.venv` through OneDrive.
 
-## Repository owner: private setup and invitations
+## Repository and access
 
-The inspected folder had no `.git`, Git history, remote, configured author identity or GitHub CLI. A local repository on `main` is now prepared with code, empty-output notebooks and documentation. No remote has been added and nothing has been uploaded. Author name/email and the private repository URL remain to be supplied; existing student history was not rewritten.
+The code lives in the public repository `kernwrob/Data-Analytics-Aviation` (owner: Robin). Each student works on their own branch (for example `matteo/Data-Analytics-Aviation`) and merges through pull requests; nobody pushes to `main`. The repository holds code and documentation only; data stay outside Git (`SHARING.md`).
 
-Create a **private** repository in the chosen GitHub account or university organization. If connecting this prepared folder, leave the online repository empty: do not add a separate README/license/gitignore during creation. A private repository does not confer permission to publish datasets.
+Collaborators need push permission on branches and the right to open pull requests (repository **Settings → Collaborators**). A public repository does not confer permission to publish datasets.
 
-After replacing placeholders with the agreed values:
+Before the first commit, set your identity. Use the GitHub no-reply address so that your private e-mail does not appear in the public history (`PUBLISHING_CHECK.md`):
 
 ```powershell
 git config --local user.name "YOUR NAME"
 git config --local user.email "YOUR VERIFIED EMAIL OR GITHUB NOREPLY EMAIL"
 git status
 git diff --cached --stat
-git commit -m "Set up aircraft research pilot and optional metadata"
-git remote add origin https://github.com/OWNER/REPOSITORY.git
-git push -u origin main
+git switch -c YOUR-NAME/Data-Analytics-Aviation
+git push -u origin YOUR-NAME/Data-Analytics-Aviation
+# then open a pull request on GitHub; never push to main
 ```
 
-Authenticate through Git Credential Manager/GitHub's own login flow. Do not paste passwords, tokens or OAuth secrets into this chat, files or remote URLs. Verify the online repository is private before pushing. If a remote repository already has commits, fetch/review it and integrate history; never force-push over your classmates' work.
+Authenticate through the GitHub login flow or `gh auth login`. Do not paste passwords, tokens or OAuth secrets into chats, files or remote URLs. Before every push check `git status` and `git diff --cached --stat`: nothing from `data/`, `outputs/`, `exports/`, `.venv/` and no `.env`.
 
-In repository **Settings → Collaborators** (or organization access settings), invite the other two students by GitHub username. They accept the invitation through their GitHub notifications/email using the intended account. Sharing a private URL alone does not give access. The owner should retain administrative access; each collaborator needs permission to push branches and open pull requests.
-
-Official guides: [create a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository), [invite collaborators](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository), [clone](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository).
+Official guides: [pull requests](https://docs.github.com/en/pull-requests), [Git configuration](https://docs.github.com/en/get-started/git-basics/set-up-git).
 
 ## Each student: clone and install
 
-After accepting the invitation:
+To work on the code:
 
 ```powershell
-git clone https://github.com/OWNER/REPOSITORY.git aircraft-project
+git clone https://github.com/kernwrob/Data-Analytics-Aviation.git aircraft-project
 cd aircraft-project
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 ```
 
-The lock was tested with Python 3.13.15 on Windows. Use Python 3.13 for closest reproduction. In VS Code choose **Python: Select Interpreter → .venv\Scripts\python.exe**, then use that environment in each notebook's kernel picker. Alternatively run `.venv\Scripts\python.exe -m jupyterlab` and select the environment's kernel. No environment activation is needed when using the full executable path.
+The lock was developed on macOS with Python 3.13 and should install on Windows too (environment markers); a Windows trial run is still open. In VS Code choose **Python: Select Interpreter → .venv\Scripts\python.exe** (macOS: `.venv/bin/python`), then use that environment in each notebook's kernel picker. Alternatively run `.venv\Scripts\python.exe -m jupyterlab` and select the environment's kernel.
 
 Do not run `collect.py snapshot` or register collection tasks on classmates' computers. Existing preparation, EDA and models can use a shared export without API credentials.
 
@@ -87,8 +85,8 @@ Open a pull request in GitHub, summarize the concrete change, name the tested da
 
 ## Notebook ownership and secrets
 
-Student A owns collection/database code; B owns notebook 01; C owns notebooks 02–03. These are provisional roles: agree names before main collection. One person edits each notebook at a time; other students review explanations and results. Use different notebooks/files rather than simultaneous cell edits, and tell the group when ownership changes.
+Roles during the project: Matteo ran the collection and the database code; notebook ownership and the roles for the final slides and the video are a group decision (`presentation/GRUPPENENTSCHEIDE_2026-12.md`). One person edits each notebook at a time; the others review explanations and results. Tell the group when ownership changes.
 
-Keep shared notebooks free of private data outputs: clear outputs before committing and keep generated figures/tables in ignored `outputs/`. Share rendered results privately with the matching dated data package. Before every commit inspect `git status`, notebook outputs and the staged diff. `.gitignore` excludes raw/processed data, exports, SQLite, environments, caches and secret files, but it cannot remove a secret already committed. No real credentials were found in the prepared files; test credential strings are dummy offline fixtures.
+Keep notebooks in Git free of outputs: clear outputs before committing and keep generated figures and tables in ignored `outputs/`. The executed notebooks are created by `src/build_report.py` in `outputs/report/` and travel only in the data package. Before every commit inspect `git status`, notebook outputs and the staged diff. `.gitignore` excludes raw/processed data, exports, SQLite, environments, caches and secret files, but it cannot remove a secret already committed. No real credentials were found (`PUBLISHING_CHECK.md`); credential strings in tests are dummy fixtures.
 
-Public code publication for the grading bonus is a later decision. First sanitize results/identifiers, settle source conditions, and obtain group authorization; the current workflow remains private.
+The repository is public (grading bonus). The licence is still a group decision (`PUBLISHING_CHECK.md`, `presentation/GRUPPENENTSCHEIDE_2026-12.md`).

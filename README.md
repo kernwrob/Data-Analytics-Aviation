@@ -1,18 +1,20 @@
-# Aircraft movements around Switzerland: project starter
+# Aircraft movements around Switzerland (ZHAW Data Analytics, group 36)
 
-**Status (3 December 2026): data collection finished (two windows), pipeline and notebooks run on both windows; interpretation, the report version of the notebooks, the video and the Moodle package are group work.**
+**Status (4 December 2026): data collection finished (two windows), pipeline and notebooks run on both windows, figures carry titles and source lines, the report version of the notebooks is built by `src/build_report.py`. Interpretation, the AI reflection, the video and the final Moodle package are group work.**
+
+Repository: https://github.com/kernwrob/Data-Analytics-Aviation (public). Research question and hypotheses: `docs/ROADMAP_5.5.md`; the wording is a group decision (`docs/DECISIONS.md`).
 
 - **Collection:** OpenSky snapshots every 5 minutes on a dedicated Mac. Window 1: 12.11.2026 18:30 to 26.11.2026 18:30 UTC, of which 23.11. 08:00 to 26.11. 18:30 UTC is excluded (collector stuck in DarkWake after a power outage); window 2: 28.11. 15:00 to 02.12.2026 15:00 UTC. 4,184 of 4,194 valid slots have a snapshot (99.76 %), about 14.5 clean days (`docs/COLLECTION_LOG.md`, `docs/COLLECTION.md`).
 - **Data:** 235,450 clean observations of 8,747 aircraft on 17 UTC dates (`data/processed/aircraft.sqlite`, not in Git). Sources: OpenSky states, OurAirports, the OpenSky aircraft database (type, 88.8 % matched) and modelled Open-Meteo wind (100 % matched).
-- **Pipeline:** `src/collect.py` (collection) → `src/weather.py fetch` → `src/prepare.py` (cleaning with audit per stage, SQLite) → optional `src/postgres_mirror.py` (bonus) → notebooks 01–04 → `src/presentation_figures.py` → `src/export_data.py` (dated package).
-- **Notebooks:** 01 data and EDA, 02 models (0, A–D, random forest, later-days and other-aircraft splits, leakage demonstration), 03 statistics and clusters (OLS interaction, sensitivity, Kruskal-Wallis, chi-squared, k-means), 04 PostgreSQL. All run without errors on both windows.
+- **Pipeline:** `src/collect.py` (collection) → `src/weather.py fetch` → `src/prepare.py` (cleaning with audit per stage, SQLite) → optional `src/postgres_mirror.py` (bonus) → notebooks 01–04 → `src/build_report.py` (executed notebooks as .ipynb and HTML) → `src/presentation_figures.py`, `src/integration_overview.py` (figures) → `src/export_data.py` (dated package).
+- **Notebooks:** 01 data and EDA, 02 models (0, A–D, random forest, later-days and other-aircraft splits, leakage demonstration), 03 statistics and clusters (OLS interaction, sensitivity, Kruskal-Wallis, chi-squared, Spearman, k-means), 04 PostgreSQL. All run without errors on both windows. The notebooks in Git have no outputs; the executed versions are created in `outputs/report/` (not in Git).
 - **Results are preliminary and described, not interpreted:** `docs/RESULTS_PRELIMINARY.md` (both windows, with the changes against window 1 only). Open group decisions are listed in `docs/DECISIONS.md` (entries marked «Proposed»). Plan, criteria and what is still open: `docs/ROADMAP_5.5.md`, `docs/FINAL_CHECKLIST.md`, `docs/EVIDENCE_MATRIX.md`.
 
 The first technical pilot (1 October 2026, 35 snapshots) is documented in `docs/PILOT.md`.
 
-Read `PROJECT_PLAN.md` first. The group has three students and at least six weeks available. The selected direction is aircraft movements. Confirm the exact deadline and presentation language.
+`PROJECT_PLAN.md` holds the original plan and grading map. The group has three students (Kevin, Matteo, Robin); the final submission is due on 10 January 2027, the concept presentation on 15 December 2026.
 
-## Local setup (Windows / VS Code)
+## Local setup (Windows)
 
 For a new local copy, open a terminal in this folder and install the environment:
 
@@ -21,7 +23,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Teammates should then follow `docs/COLLABORATION.md` to obtain a dated export, rebuild SQLite and select the notebook kernel. Only the designated collector downloads new source data. The following commands document the initial source setup, which is already complete on this laptop; do not repeat them to resume collection:
+Teammates should then follow `docs/COLLABORATION.md` to obtain a dated export, rebuild SQLite and select the notebook kernel. Only the designated collector downloads new source data. The source retrieval below documents how the data were first collected (finished; do not repeat it to resume collection):
 
 ```powershell
 .venv\Scripts\python.exe src/collect.py airports
@@ -33,7 +35,7 @@ Teammates should then follow `docs/COLLABORATION.md` to obtain a dated export, r
 
 Anonymous collection is supported. For authenticated access, create your own OpenSky OAuth client and set `OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET` as environment variables before running. Never put secrets in notebooks, GitHub, screenshots, or the AI log. Basic username/password authentication from the old example is obsolete.
 
-On the tested machine, `python` works while `py -0p` reports no installed Pythons. Setup has already created `.venv`; use its executable directly. For a clean reproduction with Python 3.13 on Windows, install `requirements-lock.txt` instead of the version ranges. Do not recreate the environment just to collect another snapshot.
+On Windows, call the `.venv` executable directly instead of activating it. For a clean reproduction install `requirements-lock.txt` instead of the version ranges (Python 3.12 or newer). The Windows trial run of the lockfile by a second student is still open.
 
 Metadata is optional; skip its download if unavailable. Original dated files and SHA-256 acquisition records are preserved. The official metadata is out of date (server timestamp November 2024); see `docs/METADATA.md` for fields, duplicate resolution, coverage and limitations.
 
@@ -50,7 +52,7 @@ Open notebooks in order and select the `.venv` kernel. The modeling notebook req
 
 ## Local setup (macOS)
 
-Tested on macOS with Python 3.13.17 from Homebrew (`python3.13`). In Terminal, in the project folder:
+Developed and tested on macOS with Python 3.13 from Homebrew (`python3.13`). In Terminal, in the project folder:
 
 ```bash
 python3.13 -m venv .venv
@@ -94,31 +96,35 @@ A license for the code is proposed in `docs/PUBLISHING_CHECK.md` and still to be
 - `src/model_comparison.py`: the single definition of the prediction models 0, A–D and RF, the later-days / other-aircraft splits, a labelled leakage demonstration, metrics in km/h, coefficient tables and bootstrap intervals (used by notebook 02).
 - `src/inference.py`: OLS with altitude × zone interaction and standard errors clustered by aircraft (hypothesis 1), slopes per zone, airport and category variants (used by notebook 03).
 - `src/postgres_mirror.py`: optional bonus; mirrors the SQLite tables into PostgreSQL with explicit types, primary and foreign keys, in one checked transaction (`DATABASE_URL` from the environment or `.env`; see `docs/POSTGRESQL.md`).
-- `src/export_data.py`: freezes a dated, checksum-verified data package and rebuilds its SQLite database without changing originals or uploading.
+- `src/export_data.py`: freezes a dated, checksum-verified data package (raw files, rebuilt SQLite, executed notebooks with HTML, figures, tables, `REPRODUCE.md` for macOS and Windows) without changing originals or uploading.
+- `src/build_report.py`: runs notebooks 01–04 in a fresh kernel and writes `outputs/report/*.ipynb` and `*.html`.
+- `src/plot_style.py`: one source line under every report figure, plus Folium-map screenshots through headless Chrome.
+- `src/integration_overview.py`: overview figure «source → join key → join type → rows lost or gained» from the audit tables.
+- `src/weather.py`, `src/group_tests.py`, `src/clusters.py`, `src/sensitivity.py`, `src/collection_coverage.py`, `src/presentation_figures.py`: modelled wind and tailwind (Open-Meteo), Kruskal-Wallis and chi-squared tests, k-means, sensitivity of zone thresholds and neighbour buffer, collection coverage per window, numbers and figures for the concept presentation.
 - `src/pilot_report.py`: verifies raw-file checksums and reports collection attempts, hourly coverage, cleaning and proximity/altitude coverage.
 - `docs/PILOT.md`: completed technical pilot evidence and methods explanation; earlier one-day setup is retained as history.
-- `docs/COLLECTION.md`, `docs/METADATA.md`, `docs/COLLABORATION.md`, `docs/SHARING.md`: collection controls, optional enrichment, private GitHub/team exports and source conditions.
-- `notebooks/01_data_and_eda.ipynb`: SQL, descriptive analysis, group comparisons, maps.
-- `notebooks/02_models.ipynb`: baseline, altitude regression, spatial regression, random forest; later-day and held-out-aircraft evaluations.
-- `notebooks/03_statistics_and_clusters.ipynb`: exploratory correlation with p-values and standardized k-means.
+- `docs/COLLECTION.md`, `docs/METADATA.md`, `docs/COLLABORATION.md`, `docs/SHARING.md`: collection controls, aircraft metadata, team workflow and exports, source conditions.
+- `notebooks/01_data_and_eda.ipynb`: data quality, exclusions per reason, SQL aggregations, distributions, flight phase, aircraft category, wind and tailwind, maps.
+- `notebooks/02_models.ipynb`: models 0 and A–D (altitude knot, zone, airport, flight phase, aircraft category, wind) and a random forest; later-days and other-aircraft splits, bootstrap intervals and the leakage demonstration.
+- `notebooks/03_statistics_and_clusters.ipynb`: OLS with altitude × zone interaction (hypothesis 1), sensitivity to thresholds and buffer, Kruskal-Wallis, chi-squared, exploratory Spearman correlation and k-means.
 - `notebooks/04_postgresql.ipynb`: optional; joins, aggregations and window functions in PostgreSQL from Python, with a row-count check against SQLite.
-- `docs/AI_USAGE_LOG.csv`, `docs/DECISIONS.md`, `docs/FINAL_CHECKLIST.md`: fill as work progresses.
-- `presentation/VIDEO_OUTLINE.md`: final 15-minute presentation structure.
+- `docs/AI_USAGE_LOG.csv` (one row per task and person), `docs/DECISIONS.md`, `docs/FINAL_CHECKLIST.md`, `docs/EVIDENCE_MATRIX.md`: kept up to date while the work progresses.
+- `presentation/`: outline and drafts for the concept presentation, the final slides and the video (German, templates for the group).
 
 ## Verification and limits
 
-Windows setup, anonymous scheduled downloads, cleaning, row-preserving airport/metadata joins and SQLite integrity have been checked locally. Focused offline tests (`.venv\Scripts\python.exe -m unittest discover -s tests -v`) cover collection failures, coverage states, optional metadata and unseen categories; fixtures are not project evidence. OAuth, actual sleep/reboot recovery, extended collection, final multi-day model evaluation and lecturer acceptance remain unverified. `requirements-lock.txt` records the tested environment.
+The pipeline, the notebooks and 130+ offline tests (`.venv/bin/python -m unittest discover -s tests -v`) run on macOS; the notebooks ran without errors or warnings on both collection windows (see `docs/RESULTS_PRELIMINARY.md`). Not yet verified: the Windows setup from `requirements-lock.txt` by a second student, the OAuth login of the collector (anonymous access was used), and lecturer acceptance. Fixtures in `tests/` are synthetic and are not project evidence. `requirements-lock.txt` records the tested environment.
 
-SQLite is built from the two collection windows (`src/prepare.py`). The PostgreSQL mirror (confirmed as the bonus in addition to SQLite, `docs/DECISIONS.md`) (bonus) is built from SQLite with explicit types and keys; SQLite stays the primary database (see `docs/POSTGRESQL.md`). Maps, EDA and the models run on the collected data (modeling requires at least seven observed dates). A final presentation must use real generated outputs and group-approved interpretations.
+SQLite is built from the two collection windows (`src/prepare.py`) and stays the primary database. The PostgreSQL mirror is built from SQLite with explicit types and keys and counts as the bonus in addition (confirmed by the lecturer, `docs/DECISIONS.md`; see `docs/POSTGRESQL.md`). Results are described but not yet interpreted; the interpretation is group work.
 
-For public GitHub, publish code and documentation first. Decide what raw OpenSky data can be redistributed under its terms before adding datasets. Deliver required data on Moodle in accordance with those terms and course instructions. Do not upload credentials found in the reference files.
+The public repository holds code and documentation only. OpenSky raw data may not be redistributed freely, so the data go only to the course (Moodle, university folder) in line with the source terms and the lecturer's answer (`docs/SHARING.md`). No credentials are stored in the repository.
 
 ## Three-student access and dated exports
 
-The code lives in the public GitHub repository `kernwrob/Data-Analytics-Aviation`; each student works on their own branch and merges through pull requests. See `docs/COLLABORATION.md` for private repository creation, invitations, cloning, environment/kernel selection, data placement, branches and pull requests. Keep one collector and independent local copies for the other students.
+The code lives in the public GitHub repository `kernwrob/Data-Analytics-Aviation`; each student works on their own branch and merges through pull requests. See `docs/COLLABORATION.md` for cloning, environment and kernel selection, data placement, branches and pull requests. Keep one collector and independent local copies for the other students.
 
 ```powershell
 .venv\Scripts\python.exe src/export_data.py
 ```
 
-The command creates a dated folder, ZIP and ZIP checksum under ignored `exports/`. Use the latest agreed export in a restricted university OneDrive/Teams folder under `docs/SHARING.md`; the command uploads nothing. Source terms and citation instructions accompany the package. Raw data, databases, environments, caches and exports are excluded from Git. Public code publication remains a later grading-bonus decision.
+The command creates a dated folder, ZIP and ZIP checksum under ignored `exports/`. It needs the report version of the notebooks first (`python src/build_report.py`). Use the latest agreed export in a restricted university folder under `docs/SHARING.md`; the command uploads nothing. Source terms and citation instructions accompany the package. Raw data, databases, environments, caches and exports are excluded from Git.

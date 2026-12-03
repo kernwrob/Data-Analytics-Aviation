@@ -1,6 +1,6 @@
 # Completion checklist
 
-Status 3 December 2026. `[x]` = verifiable in the repository now (evidence after the arrow); `[ ]` = open or group work (reason in brackets).
+Status 4 December 2026. `[x]` = verifiable in the repository now (evidence after the arrow); `[ ]` = open or group work (reason in brackets).
 
 - [ ] Lecturer formally approves topic; concept requirement handled separately. (group; concept presentation 15.12.2026)
 - [x] Own collection from OpenSky documented; old-group data not primary evidence. → `src/collect.py`, `data/raw/manifest.jsonl`, `docs/COLLECTION.md`, `docs/COLLECTION_LOG.md`; old data not used (`README.md`).
@@ -17,9 +17,9 @@ Status 3 December 2026. `[x]` = verifiable in the repository now (evidence after
 - [ ] Error by group and common altitude support interpreted. (numbers per zone exist in `model_metrics.csv`; interpretation is group work, #23)
 - [x] Statistical p-values generated, assumptions explained, dependence addressed. → cluster-robust OLS (`src/inference.py`), Kruskal-Wallis and chi-squared with one observation per aircraft (`src/group_tests.py`), Holm correction; `docs/RESULTS_PRELIMINARY.md`.
 - [ ] K-means features scaled and clusters interpreted cautiously. (features are scaled, `src/clusters.py`; interpretation is group work, #23)
-- [ ] Figures have units, captions, readable labels and source attribution. (axis labels and units are in the code; captions and the final check belong to the report version of the notebooks, #48)
+- [x] Figures have units, titles, legends and source attribution. → `src/plot_style.py` (source line under every figure), all figure code in the notebooks and `src/`; maps also as PNG (`outputs/figures/aircraft_map.png`, `wind_map.png`); overview `outputs/figures/integration_overview.png`. (Captions with the interpretation belong to the report version, #48)
 - [ ] AI log includes actual benefits, failed attempts and human corrections. (`docs/AI_USAGE_LOG.csv` is complete for Matteo's sessions; entries from Kevin and Robin and the reflection are open, #26)
-- [x] All notebooks run in order from a fresh kernel on frozen collected data. → executed 03.12.2026 with `jupyter nbconvert --execute` after `prepare.py` on both windows; frozen package `exports/aircraft-data-20261203T215757080231Z.zip` (upload to the group folder open, #14, #15).
+- [x] All notebooks run in order from a fresh kernel on frozen collected data. → `python src/build_report.py` (4 December 2026: 01 in 14 s, 02 in 27 s, 03 in 25 s, 04 in 4 s, no errors, no stderr output) after `prepare.py` on both windows; executed versions in `outputs/report/` (not in Git). The frozen package of 3.12. (`exports/aircraft-data-20261203T215757080231Z.zip`) is outdated and is rebuilt after the group decisions.
 - [ ] Tested environment pinned; reproduction instructions checked by another student. (`requirements-lock.txt` is pinned and tested on macOS; the Windows trial run by Kevin or Robin is open)
 - [ ] Public GitHub code sanitized; URL included on slides if bonus pursued. (`docs/PUBLISHING_CHECK.md` found no secrets or data; licence decision and URL on the slides are open, #24, #51)
 - [ ] Data redistribution checked against source terms and Moodle requirements. (`docs/SHARING.md` covers the source terms; the Moodle handling must be confirmed with the lecturer)

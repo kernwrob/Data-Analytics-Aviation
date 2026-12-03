@@ -1006,3 +1006,24 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine.
 
 **Offene Fragen an die Gruppe:** Moodle-Upload-Limit (Mail an Herrn Gellrich); finales Paket erst nach Interpretation und Gruppenentscheiden. Grössen für die Entscheidung: Gesamt 113 MB komprimiert; ohne OpenSky-Rohdaten und Metadaten ca. 77 MB (aber Notebook 03 braucht die Rohdaten); ohne SQLite (rebuildable mit `prepare.py`) ca. 57 MB.
+
+## Phase D (04.12.) – Doku bereinigen
+
+**Datum · Branch · PR-Link:** 2026-12-04 · `matteo/Data-Analytics-Aviation` · PR folgt am Ende des Auftrags
+
+**Was wurde geändert:**
+- `README.md`: Starter-Sätze ersetzt (Status 4.12., öffentliches Repo, Termine statt «confirm the deadline»), «Contents» vollständig (u. a. `weather.py`, `group_tests.py`, `clusters.py`, `sensitivity.py`, `build_report.py`, `plot_style.py`, `integration_overview.py`), «Verification and limits» ohne «final evaluation unverified», Windows-only-Aussagen auf macOS/Windows korrigiert.
+- `docs/COLLABORATION.md`: «Private GitHub»-Abschnitt durch den tatsächlichen Ablauf ersetzt (öffentliches Repo von Robin, Branch pro Person, PR, GitHub-No-Reply-Adresse); `docs/DECISIONS.md`: Zeilen «Pending» nur noch dort, wo die Gruppe wirklich entscheidet (Forschungsfrage, Analysetag, Namen/Sprache/Rollen) mit Verweis auf `presentation/GRUPPENENTSCHEIDE_2026-12.md`; 30/60 km als «Proposed, in allen Resultaten verwendet»; Starter-Texte «Private GitHub» und «later authorized step» entfernt.
+- `docs/FINAL_CHECKLIST.md`: Grafikpunkt und Notebook-Lauf auf den Stand vom 4.12. gebracht.
+- Notebook-Kopfzellen: 01-Z0 («No results are supplied» entfernt), 03-Z0 und 03-Z11 (Analysetag nicht bestätigt statt «after pilot»), 03-Z2 (Hypothese 1 bleibt wie formuliert, plus Hinweis auf die Besprechung im Resultatteil). Keine Interpretation hinzugefügt.
+- Neue Tests in `tests/test_sensitivity.py` für `rebuild_unbuffered` (Pufferzeilen bleiben in Zone «neighbour», Config unverändert, `prepare` mit gleicher Config entfernt sie).
+
+**Warum:** Prüfung 4.9: Widersprüche zwischen Doku und Realität kosten Glaubwürdigkeit bei der Bewertung.
+
+**Geänderte Dateien und Funktionen:** siehe oben; kein Produktivcode.
+
+**Wie getestet:** Tests grün; Diff gelesen; Notebooks weiter ohne Outputs.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Fragen an die Gruppe:** Die verbleibenden «Pending»-/«Proposed»-Einträge, siehe Entscheidungsvorlage.
