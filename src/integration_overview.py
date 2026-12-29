@@ -14,9 +14,9 @@ from pathlib import Path
 import pandas as pd
 
 try:
-    from .plot_style import save_figure
+    from .plot_style import CATEGORY_LABELS, save_figure
 except ImportError:
-    from plot_style import save_figure
+    from plot_style import CATEGORY_LABELS, save_figure
 
 ROOT = Path(__file__).resolve().parents[1]
 COLUMNS = [
@@ -103,7 +103,7 @@ def overview_rows(audit, metadata_audit, weather_audit):
                 "lost": int(meta.lost),
                 "unmatched": int(meta.unmatched_observations),
                 "gained": int(meta.gained),
-                "note": f"{meta.observation_match_fraction:.1%} of the rows matched; unmatched = category «Unknown»",
+                "note": f"{meta.observation_match_fraction:.1%} of the rows matched; unmatched = category «Unbekannt»",
             },
             {
                 "source": "Open-Meteo wind (model grid, 11 pressure levels)",
@@ -147,7 +147,7 @@ def overview_figure(rows, path):
             wrapped = "\n".join(textwrap.fill(line, width) for line in text.split("\n"))
             ax.text(x, y + 0.1, wrapped, fontsize=10.5 if position in (0, 3) else 9.5,
                     fontweight="bold" if position == 0 else "normal", va="center", linespacing=1.3)
-        ax.text(0.012, y - 0.29, row.note, fontsize=8.5, color="#374151", va="center")
+        ax.text(0.012, y - 0.29, row.note.replace("«Unbekannt»", f"«{CATEGORY_LABELS['Unbekannt']}»"), fontsize=8.5, color="#374151", va="center")
         if index < count - 1:
             ax.add_patch(FancyArrowPatch((0.75, y - 0.42), (0.75, y - 0.58), arrowstyle="-|>", mutation_scale=14,
                                          color="#6B7280"))
