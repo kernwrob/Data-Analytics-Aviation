@@ -47,17 +47,17 @@ The collector owner produces an export:
 .venv\Scripts\python.exe src/export_data.py
 ```
 
-This creates `exports/aircraft-data-UTC_TIMESTAMP/`, its ZIP and adjacent ZIP checksum. It freezes the collection manifest, copies every referenced raw file, verifies SHA-256, includes config/code/environment/source conditions, and rebuilds SQLite **inside the package**. This prevents a new raw manifest being paired with a stale live database. Originals are preserved and the command uploads nothing.
+This creates `exports/aircraft-data-UTC_TIMESTAMP/` with the unpacked `package/`, two ZIPs (`materials_group_36.zip` and `materials_group_36_part_2.zip`, the latter with only the aircraft metadata CSV) and a checksum file for each. Moodle accepts at most 100 MB per file. It freezes the collection manifest, copies every referenced raw file, verifies SHA-256, includes config/code/environment/source conditions, and rebuilds SQLite **inside the package**. This prevents a new raw manifest being paired with a stale live database. Originals are preserved and the command uploads nothing.
 
-After confirming university/project sharing conditions, put the ZIP and `.zip.sha256` into a member-restricted OneDrive/Teams folder, e.g. `AircraftProject/DataExports/`. Do not replace an older ZIP with a differently generated dataset. Record the export timestamp in your notebook notes and agree one data version for cross-review. Public sharing links are unsuitable.
+After confirming university/project sharing conditions, put both ZIPs and their `.zip.sha256` files into a member-restricted OneDrive/Teams folder, e.g. `AircraftProject/DataExports/`. Do not replace older ZIPs with a differently generated dataset. Record the export timestamp in your notebook notes and agree one data version for cross-review. Public sharing links are unsuitable.
 
-Each student downloads and verifies the ZIP:
+Each student downloads and verifies both ZIPs:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 "C:\PATH\aircraft-data-TIMESTAMP.zip"
+Get-FileHash -Algorithm SHA256 "C:\PATH\materials_group_36.zip", "C:\PATH\materials_group_36_part_2.zip"
 ```
 
-Compare to the adjacent `.sha256` value. Extract into a separate dated folder. Follow `REPRODUCE.md`, or copy its `data/` folder into your own Git clone and retain the export's `config.json` as the dataset's configuration. Review any difference with the clone's config before using it; do not silently analyze data with different thresholds/bounds. If the clone already contains `data/`, preserve that whole folder outside the clone before copying the new one. Do not merge two exports: preparation reads every raw snapshot in the folder, so leftover files would silently change the agreed dataset. Never replace the live collector's data folder. Expected paths are:
+Compare to the adjacent `.sha256` values. Extract both into the same separate dated folder. Follow `REPRODUCE.md`, or copy its `data/` folder into your own Git clone and retain the export's `config.json` as the dataset's configuration. Review any difference with the clone's config before using it; do not silently analyze data with different thresholds/bounds. If the clone already contains `data/`, preserve that whole folder outside the clone before copying the new one. Do not merge two exports: preparation reads every raw snapshot in the folder, so leftover files would silently change the agreed dataset. Never replace the live collector's data folder. Expected paths are:
 
 - `data/raw/opensky/*.json`, `data/raw/airports/*.csv`, `data/raw/manifest.jsonl`;
 - optional `data/raw/aircraft_metadata/*.csv`;

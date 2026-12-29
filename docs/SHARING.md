@@ -6,9 +6,13 @@ Checked 1 October 2026. This project is non-profit university research/education
 
 [General terms](https://opensky-network.org/about/terms-of-use) limit use to non-profit research/education and restrict redistribution. Conditions must accompany subsequent permitted uses. They require attribution for publications, de-identification for disclosure, and eventual deletion subject to a reasonable reproducibility retention period. Operational applications and commercial use require separate written permission.
 
-The [FAQ on colleague sharing](https://opensky-network.org/about/faq) supports same-organization colleagues assisting with the same approved project. The terms use narrower institute-employment wording. Do not assume a private GitHub repository or university login alone authorizes redistribution: confirm your student-group/course access with the lecturer or OpenSky if applicability is unclear. Separate-institution collaborators need their own access. No public raw-data links; do not post aircraft identifiers or raw trajectories in the public repository. Confirm Moodle handling with the lecturer.
+The [FAQ on colleague sharing](https://opensky-network.org/about/faq) supports same-organization colleagues assisting with the same approved project. The terms use narrower institute-employment wording. Do not assume a private GitHub repository or university login alone authorizes redistribution: confirm your student-group/course access with the lecturer or OpenSky if applicability is unclear. Separate-institution collaborators need their own access. No public raw-data links; do not post aircraft identifiers or raw trajectories in the public repository.
 
 Use a restricted university OneDrive/Teams folder with only the three project members and authorized course staff, after confirming the applicable access conditions. Include this document and the terms links with every dated package. Decide a retention/deletion date when the assessment/reproducibility period ends.
+
+## Moodle submission
+
+The course task asks for all data and the notebooks on Moodle. Moodle accepts at most 100 MB per file and several files are possible (checked on Moodle, 29 December 2026), so `src/export_data.py` writes two ZIPs: `materials_group_36.zip` and `materials_group_36_part_2.zip` (aircraft metadata CSV only). The OpenSky raw data go only there: not to GitHub and not through public links. Neither the lecturer nor OpenSky has confirmed this handling; it follows from the course requirement and the restrictions above.
 
 ## Aircraft metadata
 

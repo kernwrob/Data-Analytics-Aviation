@@ -1,4 +1,7 @@
-"""Freeze a manifest, copy immutable raw files, rebuild in the package, then ZIP.
+"""Freeze a manifest, copy immutable raw files, rebuild in the package, then write two ZIPs.
+
+Moodle accepts at most 100 MB per file, so the package is split: part 2 holds the aircraft metadata CSV,
+part 1 everything else. Both keep the same relative paths.
 
 Never moves/deletes source data or uploads to a service. The export is restricted
 project data; see docs/SHARING.md before transferring it to a university folder.
@@ -11,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,7 +26,23 @@ EXCLUDED_TABLES = {"temporal_predictions.csv"}
 # Left over from an old run, no code creates it any more.
 EXCLUDED_FIGURES = {"aircraft_profiles.png"}
 REPORT_NOTEBOOKS = ["01_data_and_eda", "02_models", "03_statistics_and_clusters", "04_postgresql"]
+MAX_ARCHIVE_BYTES = 100_000_000  # Moodle limit per file
+WARN_ARCHIVE_BYTES = 95_000_000
+PART_1 = "materials_group_36.zip"
+PART_2 = "materials_group_36_part_2.zip"
+METADATA_FOLDER = "data/raw/aircraft_metadata/"
+PART_2_README = "README_PART_2.md"
 REPRODUCE = """# Restricted dated data package
+
+## First: unpack both ZIPs into the same folder
+
+The package comes as two files: `materials_group_36.zip` (this part) and `materials_group_36_part_2.zip`
+(only the OpenSky aircraft metadata CSV and `README_PART_2.md`). Extract both into one folder before running
+`src/prepare.py`; they keep the same relative paths and share no file.
+
+With part 1 alone you can read the delivered SQLite database and run notebooks 01 to 03. You cannot rebuild
+the database: `src/prepare.py` stops because the pinned CSV is missing. The CSV comes from `metadata_url` in
+`config.json`; its expected SHA-256 is `metadata_sha256` there.
 
 Use only for this university project under docs/SHARING.md and the linked source conditions.
 The raw acquisition manifest was frozen before copying. All referenced raw bytes were
@@ -80,8 +100,8 @@ that clone, retain its dated config.json as the data version's configuration, an
 Review configuration differences before switching datasets. If your analysis clone already has data/, preserve
 that whole folder outside the clone before copying the new data/ folder. Do not merge exports: preparation
 reads all raw snapshot files, so leftover files would change the dataset. Never replace the live collector's data.
-Verify package_contents.json hashes after extraction. The ZIP's adjacent .sha256 file checks transfer integrity
-of the archive. Missing collection periods are missing observations, not zero aircraft activity.
+Verify package_contents.json hashes after extracting both parts; its `archive` field names the ZIP of each file.
+The .sha256 file next to each ZIP checks transfer integrity of that archive. Missing collection periods are missing observations, not zero aircraft activity.
 """
 
 
@@ -117,6 +137,77 @@ TEXT_SUFFIXES = {".py", ".md", ".json", ".jsonl", ".plist", ".xml", ".txt", ".cs
 COLLECTOR_HOME = re.compile("/Users/" "sammler")
 
 
+def pinned_metadata(root, config):
+    """Relative path of the metadata CSV named in config.json; fail early if it cannot go into part 2."""
+    name = (config.get("metadata_file") or "").strip().replace("\\", "/")
+    if not name:
+        raise ValueError('config.json "metadata_file" is empty; the export needs the pinned aircraft metadata CSV.')
+    source = (root / name).resolve()
+    if not source.is_relative_to((root / "data/raw").resolve()):
+        raise ValueError("metadata_file is outside data/raw.")
+    if not source.is_file():
+        raise FileNotFoundError(f'Metadata CSV not found: {name} (config.json "metadata_file").')
+    if checksum(source) != config.get("metadata_sha256"):
+        raise ValueError(f"Pinned metadata checksum mismatch: {name}")
+    return Path(name).as_posix()
+
+
+def part_2_readme(config):
+    return f"""# Part 2 of 2: aircraft metadata
+
+Extract this ZIP into the same folder as `{PART_1}`. It adds `{config["metadata_file"]}`,
+which `src/prepare.py` needs.
+
+- Source: {config.get("metadata_url", "see config.json")}
+- SHA-256: {config.get("metadata_sha256", "see config.json")}
+
+Restricted project data: see `docs/SHARING.md` in part 1.
+"""
+
+
+def write_archives(package, output, metadata_file, details):
+    """Write package_contents.json, the two ZIPs and their .sha256 files; return the two archive paths.
+
+    Part 2 gets the pinned CSV, anything else in the metadata folder and its README. All other files,
+    including package_contents.json (which lists both parts), go into part 1.
+    """
+    files = {}
+    for path in sorted(package.rglob("*")):
+        if path.is_file() and "__pycache__" not in path.parts and path.name != ".DS_Store":
+            files[path.relative_to(package).as_posix()] = path
+    parts = {name: PART_2 if name in (metadata_file, PART_2_README) or name.startswith(METADATA_FOLDER) else PART_1
+             for name in files}
+    contents = [{"path": name, "archive": parts[name], "bytes": path.stat().st_size, "sha256": checksum(path)}
+                for name, path in files.items()]
+    listing = package / "package_contents.json"
+    listing.write_text(json.dumps({**details, "files": contents}, indent=2) + "\n", encoding="utf-8")
+    files[listing.name], parts[listing.name] = listing, PART_1
+    archives = [output / PART_1, output / PART_2]
+    for archive in archives:
+        with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED) as bundle:
+            for name, path in files.items():
+                if parts[name] == archive.name:
+                    bundle.write(path, name)
+        archive.with_name(archive.name + ".sha256").write_text(
+            checksum(archive) + "  " + archive.name + "\n", encoding="ascii")
+    return archives
+
+
+def check_sizes(archives):
+    """Print each archive size; warn from WARN_ARCHIVE_BYTES, exit with an error above MAX_ARCHIVE_BYTES."""
+    too_large = []
+    for archive in archives:
+        size = archive.stat().st_size
+        print(f"{archive.name}: {size / 1e6:.1f} MB")
+        if size > MAX_ARCHIVE_BYTES:
+            too_large.append(archive.name)
+        elif size >= WARN_ARCHIVE_BYTES:
+            print(f"WARNING: {archive.name} is close to the limit of {MAX_ARCHIVE_BYTES / 1e6:.0f} MB per file.")
+    if too_large:
+        raise SystemExit(f"Over the limit of {MAX_ARCHIVE_BYTES / 1e6:.0f} MB per file: {', '.join(too_large)}. "
+                         "The files are kept for analysis; do not upload them.")
+
+
 def redact_schedules(folder):
     """Replace the collector's home folder in copied launchd files; the originals stay untouched."""
     for path in folder.glob("*.plist"):
@@ -142,12 +233,15 @@ def main():
     parser.add_argument("--destination", type=Path, default=ROOT / "exports",
                         help="Local export parent folder. Default: ignored project exports/.")
     args = parser.parse_args()
+    config = json.loads((ROOT / "config.json").read_text())
+    pinned = pinned_metadata(ROOT, config)
     manifest_bytes = (ROOT / "data/raw/manifest.jsonl").read_bytes()
     # Freeze at a complete JSONL boundary if a collector is appending concurrently.
     manifest_bytes = manifest_bytes[:manifest_bytes.rfind(b"\n") + 1]
     entries = [json.loads(line) for line in manifest_bytes.decode("utf-8-sig").splitlines() if line.strip()]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    package = args.destination.resolve() / f"aircraft-data-{stamp}"
+    output = args.destination.resolve() / f"aircraft-data-{stamp}"
+    package = output / "package"
     package.mkdir(parents=True, exist_ok=False)
     (package / "data/raw").mkdir(parents=True)
     (package / "data/raw/manifest.jsonl").write_bytes(manifest_bytes)
@@ -167,17 +261,10 @@ def main():
         if checksum(target) != entry["sha256"]:
             raise ValueError(f"Export checksum mismatch: {relative}")
     # The pinned metadata CSV is local-only and may lack a manifest entry after a later rsync from the
-    # collector; copy it by its config.json path and SHA-256 so prepare.py can rebuild the package.
-    config = json.loads((ROOT / "config.json").read_text())
-    pinned = (config.get("metadata_file") or "").strip()
-    if pinned and not (package / pinned).exists():
-        source = (ROOT / pinned).resolve()
-        if not source.is_relative_to((ROOT / "data/raw").resolve()):
-            raise ValueError("metadata_file is outside data/raw.")
-        if checksum(source) != config.get("metadata_sha256"):
-            raise ValueError(f"Pinned metadata checksum mismatch: {pinned}")
+    # collector; copy it by its config.json path (checksum verified above) so prepare.py can rebuild.
+    if not (package / pinned).exists():
         (package / pinned).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, package / pinned)
+        shutil.copy2(ROOT / pinned, package / pinned)
     for folder in ("src", "notebooks", "docs", "data/reference"):
         shutil.copytree(ROOT / folder, package / folder, ignore=IGNORE)
     for name in ("config.json", "requirements.txt", "requirements-lock.txt", "README.md", "PROJECT_PLAN.md", "LICENSE"):
@@ -202,18 +289,14 @@ def main():
     environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     subprocess.run([sys.executable, str(package / "src/prepare.py")], cwd=package, check=True, env=environment)
     (package / "REPRODUCE.md").write_text(REPRODUCE, encoding="utf-8")
+    (package / PART_2_README).write_text(part_2_readme(config), encoding="utf-8")
     leaks = find_leaks(package)
     if leaks:
         raise ValueError("Private path or credential in the package: " + "; ".join(f"{p}: {t}" for p, t in leaks[:10]))
-    contents = [{"path": str(path.relative_to(package)).replace("\\", "/"),
-                 "bytes": path.stat().st_size, "sha256": checksum(path)}
-                for path in sorted(package.rglob("*")) if path.is_file() and "__pycache__" not in path.parts and path.name != ".DS_Store"]
-    (package / "package_contents.json").write_text(json.dumps({"exported_at_utc": stamp,
-        "python_version": sys.version, "acquisition_entries": len(entries), "files": contents}, indent=2) + "\n", encoding="utf-8")
-    archive = Path(shutil.make_archive(str(package), "zip", root_dir=package))
-    archive.with_suffix(".zip.sha256").write_text(checksum(archive) + "  " + archive.name + "\n", encoding="ascii")
-    print(f"Export folder: {package}\nArchive: {archive}\nOriginal files preserved; nothing uploaded.")
-
+    archives = write_archives(package, output, pinned, {"exported_at_utc": stamp,
+                              "python_version": sys.version, "acquisition_entries": len(entries)})
+    print(f"Export folder: {output}\nOriginal files preserved; nothing uploaded.")
+    check_sizes(archives)
 
 if __name__ == "__main__":
     main()
