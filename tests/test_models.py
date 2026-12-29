@@ -49,7 +49,7 @@ class FeatureListTests(unittest.TestCase):
                            "train_test_split(", "make_pipeline(", "spatial =", "altitude_x_near"):
             self.assertNotIn(definition, code)
         self.assertIn("from src import model_comparison as mc", code)
-        for function in ("model_frame", "model_specs", "split_by_date", "split_by_aircraft", "split_random_demo",
+        for function in ("model_frame", "model_specs", "split_by_window", "split_by_date", "split_by_aircraft", "split_random_demo",
                          "evaluate_models", "coefficient_table", "rmse_bootstrap", "rmse_figure"):
             self.assertRegex(code, rf"mc\.{function}\(")
 
@@ -60,7 +60,7 @@ class EvaluationTests(unittest.TestCase):
         train, test = mc.split_by_date(data)
         test = test.copy()
         test.loc[test.index[:5], "aircraft_category"] = "Previously unseen"
-        metrics, predictions, fitted = mc.evaluate_models(train, test, "later_days", CONFIG)
+        metrics, predictions, fitted = mc.evaluate_models(train, test, "later_window", CONFIG)
         self.assertEqual(set(metrics.group), {"all", "near", "middle", "far"})
         self.assertTrue(np.allclose(metrics.RMSE_ms, metrics.RMSE_kmh / 3.6))
         self.assertTrue(np.isfinite(predictions["C: B + aircraft category"]).all())
@@ -107,6 +107,23 @@ class EvaluationTests(unittest.TestCase):
         self.assertTrue(set(train.icao24).isdisjoint(test.icao24))
         train, test = mc.split_random_demo(data)
         self.assertTrue(set(train.icao24) & set(test.icao24))  # that is exactly the leakage
+
+    def test_split_by_window_trains_on_window_1_and_tests_on_window_2(self):
+        data = mc.model_frame(make_observations(seed=5), CONFIG)
+        first = data.date_utc < sorted(data.date_utc.unique())[7]
+        data["collection_window"] = np.where(first, "window_1", "window_2")
+        train, test = mc.split_by_window(data)
+        self.assertEqual(set(train.collection_window), {"window_1"})
+        self.assertEqual(set(test.collection_window), {"window_2"})
+        self.assertEqual(len(train) + len(test), len(data))
+
+    def test_split_by_window_names_what_is_missing(self):
+        data = mc.model_frame(make_observations(seed=5), CONFIG)
+        with self.assertRaisesRegex(RuntimeError, "collection_window is missing"):
+            mc.split_by_window(data.drop(columns="collection_window", errors="ignore"))
+        data["collection_window"] = "window_1"
+        with self.assertRaisesRegex(RuntimeError, "no observations in window_2"):
+            mc.split_by_window(data)
 
     def test_guard_refuses_fewer_than_seven_dates(self):
         with self.assertRaisesRegex(RuntimeError, "seven observed"):
