@@ -40,6 +40,7 @@ class MapTilesTest(unittest.TestCase):
         notebook = Path(__file__).resolve().parents[1] / "notebooks/01_data_and_eda.ipynb"
         code = "".join("".join(cell["source"]) for cell in json.loads(notebook.read_text())["cells"])
         self.assertEqual(code.count("folium.Map("), code.count("folium.Map(tiles=MAP_TILES, attr=MAP_ATTRIBUTION, "))
+        self.assertEqual(code.count("folium.Map("), code.count("control_scale=True"))
         self.assertNotIn("OpenStreetMap", code)
         self.assertIn("swisstopo", plot_style.MAP_ATTRIBUTION)
 

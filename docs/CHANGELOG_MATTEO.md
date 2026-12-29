@@ -1129,3 +1129,19 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine.
 
 **Offene Punkte:** Finales Paket nach der Interpretation.
+
+## EDA-Ergänzung: Kategorien auf vergleichbarer Höhe, Massstabsbalken (#16, #17)
+
+**Datum · Branch · PR-Link:** 2026-12-29 · `matteo/Data-Analytics-Aviation` · Pull Request auf `main` (noch nicht gemergt)
+
+**Was wurde geändert:** Notebook 01, Zelle 29: Boxplots der Geschwindigkeit nach Flugzeugkategorie in den Höhenbändern 1000–3000 m und 9000–11000 m (ein Median pro Flugzeug und Band, Gruppen unter 20 Flugzeugen nicht gezeichnet, aber genannt) und eine Tabelle nach Kategorie und Flugphase mit Anzahl Flugzeuge. Beide Karten (Zellen 14 und 32) haben einen Massstabsbalken.
+
+**Warum:** Offene Punkte aus #16 und #17. Rein beschreibend, keine neue Methodik, keine Interpretation.
+
+**Geänderte Dateien und Funktionen:** `src/category_speed.py` (`aircraft_medians`, `summarise`), `tests/test_category_speed.py`, `tests/test_plot_style.py`, `notebooks/01_data_and_eda.ipynb`, `README.md`, `docs/EVIDENCE_MATRIX.md`, `CLAUDE.md`.
+
+**Wie getestet:** 164 Tests grün; `build_report.py --only 01` ohne stderr; Grafik und beide Karten-PNGs angeschaut.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine an bestehenden Resultaten; neu `category_speed_by_band.png`, `category_speed_by_band.csv`, `category_speed_by_band_phase.csv`. Zellennummern unverändert.
+
+**Offene Punkte:** In der Tabelle hat die Flugphase «unknown» (keine Steigrate) bei 9000–11000 m teils Mediane nahe 0 km/h (z. B. Kurzstrecke, 28 Flugzeuge: 5.6 km/h). Das sind vermutlich fehlerhafte Meldungen. Schwellen und Daten sind nicht geändert; die Gruppe entscheidet, ob das als Limitation genannt wird.

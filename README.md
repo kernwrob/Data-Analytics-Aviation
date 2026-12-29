@@ -102,6 +102,7 @@ The code is licensed under the MIT license ([`LICENSE`](LICENSE)). The license c
 - `src/plot_style.py`: one source line under every report figure, plus Folium-map screenshots through headless Chrome.
 - `src/integration_overview.py`: overview figure «source → join key → join type → rows lost or gained» from the audit tables.
 - `src/weather.py`, `src/group_tests.py`, `src/clusters.py`, `src/sensitivity.py`, `src/collection_coverage.py`, `src/presentation_figures.py`: modelled wind and tailwind (Open-Meteo), Kruskal-Wallis and chi-squared tests, k-means, sensitivity of zone thresholds and neighbour buffer, collection coverage per window, numbers and figures for the concept presentation.
+- `src/category_speed.py`: ground speed by aircraft category (and flight phase) inside two altitude bands, one median per aircraft (used by notebook 01).
 - `src/pilot_report.py`: verifies raw-file checksums and reports collection attempts, hourly coverage, cleaning and proximity/altitude coverage.
 - `docs/PILOT.md`: completed technical pilot evidence and methods explanation; earlier one-day setup is retained as history.
 - `docs/COLLECTION.md`, `docs/METADATA.md`, `docs/COLLABORATION.md`, `docs/SHARING.md`: collection controls, aircraft metadata, team workflow and exports, source conditions.
