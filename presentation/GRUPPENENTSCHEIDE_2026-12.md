@@ -52,7 +52,7 @@ Reihenfolge nach Dringlichkeit: Entscheid 1 und 3 bestimmen, wie die Interpretat
 
 **Empfehlung: Option 3.** Sie ist die einfachste zu erklärende zeitliche Trennung (alles aus Fenster 1 trainiert, alles aus Fenster 2 getestet), verwendet alle Daten und ändert die Zahlen kaum. Option 2 als Sensitivität im Anhang nennen («mit Test nur in Fenster 1 ist der Wind-Gewinn grösser, −33.1 statt −12.3: die Aussage über den Wind hängt vom Testzeitraum ab»). Das Ergebnis darf nicht zurechtgebogen werden: beide Zahlen gehören in die Interpretation.
 
-Entscheid der Gruppe: ____________________________  Datum: __________
+Entscheid der Gruppe: Option 3 (Training Fenster 1, Test Fenster 2), Option 2 als Vergleich nennen  Datum: 29.12.2026 (Matteo mit Vollmacht für die Gruppe)
 
 ---
 
@@ -77,7 +77,7 @@ Entscheid der Gruppe: ____________________________  Datum: __________
 
 **Empfehlung: Option B.** Der Tag spielt für die Aussage keine Rolle (Streuung von near 0.04, von far 0.25), also kostet die Transparenz nichts. Wichtig: die Regel wird jetzt festgelegt und danach nicht mehr geändert. Der Kommentar bleibt: zwei getrennte p-Werte testen nicht, ob sich near und far unterscheiden (das tut Hypothese 1).
 
-Entscheid der Gruppe: ____________________________  Datum: __________
+Entscheid der Gruppe: Option B (alle 17 Tage zeigen)  Datum: 29.12.2026 (Matteo mit Vollmacht für die Gruppe)
 
 ---
 
@@ -93,7 +93,7 @@ Entscheid der Gruppe: ____________________________  Datum: __________
 
 **Empfehlung: Option C (= A mit klarer Gliederung).** Frage und Teilfragen unverändert in `DECISIONS.md` eintragen («frozen on <Datum>, as on slide 4 of the concept presentation»); die Hypothesen als ursprüngliche Erwartung stehen lassen und im Resultatteil Punkt für Punkt «bestätigt / nicht bestätigt / teilweise» schreiben. Ein offen berichtetes «nicht bestätigt» ist bei der Bewertung kein Nachteil; ein nachträglich umgeschriebenes Ziel schon.
 
-Entscheid der Gruppe: ____________________________  Datum: __________
+Entscheid der Gruppe: Option C (Frage und Hypothesen unverändert; im Resultatteil bestätigt / teilweise / nicht bestätigt)  Datum: 29.12.2026 (Matteo mit Vollmacht für die Gruppe)
 
 ---
 
@@ -103,16 +103,16 @@ Alle sind von Matteo vorgeschlagen und vor der Sichtung der Hauptdaten festgeleg
 
 | Datum | Entscheid | Was passiert bei einer Änderung | Empfehlung | Entscheid der Gruppe |
 |---|---|---|---|---|
-| 12.11. | Typecode-Kategorien (7 Kategorien inkl. «Unbekannt», Daten vom 2025-08 fixiert) | Kategorienliste ändern = Modell C/D, Chi², Kruskal-Wallis, k-Means neu | bestätigen | ______ |
-| 12.11. | Ausschnitt vergrössert (45.6–48.2 °N, 5.2–10.6 °E), Snapshots mit altem Ausschnitt ausgeschlossen (11) | zurück zum alten Ausschnitt wäre eine Datenverschlechterung | bestätigen | ______ |
-| 17.11. | Bereinigungsreihenfolge und Plausibilitätsschwellen (Höhe −300…15'500 m, Speed 0…350 m/s, Steigrate ≤ 40 m/s), Flugphase ±2.5 m/s | wenige Zeilen betroffen (Höhe 2, Speed 3, Steigrate 29 Zeilen) | bestätigen | ______ |
-| 17.11. | **Puffer** um 10 Nachbarflughäfen (15 km, bis 3'000 m über dem Flughafen, inkl. LSZR und EDJA) | **Entscheidet das Vorzeichen von Hypothese 1 unter 3'000 m** (mit Puffer −13.0, ohne +1.9, beide in Notebook 03 gerechnet); Entfernen des Puffers nach den Resultaten wäre nicht vertretbar | bestätigen und beide Varianten zeigen (Sensitivität) | ______ |
-| 17.11. | Modellspezifikation: Knick bei 3'000 m, Flugphase als Kontrolle, OLS mit cluster-robusten SE, Modelle 0/A–D/RF auf allen drei Zonen | Das Residuenprofil ist nicht flach (siehe `INTERPRETATION_ENTWURF.md`); ein zweiter Knick ist nur nach der Form des Profils, nie nach p-Werten erlaubt | bestätigen, zweiten Knick nicht einführen; als Einschränkung nennen | ______ |
-| 28.11. | Zwei Fenster, Ausschluss 23.11. 08:00 bis 26.11. 18:30 UTC (Schlafphase des Sammel-Macs) | Alternative «nur Fenster 1» siehe Entscheid 1 Option 2; verliert 27 % der Daten | bestätigen | ______ |
-| 28.11. | Gruppentests: eine zufällige Position pro Flugzeug und Band, Zone mit den meisten Positionen, «Unbekannt» ausgelassen (CC-4) | Änderung = Kruskal-Wallis und Chi² neu | bestätigen | ______ |
-| 28.11. | k-Means: k mit höchster Silhouette (bei Gleichstand kleineres k), Profile mit mindestens 3 Positionen (CC-11) | k = 3 (Punkte) und 4 (Profile); alle k stehen in den CSV | bestätigen | ______ |
-| 17.11. (in allen Resultaten verwendet) | Schwellen 30/60 km und 60 s Frische | Sensitivität 20/50 und 40/80 km ist in Notebook 03 | bestätigen | ______ |
-| 22.10. | ADS-B-Kategorie nur als Kontrolle, nicht als Variable | – | bestätigen | ______ |
+| 12.11. | Typecode-Kategorien (7 Kategorien inkl. «Unbekannt», Daten vom 2025-08 fixiert) | Kategorienliste ändern = Modell C/D, Chi², Kruskal-Wallis, k-Means neu | bestätigen | bestätigt 29.12.2026 |
+| 12.11. | Ausschnitt vergrössert (45.6–48.2 °N, 5.2–10.6 °E), Snapshots mit altem Ausschnitt ausgeschlossen (11) | zurück zum alten Ausschnitt wäre eine Datenverschlechterung | bestätigen | bestätigt 29.12.2026 |
+| 17.11. | Bereinigungsreihenfolge und Plausibilitätsschwellen (Höhe −300…15'500 m, Speed 0…350 m/s, Steigrate ≤ 40 m/s), Flugphase ±2.5 m/s | wenige Zeilen betroffen (Höhe 2, Speed 3, Steigrate 29 Zeilen) | bestätigen | bestätigt 29.12.2026 |
+| 17.11. | **Puffer** um 10 Nachbarflughäfen (15 km, bis 3'000 m über dem Flughafen, inkl. LSZR und EDJA) | **Entscheidet das Vorzeichen von Hypothese 1 unter 3'000 m** (mit Puffer −13.0, ohne +1.9, beide in Notebook 03 gerechnet); Entfernen des Puffers nach den Resultaten wäre nicht vertretbar | bestätigen und beide Varianten zeigen (Sensitivität) | bestätigt 29.12.2026 |
+| 17.11. | Modellspezifikation: Knick bei 3'000 m, Flugphase als Kontrolle, OLS mit cluster-robusten SE, Modelle 0/A–D/RF auf allen drei Zonen | Das Residuenprofil ist nicht flach (siehe `INTERPRETATION_ENTWURF.md`); ein zweiter Knick ist nur nach der Form des Profils, nie nach p-Werten erlaubt | bestätigen, zweiten Knick nicht einführen; als Einschränkung nennen | bestätigt 29.12.2026 |
+| 28.11. | Zwei Fenster, Ausschluss 23.11. 08:00 bis 26.11. 18:30 UTC (Schlafphase des Sammel-Macs) | Alternative «nur Fenster 1» siehe Entscheid 1 Option 2; verliert 27 % der Daten | bestätigen | bestätigt 29.12.2026 |
+| 28.11. | Gruppentests: eine zufällige Position pro Flugzeug und Band, Zone mit den meisten Positionen, «Unbekannt» ausgelassen (CC-4) | Änderung = Kruskal-Wallis und Chi² neu | bestätigen | bestätigt 29.12.2026 |
+| 28.11. | k-Means: k mit höchster Silhouette (bei Gleichstand kleineres k), Profile mit mindestens 3 Positionen (CC-11) | k = 3 (Punkte) und 4 (Profile); alle k stehen in den CSV | bestätigen | bestätigt 29.12.2026 |
+| 17.11. (in allen Resultaten verwendet) | Schwellen 30/60 km und 60 s Frische | Sensitivität 20/50 und 40/80 km ist in Notebook 03 | bestätigen | bestätigt 29.12.2026 |
+| 22.10. | ADS-B-Kategorie nur als Kontrolle, nicht als Variable | – | bestätigen | bestätigt 29.12.2026 |
 
 Nach der Bestätigung: in `DECISIONS.md` «Proposed, to be acknowledged by the group» ersetzen durch «Acknowledged by the group on <Datum>».
 
@@ -132,7 +132,7 @@ Nach der Bestätigung: in `DECISIONS.md` «Proposed, to be acknowledged by the g
 
 **Copyright-Zeile:** «Copyright (c) 2026 ____________ (Kevin), ____________ (Matteo), ____________ (Robin)». Alternativen: nur die Vornamen, oder neutral «the project authors (ZHAW Data Analytics, group 36)». Namen, die in einer öffentlichen Datei stehen, bleiben sichtbar; die Schreibweise muss mit Folie 1 übereinstimmen (siehe 7).
 
-Entscheid der Gruppe (Lizenz): ____________  Copyright-Zeile: ______________________________________
+Entscheid der Gruppe (Lizenz): MIT  Copyright-Zeile: «Copyright (c) 2026 the project authors (ZHAW Data Analytics, group 36)»  Datum: 29.12.2026 (Matteo mit Vollmacht für die Gruppe)
 
 Hinweis zur Datenschutz-Seite (aus `PUBLISHING_CHECK.md`): in 37 Commits steht eine private Gmail-Adresse, in 1 Commit eine ZHAW-Adresse. Künftig die GitHub-No-Reply-Adresse einstellen (`git config user.email "<id>+<login>@users.noreply.github.com"`); die Historie wird nicht umgeschrieben.
 
@@ -150,7 +150,7 @@ Hinweis zur Datenschutz-Seite (aus `PUBLISHING_CHECK.md`): in 37 Commits steht e
 
 **Empfehlung: A.** Der Gewinn (0.05 %) steht in keinem Verhältnis zur Gefahr, bei jeder Zahl «warum anders als gestern?» erklären zu müssen. Im Methodenteil ein Satz genügt.
 
-Entscheid der Gruppe: ____________________________  Datum: __________
+Entscheid der Gruppe: A (nichts ändern, dokumentieren)  Datum: 29.12.2026 (Matteo mit Vollmacht für die Gruppe)
 
 ---
 
@@ -166,7 +166,7 @@ Entscheid der Gruppe: ____________________________  Datum: __________
 | **Moodle-Paket** | Upload-Limit unbekannt; OpenSky-Rohdaten und Flugzeug-Datenbank im Zip? | Mail an Herrn Gellrich (Entwurf in `Projekt_Status_2026-12-04.md`); Grössen: Gesamtpaket 113 MB, ohne OpenSky-Rohdaten und Metadaten ca. 77 MB, ohne SQLite ca. 57 MB |
 | **Windows-Probelauf** | `requirements-lock.txt` durch Kevin oder Robin testen | vor der Abgabe |
 
-Entscheide der Gruppe: ___________________________________________________________________
+Entscheide der Gruppe (29.12.2026, Matteo mit Vollmacht für die Gruppe): Schlussfolien und Video auf **Englisch** (statt der Empfehlung Deutsch). Rollen: Kevin Einleitung, Fazit, KI-Reflexion; Matteo Daten, Methoden; Robin Resultate, Grenzen. Zusätzlich: die 74 Beobachtungen über 9'000 m und unter 150 km/h werden nicht gefiltert, sondern als Einschränkung genannt. Noch offen: Schreibweise der Namen, Gruppennummer prüfen, Beitragsnachweis, Moodle-Limit, Windows-Probelauf.
 
 ---
 

@@ -174,7 +174,7 @@ def main():
         shutil.copy2(source, package / pinned)
     for folder in ("src", "notebooks", "docs", "data/reference"):
         shutil.copytree(ROOT / folder, package / folder, ignore=IGNORE)
-    for name in ("config.json", "requirements.txt", "requirements-lock.txt", "README.md", "PROJECT_PLAN.md"):
+    for name in ("config.json", "requirements.txt", "requirements-lock.txt", "README.md", "PROJECT_PLAN.md", "LICENSE"):
         shutil.copy2(ROOT / name, package / name)
     # Schedules of every collection window (CC-13): main_schedule.json points to the newest window only,
     # older windows are kept as main_schedule_<window>.json.

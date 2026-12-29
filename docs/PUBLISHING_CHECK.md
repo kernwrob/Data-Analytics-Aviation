@@ -36,6 +36,8 @@ rewrite; both can be avoided for the future.
 
 ## License proposal (decision: repository owner and group)
 
+**Update 29.12.2026:** decided, MIT for the code (`LICENSE`), not for the data; see `docs/DECISIONS.md`. The text below is the proposal as written before the decision.
+
 | Part | Proposal | Reason |
 |---|---|---|
 | Code (`src/`, `tests/`, `scripts/`, notebooks) | **MIT License** | Short, widely understood, allows reuse with attribution; fits a public student project |
