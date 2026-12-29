@@ -1113,3 +1113,19 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Auswirkung auf Daten/Ergebnisse:** Keine. Daten und Zellennummern unverändert.
 
 **Offene Punkte:** Die Tabelle unter der Grafik zeigt die Mediane weiterhin in m/s. Doppelklick-Test im eigenen Browser steht aus.
+
+## Moodle-Export in zwei ZIPs
+
+**Datum · Branch · PR-Link:** 2026-12-29 · `matteo/Data-Analytics-Aviation` · Pull Request auf `main` (noch nicht gemergt)
+
+**Was wurde geändert:** `src/export_data.py` schreibt `materials_group_36.zip` und `materials_group_36_part_2.zip` (nur die Flugzeug-CSV und `README_PART_2.md`) mit gleichen Pfaden, je eine `.sha256`-Datei, `package_contents.json` mit Feld `archive`, Grössenprüfung (Warnung ab 95 MB, Fehler über 100 MB). Die Exportordner enthalten jetzt `package/` neben den ZIPs.
+
+**Warum:** Moodle nimmt höchstens 100 MB pro Datei, die Vorgabe verlangt alle Daten.
+
+**Geänderte Dateien und Funktionen:** `src/export_data.py` (`pinned_metadata`, `part_2_readme`, `write_archives`, `check_sizes`), `tests/test_export_package.py`, `docs/SHARING.md`, `docs/COLLABORATION.md`, `README.md`, Status-Dokumente.
+
+**Wie getestet:** 160 Tests grün. Testbau in einen temporären Ordner: 89.5 und 20.7 MB; beide ZIPs entpackt, alle Prüfsummen stimmen, `prepare.py` ergibt 235'450 Beobachtungen wie im Repo. Mit nur Teil 1 bricht `prepare.py` mit klarer Meldung ab, Notebooks 01–03 laufen (04 braucht PostgreSQL, nicht geprüft). Entpacken unter Windows nicht geprüft.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+**Offene Punkte:** Finales Paket nach der Interpretation.

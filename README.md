@@ -118,7 +118,7 @@ The pipeline, the notebooks and 130+ offline tests (`.venv/bin/python -m unittes
 
 SQLite is built from the two collection windows (`src/prepare.py`) and stays the primary database. The PostgreSQL mirror is built from SQLite with explicit types and keys and counts as the bonus in addition (confirmed by the lecturer, `docs/DECISIONS.md`; see `docs/POSTGRESQL.md`). Results are described but not yet interpreted; the interpretation is group work.
 
-The public repository holds code and documentation only. OpenSky raw data may not be redistributed freely, so the data go only to the course (Moodle, university folder) in line with the source terms and the lecturer's answer (`docs/SHARING.md`). No credentials are stored in the repository.
+The public repository holds code and documentation only. OpenSky raw data may not be redistributed freely, so the data go only to the course (Moodle, university folder) as the course task requires all data there (`docs/SHARING.md`). No credentials are stored in the repository.
 
 ## Three-student access and dated exports
 
@@ -128,4 +128,4 @@ The code lives in the public GitHub repository `kernwrob/Data-Analytics-Aviation
 .venv\Scripts\python.exe src/export_data.py
 ```
 
-The command creates a dated folder, ZIP and ZIP checksum under ignored `exports/`. It needs the report version of the notebooks first (`python src/build_report.py`). Use the latest agreed export in a restricted university folder under `docs/SHARING.md`; the command uploads nothing. Source terms and citation instructions accompany the package. Raw data, databases, environments, caches and exports are excluded from Git.
+The command creates a dated folder under ignored `exports/` with two ZIPs (each below Moodle's 100 MB limit per file; extract both into the same folder) and their checksums. It needs the report version of the notebooks first (`python src/build_report.py`). Use the latest agreed export in a restricted university folder under `docs/SHARING.md`; the command uploads nothing. Source terms and citation instructions accompany the package. Raw data, databases, environments, caches and exports are excluded from Git.

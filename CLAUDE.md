@@ -32,7 +32,7 @@ grading criteria and status per criterion: `docs/ROADMAP_5.5.md`. Decisions: `do
 
 - 2026-12-29: group decisions implemented (split window 1 → window 2, Spearman for all days, MIT license, one figure style, readable HTML report with `outputs/report/index.html`); 153 tests green; pull request to `main` open, Matteo merges.
 - Data: 2 windows, 235'450 observations, 8'747 aircraft, 17 UTC dates; interpretation cells in notebooks are still placeholders on purpose.
-- Maps use swisstopo tiles since 2026-12-29 (#73, in PR #72). Open (code): the task «two ZIPs export» (`../Prompt/Claude_Code_Prompt_Export_zwei_ZIPs_2026-12-29.md`).
-- Open (group): interpretation (#23), AI reflection (#26), slides and video in English, spelling of names. Moodle limit clarified: 100 MB per file, several files possible (no mail needed).
+- 2026-12-29: PR #72 merged; the export writes two ZIPs below Moodle's 100 MB per file (test build 89.5 and 20.7 MB), pull request open, Matteo merges.
+- Open (group): interpretation (#23), AI reflection (#26), slides and video in English, spelling of names; final package (planned 7 January). No mail about the Moodle limit needed.
 - Matteo: check `.env.example` by hand, add the Gellrich mail date (PostgreSQL) to `docs/DECISIONS.md`.
 - After the interpretation: `build_report.py`, final export, `check_evidence.py --generated`.
