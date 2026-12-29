@@ -1081,3 +1081,19 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Wie getestet:** CSV neu eingelesen: 48 Einträge, alle mit 11 Spalten, Datum im Format JJJJ-MM-TT und aufsteigend sortiert; Diff zeigt nur die 9 neuen Zeilen. `tests/test_docs_integrity.py` konnte nicht laufen (Ordner `tests/` nicht freigegeben). Neu sind die Person «Kevin» und der Werkzeugname «Claude (Opus 5.5)» – falls der Test nur bekannte Namen zulässt, dort ergänzen. Nachtrag 29.12.: Test gelaufen, «Claude (» als erlaubter Werkzeugname in `tests/test_docs_integrity.py` ergänzt, danach grün.
 
 **Auswirkung auf Daten/Ergebnisse:** Keine.
+
+## Gruppenentscheide umgesetzt (29.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-29 · `matteo/Data-Analytics-Aviation` · Pull Request auf `main` (noch nicht gemergt)
+
+**Was wurde geändert:** (A) Hauptsplit neu: Training Fenster 1, Test Fenster 2 (`split_by_window`, Name `later_window`); nur Fenster 1 als Sensitivität. (B) Spearman für alle 17 Tage mit Holm-Korrektur (`src/correlations.py`). (C) `LICENSE` (MIT, nur Code), Entscheide in `docs/DECISIONS.md`, Doku nachgeführt. (D) Eine Zonenpalette, km/h auf den Achsen, englische Kategorien in den Grafiken. (E) HTML-Bericht mit Startseite, Inhaltsverzeichnis, eingeklapptem Code und eingeklappten langen Tabellen (`src/report_html.py`). `aircraft_profiles.png` wird nicht mehr exportiert.
+
+**Warum:** Entscheide vom 29.12. (Matteo mit Vollmacht für die Gruppe); der Bericht war unübersichtlich.
+
+**Geänderte Dateien und Funktionen:** `src/model_comparison.py`, `src/correlations.py`, `src/report_html.py`, `src/build_report.py`, `src/export_data.py`, `src/plot_style.py`, Notebooks 01–04, Tests, Doku, `presentation/`.
+
+**Wie getestet:** 153 Tests grün; alle Notebooks neu gelaufen ohne stderr; Tabellen vorher/nachher verglichen (geändert: Modell- und Spearman-Tabellen, sonst gleich); `check_evidence.py --generated` ok; Screenshots der Berichtsseiten (headless Chrome).
+
+**Auswirkung auf Daten/Ergebnisse:** Hauptresultat Modell D RMSE 70.0 km/h (vorher 69.5), C → D −12.3 km/h. Keine Schwellen, kein Puffer, keine Filter geändert.
+
+**Offene Punkte:** CartoDB-Kacheln verlangen neu einen API-Key, darum unverändert OpenStreetMap; beim Öffnen der interaktiven Karten per Doppelklick kann «Access blocked» erscheinen. Interpretation, KI-Reflexion, Folien und Video bleiben Gruppenarbeit.

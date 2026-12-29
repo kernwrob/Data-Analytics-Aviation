@@ -1,7 +1,8 @@
 """Secondary, descriptive analysis of notebook 03: Spearman correlation of altitude and ground speed per UTC day.
 
-Every observed UTC date is shown, so no day can be picked for its result (docs/DECISIONS.md, 29.12.2026). Per day
-and zone (near, far) each aircraft counts once, with its earliest position of that day. A day and zone is tested
+Every observed UTC date is shown, so no day can be picked for its result (docs/DECISIONS.md, 29.12.2026). Each
+aircraft counts once per day, with its earliest position of that day, in the zone of that position (near or far;
+an aircraft first seen in the middle ring is in neither). A day and zone is tested
 with at least `MIN_AIRCRAFT` aircraft and some variation in both values. p-values are Holm-adjusted across all
 tests. Separate p-values do not test whether the near and far relationships differ (that is hypothesis 1).
 """

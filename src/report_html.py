@@ -102,11 +102,16 @@ def format_number(text):
     if not DECIMAL.fullmatch(text):
         return text
     value = float(text)
+    exponent = "e" in text.lower()
+    if value == 0 and exponent:  # a p-value below the float range, not a real zero
+        return "&lt;1e-300"
     if abs(value) >= 100 and value.is_integer():  # counts that pandas stored as floats
         return str(int(value))
     if value != 0 and abs(value) < 0.001:
         return f"{value:.1e}"
     digits = 1 if abs(value) >= 100 else 2 if abs(value) >= 1 else 3
+    if not exponent:  # never invent decimals for a value the notebook has already rounded
+        digits = min(digits, len(text.split(".")[1]))
     return f"{value:,.{digits}f}"
 
 
@@ -163,7 +168,7 @@ def render_output(output, collapse):
             return 1, render_table(content, collapse)
         return 0, content
     if "text/plain" in data:
-        return 1, f"<pre>{ansi2html(html.escape(data['text/plain']))}</pre>"
+        return 1, f"<pre>{ansi2html(data['text/plain'])}</pre>"
     return 1, ""
 
 

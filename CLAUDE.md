@@ -30,8 +30,9 @@ grading criteria and status per criterion: `docs/ROADMAP_5.5.md`. Decisions: `do
 
 ## Current status / next steps
 
-- 2026-12-04: submission preparation A–F merged (PR #71): AI log with `person`, report-ready figures (`src/plot_style.py`), report version (`src/build_report.py`), export with executed notebooks and leak scan, evidence matrix + `src/check_evidence.py`, templates for the group in `presentation/`. 139 tests green; status overview `../Projekt_Status_2026-12-04.md`.
+- 2026-12-29: group decisions implemented (split window 1 → window 2, Spearman for all days, MIT license, one figure style, readable HTML report with `outputs/report/index.html`); 153 tests green; pull request to `main` open, Matteo merges.
 - Data: 2 windows, 235'450 observations, 8'747 aircraft, 17 UTC dates; interpretation cells in notebooks are still placeholders on purpose.
-- Open (group): decisions in `presentation/GRUPPENENTSCHEIDE_2026-12.md` (split #61, Spearman day, research question, «Proposed» entries, licence, boundary effect, roles), interpretation (#23), AI reflection (#26), slides, video, Moodle limit (mail to Mr Gellrich).
-- Matteo: check `.env.example` by hand, send the Gellrich mail, upload the export, add the Gellrich mail date to `docs/DECISIONS.md`.
-- After the decisions (code): adjust split, interpretation into notebooks, `build_report.py`, final export, `check_evidence.py --generated`, LICENSE.
+- Open (code): map tiles of the interactive maps (CARTO needs an API key; decision Matteo); then the task «two ZIPs export» (`../Prompt/Claude_Code_Prompt_Export_zwei_ZIPs_2026-12-29.md`).
+- Open (group): interpretation (#23), AI reflection (#26), slides and video in English, spelling of names, Moodle limit (mail to Mr Gellrich).
+- Matteo: check `.env.example` by hand, send the Gellrich mail, add the Gellrich mail date to `docs/DECISIONS.md`.
+- After the interpretation: `build_report.py`, final export, `check_evidence.py --generated`.

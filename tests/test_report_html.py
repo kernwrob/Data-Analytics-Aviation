@@ -70,6 +70,18 @@ class ReportHtmlTest(unittest.TestCase):
         self.assertEqual(report_html.format_number("1234.5678"), "1,234.6")
         self.assertEqual(report_html.format_number("376645.0"), "376645")
 
+    def test_underflowed_p_values_and_rounded_values_are_not_distorted(self):
+        self.assertEqual(report_html.format_number("0.0e+00"), "&lt;1e-300")
+        self.assertEqual(report_html.format_number("0.000000e+00"), "&lt;1e-300")
+        self.assertEqual(report_html.format_number("-0.95"), "-0.95")
+        self.assertEqual(report_html.format_number("0.0"), "0.0")
+
+    def test_plain_text_output_is_escaped_once(self):
+        output = new_output("display_data", data={"text/plain": "['a'] <b>"})
+        result = page(new_code_cell("x", outputs=[output]))
+        self.assertIn("&lt;b&gt;", result)
+        self.assertNotIn("&amp;", result.split("<main>")[1])
+
     def test_start_page_links_every_notebook(self):
         result = report_html.render_index([("01_a.html", "01 · A", "First."), ("02_b.html", "02 · B", "Second.")])
         self.assertIn('href="01_a.html"', result)
