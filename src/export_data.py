@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".ipynb_checkpoints", ".DS_Store")
 # outputs/tables/temporal_predictions.csv (38 MB, one row per test observation) is rebuilt by notebook 02.
 EXCLUDED_TABLES = {"temporal_predictions.csv"}
+# Left over from an old run, no code creates it any more.
+EXCLUDED_FIGURES = {"aircraft_profiles.png"}
 REPORT_NOTEBOOKS = ["01_data_and_eda", "02_models", "03_statistics_and_clusters", "04_postgresql"]
 REPRODUCE = """# Restricted dated data package
 
@@ -89,7 +91,8 @@ def add_report_files(package, root=ROOT):
     if missing:
         raise FileNotFoundError(f"Run python src/build_report.py first; missing in outputs/report: {missing}")
     shutil.copytree(root / "outputs/report", package / "outputs/report", ignore=IGNORE)
-    shutil.copytree(root / "outputs/figures", package / "outputs/figures", ignore=IGNORE)
+    shutil.copytree(root / "outputs/figures", package / "outputs/figures",
+                    ignore=shutil.ignore_patterns(*EXCLUDED_FIGURES, "__pycache__", ".DS_Store"))
     shutil.copytree(root / "outputs/tables", package / "outputs/tables",
                     ignore=shutil.ignore_patterns(*EXCLUDED_TABLES, "__pycache__", ".DS_Store"))
 

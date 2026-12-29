@@ -103,7 +103,7 @@ def overview_rows(audit, metadata_audit, weather_audit):
                 "lost": int(meta.lost),
                 "unmatched": int(meta.unmatched_observations),
                 "gained": int(meta.gained),
-                "note": f"{meta.observation_match_fraction:.1%} of the rows matched; unmatched = category «Unbekannt»",
+                "note": f"{meta.observation_match_fraction:.1%} of the rows matched; unmatched = category «Unknown»",
             },
             {
                 "source": "Open-Meteo wind (model grid, 11 pressure levels)",

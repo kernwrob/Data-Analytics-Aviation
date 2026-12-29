@@ -34,12 +34,12 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 try:
     from .aircraft_metadata import UNKNOWN
-    from .plot_style import save_figure
+    from .plot_style import ZONE_COLORS, save_figure
     from .features import (KMH_PER_MS, TARGET, ZONES, add_model_features, altitude_terms, check_observed_dates,
                            interaction_columns)
 except ImportError:
     from aircraft_metadata import UNKNOWN
-    from plot_style import save_figure
+    from plot_style import ZONE_COLORS, save_figure
     from features import (KMH_PER_MS, TARGET, ZONES, add_model_features, altitude_terms, check_observed_dates,
                           interaction_columns)
 
@@ -250,7 +250,7 @@ def rmse_bootstrap(predictions, models, split_name, n_boot=200):
 def rmse_figure(metrics, path, intervals=None):
     """RMSE (km/h) per model x zone x split; the random split is labelled as a demonstration."""
     import matplotlib.pyplot as plt
-    colors = {"all": "#8C8C8C", "near": "#DD8452", "middle": "#55A868", "far": "#4C72B0"}
+    colors = {"all": "#8C8C8C", **ZONE_COLORS}
     labels = {"all": "all", "near": "near", "middle": "middle", "far": "far"}
     splits = [s for s in SPLIT_LABELS if s in set(metrics.split)]
     models = list(dict.fromkeys(metrics.model))
