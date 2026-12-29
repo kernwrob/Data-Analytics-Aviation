@@ -1,5 +1,7 @@
 # Roadmap zur Note 5.5–6
 
+**Nachtrag 29. Dezember 2026:** Gruppenentscheide gefällt (`docs/DECISIONS.md`): Split Fenster 1 → Fenster 2, Spearman über alle Tage, Forschungsfrage unverändert, alle «Proposed» bestätigt, Lizenz MIT, Folien und Video auf Englisch.
+
 Stand: 11. November 2026, aktualisiert am 12. November 2026 nach dem Projekt-Review (`docs/REVIEW_2026-11-12.md`), **zuletzt am 4. Dezember 2026** nach der Abgabevorbereitung (Abschnitt 3, Phasen A–F; Abschnitt 7, Schritte 11–13), davor am 3. Dezember nach dem Sammelende und dem Neu-Rechnen mit beiden Fenstern (Abschnitt 7, Schritte 1–6; vorläufige Zahlen in `docs/RESULTS_PRELIMINARY.md`). Branch `matteo/Data-Analytics-Aviation`. Erstellt nach einer Durchsicht von Code, Notebooks, Tests und Doku gegen das Bewertungsraster in `docs/COURSE_EVALUATION.md`. Eine Note lässt sich nicht garantieren; diese Liste zeigt, wo die Punkte liegen und was dafür noch fehlt.
 
 ## 1. Wo die Punkte liegen
@@ -20,10 +22,10 @@ Legende: ✅ steht · 🟡 Code steht, Ergebnis fehlt oder ist vorläufig · ❌
 | 2 | Integration ≥ 2 Quellen, dokumentiert | ✅ | OpenSky + OurAirports (räumlich), Flugzeug-Metadaten über Typecode (CC-7, Join 88.8 %), Wind (Zeit/Ort/Höhe, Match 100 %); Bereinigung mit Audit pro Stufe (CC-10), Ausschluss alter Ausschnitt und Schlafphase mit Audit (CC-13) | Audits auf beiden Fenstern gerechnet (3.12., `collection_window_audit`); **Übersichtsgrafik «Quelle → Schlüssel → Join → Zeilen verloren/gewonnen»** (4.12., `outputs/figures/integration_overview.png`); Schwellen und Puffer durch die Gruppe bestätigen |
 | 3 | SQLite + SQL aus Python | ✅ | `prepare.py`, Views `observations_enriched`, `observations_with_wind`, SQL-Aggregationen in Notebook 01 | – |
 | 4 | Reiche EDA (Tabellen + Grafiken) | ✅ | Notebook 01 läuft auf den echten Daten (28.11.): Qualität, Abdeckung, Verteilungen, Höhe×Speed, Höhenbänder, Flugphase pro Zone, Ausschlüsse pro Grund, Karte, Wind und Kategorie | Notebook 01 auf beiden Fenstern gelaufen (3.12.); Grafiken abgabereif (englisch, Quellenzeile, Karten zusätzlich als PNG, 4.12.); Texte zu den Grafiken durch die Gruppe (#16, #48; Entwurf `presentation/INTERPRETATION_ENTWURF.md`) |
-| 5 | Regression mit Frage über Standard-Vorhersage hinaus | 🟡 | OLS Höhe × Zone mit clustered SE (CC-8), Flughafen- und Kategorie-Variante, Modellkette 0/A–D/RF in km/h (CC-9), Sensitivität der Schwellen und des Puffers (CC-12); auf beiden Fenstern gelaufen | Mit beiden Fenstern neu gerechnet (3.12.). Offen: Split «spätere Tage» entscheiden (Test ist jetzt zu 97 % Fenster 2, #61); Interpretation |
+| 5 | Regression mit Frage über Standard-Vorhersage hinaus | 🟡 | OLS Höhe × Zone mit clustered SE (CC-8), Flughafen- und Kategorie-Variante, Modellkette 0/A–D/RF in km/h (CC-9), Sensitivität der Schwellen und des Puffers (CC-12); auf beiden Fenstern gelaufen | Mit beiden Fenstern neu gerechnet (3.12.). Split am 29.12. entschieden (Training Fenster 1, Test Fenster 2, #61). Offen: Interpretation |
 | 6 | Evaluation mit Gütemassen | ✅ | MAE, RMSE, R² pro Split und Zone, Baseline, Bootstrap-KI über Flugzeuge, Leakage-Demo; auf beiden Fenstern gelaufen (3.12.) | – |
 | 7 | Korrekte Interpretation | ❌ | Platzhalter in den Notebooks; Zahlen und als DRAFT markierte Beschreibungen in `docs/RESULTS_PRELIMINARY.md` | Interpretation durch die Gruppe (#23; Zahlen mit beiden Fenstern liegen vor): negative Interaktion unter 3'000 m, Abhängigkeit vom Puffer, Wind als grösster Gewinn, Leakage-Demo ohne Effekt; Notebooks als Bericht (#48), Walkthrough (#49) |
-| 8 | KI-Dokumentation inkl. Vor-/Nachteile | 🟡 | `docs/AI_USAGE_LOG.csv` (inkl. was nicht funktioniert hat), `docs/CHANGELOG_MATTEO.md`, laufend bis 28.11. | Log hat seit 4.12. die Spalte `person` und einheitliche Werkzeugnamen (Test `tests/test_docs_integrity.py`). Offen: Einträge von Kevin und Robin; `docs/AI_REFLECTION.md` in eigenen Worten (#26; Fakten und Leitfragen in `presentation/KI_REFLEXION_VORLAGE.md`) |
+| 8 | KI-Dokumentation inkl. Vor-/Nachteile | 🟡 | `docs/AI_USAGE_LOG.csv` (inkl. was nicht funktioniert hat), `docs/CHANGELOG_MATTEO.md`, laufend bis 28.11. | Log hat seit 4.12. die Spalte `person` und einheitliche Werkzeugnamen (Test `tests/test_docs_integrity.py`). Offen: Einträge von Robin (Kevins Einträge zur Konzeptpräsentation sind seit 9.12. drin); `docs/AI_REFLECTION.md` in eigenen Worten (#26; Fakten und Leitfragen in `presentation/KI_REFLEXION_VORLAGE.md`) |
 | 9 | Material auf Moodle | 🟡 | `src/export_data.py` (datierter, geprüfter Export, friert seit CC-13 alle Zeitpläne ein); Export vom 3.12. erstellt (`exports/aircraft-data-20261203T215757080231Z.zip`) | Berichtsversion mit Outputs und HTML (`src/build_report.py`) und Paketbau mit Notebooks, Grafiken, Tabellen und `REPRODUCE.md` stehen (4.12., Testpaket 113 MB). Offen: finales Paket nach Interpretation und Gruppenentscheiden, Moodle-Limit klären, Probelauf durch Nicht-Autor (#25, #29) |
 
 ### Bonus (6 Punkte)
@@ -35,7 +37,7 @@ Legende: ✅ steht · 🟡 Code steht, Ergebnis fehlt oder ist vorläufig · ❌
 | 3 | Geografische Daten visualisiert | ✅ | Folium-Karte und Windkarte (CC-2 ✅). Optional: Residuen-Karte (#17). |
 | 4 | Chi², ANOVA oder Korrelation mit p-Wert | ✅ | Spearman steht. Seit 28.11. (CC-4 ✅): Kruskal-Wallis über Zonen innerhalb von Höhenbändern (Holm, ε²) und Chi² Kategorie × Zone (Cramér's V), je eine Zeile pro Flugzeug. |
 | 5 | k-Means zusätzlich | ✅ | Seit 28.11. (CC-11 ✅): standardisierte Merkmale auf Punktebene (Höhe, Speed, vertical_rate) und Profile pro Flugzeug und Tag (5 Merkmale), k = 2–6 mit Inertia und Silhouette, Kreuztabellen mit Kategorie, Zone und Flugphase. Interpretation durch die Gruppe offen. |
-| 6 | Öffentliches GitHub-Repo | 🟡 | Repo ist öffentlich; Publishing-Check ✅ (CC-6, `docs/PUBLISHING_CHECK.md`: keine Geheimnisse oder Daten in der Historie), README mit macOS-Setup und «Data sources and terms». Offen: Lizenz (Vorschlag MIT, Entscheid Robin/Gruppe), URL auf die Folien (#24, #51); README-Status am 3.12. aktualisiert. |
+| 6 | Öffentliches GitHub-Repo | 🟡 | Repo ist öffentlich; Publishing-Check ✅ (CC-6, `docs/PUBLISHING_CHECK.md`: keine Geheimnisse oder Daten in der Historie), README mit macOS-Setup und «Data sources and terms». Lizenz MIT seit 29.12. (`LICENSE`). Offen: URL auf die Folien (#24, #51); README-Status am 3.12. aktualisiert. |
 
 ### Video (7 Punkte)
 
@@ -97,7 +99,7 @@ Was ich am bestehenden Code geprüft und **für gut befunden** habe: Leakage-Sch
 5. **Interpretation unter Zeitdruck.** Sammlung bis 26.11., Analyse bis 30.11. Interpretation als feste Phase in KW 48 (#23), Notebooks parallel als Bericht schreiben (#48).
 6. ✅ **erledigt (Mail bis 28.11.):** ~~PostgreSQL-Bonus unsicher, bis Mario antwortet (#10)~~. Mario hat bestätigt, dass der Mirror zusätzlich zu SQLite zählt.
 7. **Hypothese 1 hängt am Puffer um die Nachbarflughäfen** (CC-12, vorläufig): mit Puffer ist die Interaktion unter 3'000 m negativ (Folie 11 erwartete positiv), ohne Puffer etwa 0. Das muss in der Interpretation und im Video offen gezeigt werden.
-8. **Split «spätere Tage»**: mit beiden Fenstern ist die Testmenge praktisch Fenster 2. Gruppe entscheidet vor dem Neu-Rechnen (CHANGELOG, CC-13).
+8. ✅ **erledigt 29.12.:** ~~Split «spätere Tage»~~: Training Fenster 1, Test Fenster 2; Vergleich nur Fenster 1 als Sensitivität.
 
 ## 5. Aufträge für Claude Code
 
@@ -171,6 +173,6 @@ Stand 3.12.2026 (Schritte 1–6 erledigt, siehe Haken). Reihenfolge einhalten; j
 8. **Interpretation durch die Gruppe** (#23): Platzhalter in den Notebooks 02 und 03 füllen (Hypothese 1 inkl. Puffer-Abhängigkeit, Hypothese 2, Leakage-Demo, Gruppentests, Cluster, Sensitivität); DRAFT-Texte aus `RESULTS_PRELIMINARY.md` prüfen, nicht übernehmen.
 9. 🟡 **Werte berechnet 3.12.2026** (Eintrag in die PowerPoint durch Matteo offen) – **Folien-Platzhalter B1–B15** in `presentation/KONZEPT_OFFENE_PUNKTE.md` aus `outputs/tables/presentation_numbers.csv` und den neuen Grafiken füllen (Konzeptpräsentation 15.12.).
 10. **Restliche Punkte:** (README-Status oben ✅ erledigt 3.12.2026) Windows-Probelauf des Lockfiles (Kevin/Robin), KI-Reflexion (#26), Notebooks als Bericht (#48), Walkthrough (#49), Moodle-Paket (#25, #29), Video (#27, #28).
-11. **Gruppenentscheide** auf Basis von `presentation/GRUPPENENTSCHEIDE_2026-12.md` (Split #61, Spearman-Tag, Forschungsfrage, «Proposed»-Einträge, Lizenz, Randeffekt, Rollen); danach im Code: Split anpassen und Tabellen neu rechnen, falls entschieden.
+11. ✅ **erledigt 29.12.2026** – **Gruppenentscheide** auf Basis von `presentation/GRUPPENENTSCHEIDE_2026-12.md` (Split #61, Spearman-Tag, Forschungsfrage, «Proposed»-Einträge, Lizenz, Randeffekt, Rollen); danach im Code: Split anpassen und Tabellen neu rechnen, falls entschieden.
 12. **Interpretation in die Notebooks** (Platzhalterzellen, eigene Worte, Entwurf `presentation/INTERPRETATION_ENTWURF.md` nur als Vorlage), danach `python src/build_report.py` und finales Export-Paket (`python src/export_data.py`), `python src/check_evidence.py --generated`.
 13. **Folien, KI-Reflexion und Video** nach den Vorlagen in `presentation/` (`KI_REFLEXION_VORLAGE.md`, `SCHLUSSFOLIEN_GLIEDERUNG.md`, `VIDEO_SKRIPT_ENTWURF.md`); Abgabe 10.1.2027.

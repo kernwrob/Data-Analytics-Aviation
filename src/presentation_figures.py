@@ -25,10 +25,12 @@ import pandas as pd
 try:
     from .aircraft_metadata import UNKNOWN
     from .collection_coverage import window_coverage
+    from .plot_style import ZONE_COLORS
     from .prepare import same_bbox, utc_periods
 except ImportError:
     from aircraft_metadata import UNKNOWN
     from collection_coverage import window_coverage
+    from plot_style import ZONE_COLORS
     from prepare import same_bbox, utc_periods
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +39,6 @@ SCATTER_SAMPLE = 3000
 MAP_SAMPLE = 1500
 ZONES = ["near", "middle", "far"]
 ZONE_LABELS = {"near": "nah", "middle": "mittel", "far": "fern"}
-ZONE_COLORS = {"near": "#DD8452", "middle": "#55A868", "far": "#4C72B0"}  # as on slide 6
 NAVY = "#13233A"  # title slide background
 WIND_BAND_M = (9000, 11000)
 EARTH_RADIUS_KM = 6371.0088

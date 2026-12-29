@@ -17,17 +17,16 @@ import numpy as np
 import pandas as pd
 
 try:
-    from .plot_style import save_figure
+    from .plot_style import ZONE_COLORS, save_figure
     from .features import (KMH_PER_MS, REFERENCE_ZONE, ZONES, add_model_features, altitude_terms,
                            check_observed_dates, knot_settings, residual_profile)
 except ImportError:
-    from plot_style import save_figure
+    from plot_style import ZONE_COLORS, save_figure
     from features import (KMH_PER_MS, REFERENCE_ZONE, ZONES, add_model_features, altitude_terms,
                           check_observed_dates, knot_settings, residual_profile)
 
 ZONE_FACTOR = "C(zone, Treatment('far'))"
 ZONE_LABELS = {"near": "near", "middle": "middle", "far": "far"}
-ZONE_COLORS = {"near": "#DD8452", "middle": "#55A868", "far": "#4C72B0"}
 REQUIRED = ["icao24", "date_utc", "altitude_m", "velocity", "zone", "airport", "flight_phase"]
 
 

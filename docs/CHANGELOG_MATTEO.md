@@ -1067,3 +1067,49 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Wie getestet:** 139 Tests grün; Scan über Quellcode, Doku, Notebooks, Berichtsversion und Tabellen ohne Treffer. Den kompletten Export habe ich danach nicht neu gebaut.
 
 **Auswirkung auf Daten/Ergebnisse:** Keine. Weitere Review-Punkte (kein Filter für `docs/`, kein Aktualitätscheck des Berichts, `--strict` für `build_report.py`) sind in der Statusübersicht notiert, nicht umgesetzt.
+
+## Nachtrag (09.12.) – KI-Log: Einträge von Kevin und zur Konzeptpräsentation v3
+
+**Datum · Branch · PR-Link:** 2026-12-09, committet am 2026-12-29 · `matteo/Data-Analytics-Aviation`
+
+**Was wurde geändert:** `docs/AI_USAGE_LOG.csv`: Kevins 7 Einträge aus `AI_USAGE_LOG_Kevin_Konzeptpraesentation.csv` (iCloud, Final Project/KI-log) unverändert übernommen und nach Datum einsortiert (5 × 16.11., 2 × 4.12.), dazu 2 neue Einträge vom 09.12. (Review der Konzeptpräsentation v2_2, Version v3 und dieser Log-Nachtrag). Status-Zeilen zu Pflicht 8 in `docs/EVIDENCE_MATRIX.md`, `docs/FINAL_CHECKLIST.md` und `docs/ROADMAP_5.5.md` nachgeführt: offen sind noch Robins Einträge und die Reflexion.
+
+**Warum:** Pflicht 8 verlangt die KI-Dokumentation aller Gruppenmitglieder; Kevins Einträge lagen nur in iCloud.
+
+**Geänderte Dateien und Funktionen:** `docs/AI_USAGE_LOG.csv`, `docs/EVIDENCE_MATRIX.md`, `docs/FINAL_CHECKLIST.md`, `docs/ROADMAP_5.5.md`, dieses Changelog. Kein Code geändert.
+
+**Wie getestet:** CSV neu eingelesen: 48 Einträge, alle mit 11 Spalten, Datum im Format JJJJ-MM-TT und aufsteigend sortiert; Diff zeigt nur die 9 neuen Zeilen. `tests/test_docs_integrity.py` konnte nicht laufen (Ordner `tests/` nicht freigegeben). Neu sind die Person «Kevin» und der Werkzeugname «Claude (Opus 5.5)» – falls der Test nur bekannte Namen zulässt, dort ergänzen. Nachtrag 29.12.: Test gelaufen, «Claude (» als erlaubter Werkzeugname in `tests/test_docs_integrity.py` ergänzt, danach grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.
+
+## Gruppenentscheide umgesetzt (29.12.)
+
+**Datum · Branch · PR-Link:** 2026-12-29 · `matteo/Data-Analytics-Aviation` · Pull Request auf `main` (noch nicht gemergt)
+
+**Was wurde geändert:** (A) Hauptsplit neu: Training Fenster 1, Test Fenster 2 (`split_by_window`, Name `later_window`); nur Fenster 1 als Sensitivität. (B) Spearman für alle 17 Tage mit Holm-Korrektur (`src/correlations.py`). (C) `LICENSE` (MIT, nur Code), Entscheide in `docs/DECISIONS.md`, Doku nachgeführt. (D) Eine Zonenpalette, km/h auf den Achsen, englische Kategorien in den Grafiken. (E) HTML-Bericht mit Startseite, Inhaltsverzeichnis, eingeklapptem Code und eingeklappten langen Tabellen (`src/report_html.py`). `aircraft_profiles.png` wird nicht mehr exportiert.
+
+**Warum:** Entscheide vom 29.12. (Matteo mit Vollmacht für die Gruppe); der Bericht war unübersichtlich.
+
+**Geänderte Dateien und Funktionen:** `src/model_comparison.py`, `src/correlations.py`, `src/report_html.py`, `src/build_report.py`, `src/export_data.py`, `src/plot_style.py`, Notebooks 01–04, Tests, Doku, `presentation/`.
+
+**Wie getestet:** 153 Tests grün; alle Notebooks neu gelaufen ohne stderr; Tabellen vorher/nachher verglichen (geändert: Modell- und Spearman-Tabellen, sonst gleich); `check_evidence.py --generated` ok; Screenshots der Berichtsseiten (headless Chrome).
+
+**Auswirkung auf Daten/Ergebnisse:** Hauptresultat Modell D RMSE 70.0 km/h (vorher 69.5), C → D −12.3 km/h. Keine Schwellen, kein Puffer, keine Filter geändert.
+
+**Offene Punkte:** CartoDB-Kacheln verlangen neu einen API-Key, darum unverändert OpenStreetMap; beim Öffnen der interaktiven Karten per Doppelklick kann «Access blocked» erscheinen (erledigt, siehe nächsten Eintrag). Interpretation, KI-Reflexion, Folien und Video bleiben Gruppenarbeit.
+
+## Karten auf swisstopo (#73)
+
+**Datum · Branch · PR-Link:** 2026-12-29 · `matteo/Data-Analytics-Aviation` · PR #72 (noch nicht gemergt)
+
+**Was wurde geändert:** Beide Karten in Notebook 01 nutzen die graue Landeskarte von swisstopo (`MAP_TILES`, `MAP_ATTRIBUTION` in `src/plot_style.py`), zoomen auf den Datenausschnitt (Viertel-Zoomstufen) und zeigen die Legende unten rechts. `ground_vs_airspeed_altitude.png` hat die Achse in km/h. Moodle-Limit in `CLAUDE.md` und `docs/FINAL_CHECKLIST.md` als geklärt eingetragen (100 MB pro Datei, mehrere Dateien möglich; keine Mail nötig).
+
+**Warum:** OpenStreetMap sperrt Kachelaufrufe ohne Referer («Access blocked» beim Öffnen als Datei). Damit ist der offene Punkt zu den Karten geschlossen.
+
+**Geänderte Dateien und Funktionen:** `notebooks/01_data_and_eda.ipynb`, `src/plot_style.py`, `tests/test_plot_style.py`, `docs/METADATA.md`, Doku.
+
+**Wie getestet:** 156 Tests grün; `build_report.py --only 01` ohne stderr; beide Karten und Bericht 01 als `file://` in headless Chrome geprüft; keine Aufrufe von `openstreetmap.org` in den Dateien.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine. Daten und Zellennummern unverändert.
+
+**Offene Punkte:** Die Tabelle unter der Grafik zeigt die Mediane weiterhin in m/s. Doppelklick-Test im eigenen Browser steht aus.

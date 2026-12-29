@@ -34,13 +34,12 @@ missing 1,140, invalid or stale 10,004, altitude 2, speed 3, vertical rate 29, n
 **Boundary effect, not corrected.** The first snapshot of window 2 was requested at 28.11. 15:00:00 UTC, but OpenSky
 stamped it 14:59:49. `prepare.py` assigns snapshots by this own timestamp, so it falls before `start_utc` and counts as
 «outside windows»: 4,183 snapshots are used instead of 4,184 (the coverage table matches by request time and shows
-4,184). Changing it would change the window rule, so it is a group question (see `docs/CHANGELOG_MATTEO.md`, Phase C).
+4,184). Changing it would change the window rule, and was decided on 29.12.2026: nothing is changed (`docs/DECISIONS.md`).
 
-**The day split.** The main split «later days» (`model_comparison.split_by_date`, first 70 % of the dates train)
-now has 17 dates: training 12.–22.11. (11 dates, 169,254 rows), test 23.11. and 28.11.–2.12. (6 dates, 66,196 rows,
-5,086 aircraft, 3,899 of them also in training). The test set is 23.11. (2,312 rows of the last regular hours of
-window 1) plus window 2 (63,884 rows), i.e. 97 % window 2. The split was not changed; it is an open group question
-(#61).
+**The time split (changed 29.12.2026, #61).** The main split «later window» (`model_comparison.split_by_window`)
+trains on all of collection window 1 (12.–23.11., 171,566 rows) and tests on all of window 2 (28.11.–2.12.,
+63,884 rows, 4,952 aircraft, 3,818 of them also in training). Sensitivity «window 1 only»: the first 70 % of the
+dates of window 1 train (12.–19.11., 118,834 rows), the rest test (20.–23.11., 52,732 rows).
 
 ## Hypothesis 1 – altitude × zone interaction (CC-8)
 
@@ -99,47 +98,52 @@ excludes zero (window 1 only: −1.0, CI including zero). The finding below 3,00
 
 ## Hypothesis 2 – models 0, A–D and RF (CC-9)
 
-Source: notebook 02, cell 7 (`src/model_comparison.py`); tables `model_metrics.csv` (also per zone),
-`model_rmse_bootstrap.csv`. Target `speed_kmh`. RMSE in km/h over all zones, 95 % bootstrap interval over test
-aircraft (200 samples). Split «later days»: train 12.–22.11., test 23.11. and 28.11.–2.12. (66,196 rows, 5,086
-aircraft; see «The day split»). Split «other aircraft»: 30 % of the aircraft held out (69,641 rows, 2,625 aircraft).
+Source: notebook 02 (`src/model_comparison.py`); tables `model_metrics.csv` (also per zone),
+`model_rmse_bootstrap.csv`, `model_metrics_window1_only.csv`. Target `speed_kmh`. RMSE in km/h over all zones, 95 %
+bootstrap interval over test aircraft (200 samples). Split «later window»: see «The time split». Split «other
+aircraft»: 30 % of the aircraft held out (69,641 rows, 2,625 aircraft).
 
-| Model | RMSE later days | R² later days | RMSE other aircraft | R² other aircraft |
+| Model | RMSE later window | R² later window | RMSE other aircraft | R² other aircraft |
 |---|---|---|---|---|
-| 0: mean baseline | 241.5 (235.5–247.4) | −0.000 | 251.8 (242.6–260.3) | −0.001 |
-| A: altitude knot | 99.5 (96.9–101.9) | 0.830 | 109.8 (106.8–112.5) | 0.809 |
-| B: + zone, airport, distance, flight phase | 91.4 (89.3–93.5) | 0.857 | 103.9 (101.5–106.2) | 0.829 |
-| C: B + aircraft category | 82.0 (80.5–84.0) | 0.885 | 95.5 (93.7–97.0) | 0.856 |
-| D: C + wind | 69.5 (67.4–71.7) | 0.917 | 66.1 (63.8–68.2) | 0.931 |
-| RF: random forest (B + lat/lon) | 79.5 (77.6–81.5) | 0.892 | 86.8 (85.1–89.0) | 0.881 |
+| 0: mean baseline | 243.2 (237.0–249.3) | −0.000 | 251.8 (242.6–260.3) | −0.001 |
+| A: altitude knot | 100.0 (97.6–102.6) | 0.831 | 109.8 (106.8–112.5) | 0.809 |
+| B: + zone, airport, distance, flight phase | 91.8 (89.7–94.0) | 0.858 | 103.9 (101.5–106.2) | 0.829 |
+| C: B + aircraft category | 82.3 (80.6–84.1) | 0.885 | 95.5 (93.7–97.0) | 0.856 |
+| D: C + wind | 70.0 (67.8–72.2) | 0.917 | 66.1 (63.8–68.2) | 0.931 |
+| RF: random forest (B + lat/lon) | 79.8 (77.8–81.7) | 0.892 | 86.8 (85.1–89.0) | 0.881 |
 
-Step sizes (RMSE, km/h, from unrounded values), later days: 0 → A −142.0; A → B −8.1; B → C −9.4; **C → D −12.5**.
-Other aircraft: 0 → A −141.9; A → B −5.9; B → C −8.5; **C → D −29.4**. Wind is the largest single step in both
-splits; in the later-days split the C and D intervals still do not overlap.
+Step sizes (RMSE, km/h, from unrounded values), later window: 0 → A −143.2; A → B −8.2; B → C −9.5; **C → D −12.3**.
+Other aircraft: 0 → A −141.9; A → B −5.9; B → C −8.5; **C → D −29.4**. Wind is the largest single step after
+altitude in both splits.
 
-RMSE per zone, later days (`model_metrics.csv`): near 267.2 (0), 89.7 (A), 78.2 (B), 73.9 (C), 64.0 (D), 68.1 (RF);
-far 236.9, 106.3, 97.4, 86.3, 73.9, 83.1. R² is not compared between zones.
+RMSE per zone, later window: near 267.7 (0), 89.5 (A), 78.0 (B), 73.7 (C), 63.9 (D), 68.4 (RF); middle 233.4, 90.1,
+86.2, 77.6, 63.2, 79.0; far 239.0, 107.1, 98.1, 86.8, 74.5, 83.4. R² is not compared between zones.
 
-*DRAFT – both windows, to be interpreted by the group.* In the later-days split the gain from wind shrank from −33.1
-to −12.5 km/h, and model D is now slightly worse on later days (69.5) than on other aircraft (66.1); this split now
-tests almost only window 2, so a shift between the windows (weather, traffic) cannot be separated from the split
-effect without the group's decision on the split.
+**Sensitivity «window 1 only» (not the main result):**
+
+| Model | 0 | A | B | C | D | RF |
+|---|---|---|---|---|---|---|
+| RMSE km/h | 232.9 | 104.9 | 100.6 | 93.5 | 60.4 | 84.9 |
+
+*DRAFT – both windows, to be interpreted by the group.* Description: the wind step C → D is −33.1 km/h when the test
+days are inside window 1 and −12.3 km/h when window 2 is the test set, so the size of the wind gain depends on the
+test period. The cause was not examined.
 
 ## Leakage demonstration (random row split, not a result)
 
-Source: notebook 02, cells 6–7; table `model_metrics.csv`, split `random_rows_demo` (70,635 rows).
+Source: notebook 02; table `model_metrics.csv`, split `random_rows_demo` (70,635 rows).
 
-| Model | Random rows | Later days | Other aircraft | Random minus later days | Random minus other aircraft |
+| Model | Random rows | Later window | Other aircraft | Random minus later window | Random minus other aircraft |
 |---|---|---|---|---|---|
-| RF | 86.0 | 79.5 | 86.8 | +6.5 | −0.9 |
-| D | 65.9 | 69.5 | 66.1 | −3.6 | −0.2 |
-| C | 94.7 | 82.0 | 95.5 | +12.7 | −0.8 |
+| RF | 86.0 | 79.8 | 86.8 | +6.2 | −0.9 |
+| D | 65.9 | 70.0 | 66.1 | −4.1 | −0.2 |
+| C | 94.7 | 82.3 | 95.5 | +12.4 | −0.8 |
 
 On these data the random split is **not** better than the genuine splits: it is no better than «other aircraft»
-(−0.9 to −0.2) and, for models C and RF, worse than «later days». The leakage effect seen on synthetic data
+(−0.9 to −0.2) and, for models C and RF, worse than «later window». The leakage effect seen on synthetic data
 (positions seconds apart) does not appear here. *DRAFT – both windows:* a possible reason for the group to check is
 that consecutive positions of one aircraft are five minutes apart, so neighbouring rows of one flight are much less
-alike; for «later days» the test set is also a different, partly easier period.
+alike; for «later window» the test set is also a different period.
 
 ## Sensitivity of the zone thresholds (CC-12)
 
@@ -197,7 +201,7 @@ aircraft mix differs between zones with a small effect (V = 0.13).
 
 ## k-means: possible flight phases and aircraft profiles (CC-11)
 
-Source: notebook 03, cells 13–14 (`src/clusters.py`); tables `cluster_points_diagnostics.csv`,
+Source: notebook 03, cells 15 and 17 (`src/clusters.py`); tables `cluster_points_diagnostics.csv`,
 `cluster_points_centroids.csv`, `cluster_points_crosstab.csv`, `cluster_profiles_diagnostics.csv`,
 `cluster_profiles_centroids.csv`, `cluster_profiles_crosstab.csv` (cross tables for every k = 2–6). Standardised
 features, `KMeans(n_init=10, random_state=42)`. Rule fixed before looking (proposed 28.11.2026): describe the k
@@ -250,11 +254,10 @@ What changed clearly (same code, thresholds and buffer; 235,450 instead of 171,5
   −1.0) and the middle-zone difference from −1.0 to −1.6; both now exclude zero.
 - **Buffer dependence unchanged:** without the buffer the interaction below 3,000 m stays near zero (1.9, CI −4.3
   to 8.0).
-- **Hypothesis 2, later days:** the RMSE is lower for A, B, C and RF (e.g. C 93.5 → 82.0) but higher for D
-  (60.4 → 69.5); the wind step fell from −33.1 to −12.5 km/h. This split now tests window 2 almost only (97 %), so
-  the change mixes more data with a different test period. The other-aircraft split is close to before (D 62.9 →
-  66.1; C → D −34.4 → −29.4).
-- **Leakage demo:** the sign of «random minus later days» is now mixed (RF +6.5, D −3.6, C +12.7); against «other
+- **Hypothesis 2, time split:** not directly comparable, because the split changed on 29.12.2026 (window 1 trains,
+  window 2 tests). Against the window-1-only figures the RMSE is lower for A, B, C and RF (e.g. C 93.5 → 82.3) but
+  higher for D (60.4 → 70.0). The other-aircraft split is close to before (D 62.9 → 66.1; C → D −34.4 → −29.4).
+- **Leakage demo:** the sign of «random minus later window» is mixed (RF +6.2, D −4.1, C +12.4); against «other
   aircraft» it is still about zero or slightly negative.
 - **Kruskal-Wallis, chi-squared, k-means, sensitivity:** same picture (6 of 8 bands significant after Holm,
   small ε² except the lowest band; V 0.12 → 0.13; same chosen k; same buffer dependence).
@@ -264,8 +267,20 @@ What changed clearly (same code, thresholds and buffer; 235,450 instead of 171,5
 - 1,976 clean observations (0.84 %) have a ground speed below 10 m/s; 1,689 of the 1,832 such rows above 300 m are
   in the categories Sonstige or Unbekannt (probably gliders or balloons). They are kept (plausibility thresholds
   frozen in `docs/DECISIONS.md`).
-- Notebook 03, cell 11 (exploratory Spearman correlation) uses the analysis day 13.11.2026 (near: ρ = 0.93,
-  n = 267 aircraft; far: ρ = 0.76, n = 1,631); the date rule is still «Pending» in `docs/DECISIONS.md`.
+- Spearman correlation of altitude and ground speed (notebook 03, `src/correlations.py`,
+  `exploratory_correlations.csv`): every one of the 17 UTC dates, one earliest position per aircraft and day. ρ
+  (minimum / median / maximum): near 0.905 / 0.922 / 0.945, far 0.587 / 0.708 / 0.835; all 34 p-values stay far below
+  0.001 after the Holm correction. Separate p-values do not test whether near and far differ (hypothesis 1 does).
 - Notebook 04 needs `python src/postgres_mirror.py` after every `prepare.py` run (otherwise it stops with
   «Mirror is out of date»); afterwards all row counts match (SQLite = PostgreSQL, 14 tables).
 - No warnings or errors in any notebook.
+
+## Limitations of the data
+
+*DRAFT – facts for the group's limitations section; no filter was added (decided 29.12.2026).*
+
+- **74 observations above 9,000 m with a ground speed below 150 km/h** (44 near, 2 middle, 28 far; 69 aircraft; 73
+  of the 74 use the barometric altitude). This is implausibly slow for that height; a possible but unchecked reason is
+  a wrong altitude or speed report. They are inside the frozen plausibility thresholds and stay in the data (0.03 %).
+- **First snapshot of window 2** (stamped 14:59:49 by OpenSky, 11 seconds before the window start) is not used: 120
+  clean observations (0.05 %). See «Boundary effect» above.

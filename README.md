@@ -2,13 +2,13 @@
 
 **Status (4 December 2026): data collection finished (two windows), pipeline and notebooks run on both windows, figures carry titles and source lines, the report version of the notebooks is built by `src/build_report.py`. Interpretation, the AI reflection, the video and the final Moodle package are group work.**
 
-Repository: https://github.com/kernwrob/Data-Analytics-Aviation (public). Research question and hypotheses: `docs/ROADMAP_5.5.md`; the wording is a group decision (`docs/DECISIONS.md`).
+Repository: https://github.com/kernwrob/Data-Analytics-Aviation (public). Research question and hypotheses: `docs/ROADMAP_5.5.md`; their wording is fixed as on the concept slides (`docs/DECISIONS.md`).
 
 - **Collection:** OpenSky snapshots every 5 minutes on a dedicated Mac. Window 1: 12.11.2026 18:30 to 26.11.2026 18:30 UTC, of which 23.11. 08:00 to 26.11. 18:30 UTC is excluded (collector stuck in DarkWake after a power outage); window 2: 28.11. 15:00 to 02.12.2026 15:00 UTC. 4,184 of 4,194 valid slots have a snapshot (99.76 %), about 14.5 clean days (`docs/COLLECTION_LOG.md`, `docs/COLLECTION.md`).
 - **Data:** 235,450 clean observations of 8,747 aircraft on 17 UTC dates (`data/processed/aircraft.sqlite`, not in Git). Sources: OpenSky states, OurAirports, the OpenSky aircraft database (type, 88.8 % matched) and modelled Open-Meteo wind (100 % matched).
 - **Pipeline:** `src/collect.py` (collection) → `src/weather.py fetch` → `src/prepare.py` (cleaning with audit per stage, SQLite) → optional `src/postgres_mirror.py` (bonus) → notebooks 01–04 → `src/build_report.py` (executed notebooks as .ipynb and HTML) → `src/presentation_figures.py`, `src/integration_overview.py` (figures) → `src/export_data.py` (dated package).
-- **Notebooks:** 01 data and EDA, 02 models (0, A–D, random forest, later-days and other-aircraft splits, leakage demonstration), 03 statistics and clusters (OLS interaction, sensitivity, Kruskal-Wallis, chi-squared, Spearman, k-means), 04 PostgreSQL. All run without errors on both windows. The notebooks in Git have no outputs; the executed versions are created in `outputs/report/` (not in Git).
-- **Results are preliminary and described, not interpreted:** `docs/RESULTS_PRELIMINARY.md` (both windows, with the changes against window 1 only). Open group decisions are listed in `docs/DECISIONS.md` (entries marked «Proposed»). Plan, criteria and what is still open: `docs/ROADMAP_5.5.md`, `docs/FINAL_CHECKLIST.md`, `docs/EVIDENCE_MATRIX.md`.
+- **Notebooks:** 01 data and EDA, 02 models (0, A–D, random forest, later-window and other-aircraft splits, leakage demonstration), 03 statistics and clusters (OLS interaction, sensitivity, Kruskal-Wallis, chi-squared, Spearman, k-means), 04 PostgreSQL. All run without errors on both windows. The notebooks in Git have no outputs; the executed versions are created in `outputs/report/` (not in Git).
+- **Results are preliminary and described, not interpreted:** `docs/RESULTS_PRELIMINARY.md` (both windows, with the changes against window 1 only). Decisions (split, correlation, research question, thresholds, license) are recorded in `docs/DECISIONS.md`. Plan, criteria and what is still open: `docs/ROADMAP_5.5.md`, `docs/FINAL_CHECKLIST.md`, `docs/EVIDENCE_MATRIX.md`.
 
 The first technical pilot (1 October 2026, 35 snapshots) is documented in `docs/PILOT.md`.
 
@@ -83,7 +83,7 @@ The repository contains code and documentation only; collected data stay outside
 - **OurAirports** airport file: [public domain](https://ourairports.com/data/), credited although not required.
 - **Open-Meteo** Historical Forecast API (modelled wind, `docs/WEATHER.md`): data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); attribution «Weather data by Open-Meteo.com».
 
-A license for the code is proposed in `docs/PUBLISHING_CHECK.md` and still to be decided by the group.
+The code is licensed under the MIT license ([`LICENSE`](LICENSE)). The license covers the code only, **not** the data: the data of the sources above keep their own terms.
 
 ## Contents
 
@@ -93,11 +93,12 @@ A license for the code is proposed in `docs/PUBLISHING_CHECK.md` and still to be
 - `src/prepare.py`: cleans observations, spatially assigns an airport, performs an audited SQL join, writes SQLite and audit tables.
 - `src/aircraft_metadata.py`: normalizes metadata keys, resolves/audits duplicates and validates a row-preserving left join.
 - `src/features.py`: altitude knot features (km below/above 3,000 m), zone × altitude interactions and the 7-date guard shared by the models and the inference.
-- `src/model_comparison.py`: the single definition of the prediction models 0, A–D and RF, the later-days / other-aircraft splits, a labelled leakage demonstration, metrics in km/h, coefficient tables and bootstrap intervals (used by notebook 02).
+- `src/model_comparison.py`: the single definition of the prediction models 0, A–D and RF, the later-window / other-aircraft splits, a labelled leakage demonstration, metrics in km/h, coefficient tables and bootstrap intervals (used by notebook 02).
+- `src/correlations.py`: Spearman correlation of altitude and speed for every UTC day, Holm-adjusted (used by notebook 03).
 - `src/inference.py`: OLS with altitude × zone interaction and standard errors clustered by aircraft (hypothesis 1), slopes per zone, airport and category variants (used by notebook 03).
 - `src/postgres_mirror.py`: optional bonus; mirrors the SQLite tables into PostgreSQL with explicit types, primary and foreign keys, in one checked transaction (`DATABASE_URL` from the environment or `.env`; see `docs/POSTGRESQL.md`).
 - `src/export_data.py`: freezes a dated, checksum-verified data package (raw files, rebuilt SQLite, executed notebooks with HTML, figures, tables, `REPRODUCE.md` for macOS and Windows) without changing originals or uploading.
-- `src/build_report.py`: runs notebooks 01–04 in a fresh kernel and writes `outputs/report/*.ipynb` and `*.html`.
+- `src/build_report.py`: runs notebooks 01–04 in a fresh kernel and writes `outputs/report/*.ipynb`, `*.html` (layout in `src/report_html.py`: code collapsed, sidebar, long tables folded) and the start page `outputs/report/index.html`.
 - `src/plot_style.py`: one source line under every report figure, plus Folium-map screenshots through headless Chrome.
 - `src/integration_overview.py`: overview figure «source → join key → join type → rows lost or gained» from the audit tables.
 - `src/weather.py`, `src/group_tests.py`, `src/clusters.py`, `src/sensitivity.py`, `src/collection_coverage.py`, `src/presentation_figures.py`: modelled wind and tailwind (Open-Meteo), Kruskal-Wallis and chi-squared tests, k-means, sensitivity of zone thresholds and neighbour buffer, collection coverage per window, numbers and figures for the concept presentation.
@@ -105,8 +106,8 @@ A license for the code is proposed in `docs/PUBLISHING_CHECK.md` and still to be
 - `docs/PILOT.md`: completed technical pilot evidence and methods explanation; earlier one-day setup is retained as history.
 - `docs/COLLECTION.md`, `docs/METADATA.md`, `docs/COLLABORATION.md`, `docs/SHARING.md`: collection controls, aircraft metadata, team workflow and exports, source conditions.
 - `notebooks/01_data_and_eda.ipynb`: data quality, exclusions per reason, SQL aggregations, distributions, flight phase, aircraft category, wind and tailwind, maps.
-- `notebooks/02_models.ipynb`: models 0 and A–D (altitude knot, zone, airport, flight phase, aircraft category, wind) and a random forest; later-days and other-aircraft splits, bootstrap intervals and the leakage demonstration.
-- `notebooks/03_statistics_and_clusters.ipynb`: OLS with altitude × zone interaction (hypothesis 1), sensitivity to thresholds and buffer, Kruskal-Wallis, chi-squared, exploratory Spearman correlation and k-means.
+- `notebooks/02_models.ipynb`: models 0 and A–D (altitude knot, zone, airport, flight phase, aircraft category, wind) and a random forest; later-window (train window 1, test window 2) and other-aircraft splits, a window-1-only sensitivity, bootstrap intervals and the leakage demonstration.
+- `notebooks/03_statistics_and_clusters.ipynb`: OLS with altitude × zone interaction (hypothesis 1), sensitivity to thresholds and buffer, Kruskal-Wallis, chi-squared, Spearman correlation per UTC day and k-means.
 - `notebooks/04_postgresql.ipynb`: optional; joins, aggregations and window functions in PostgreSQL from Python, with a row-count check against SQLite.
 - `docs/AI_USAGE_LOG.csv` (one row per task and person), `docs/DECISIONS.md`, `docs/FINAL_CHECKLIST.md`, `docs/EVIDENCE_MATRIX.md`: kept up to date while the work progresses.
 - `presentation/`: outline and drafts for the concept presentation, the final slides and the video (German, templates for the group).

@@ -16,6 +16,8 @@ def make_root(folder, with_report=True):
             notebook = {"cells": [{"cell_type": "code", "source": "1", "outputs": [{"output_type": "stream"}]}]}
             (root / f"outputs/report/{name}.ipynb").write_text(json.dumps(notebook))
             (root / f"outputs/report/{name}.html").write_text("<html></html>")
+        (root / "outputs/report/index.html").write_text("<html></html>")
+    (root / "outputs/figures/aircraft_profiles.png").write_bytes(b"old")
     (root / "outputs/figures/plot.png").write_bytes(b"png")
     (root / "outputs/figures/.DS_Store").write_bytes(b"junk")
     (root / "outputs/tables/model_metrics.csv").write_text("a\n1\n")
@@ -44,6 +46,14 @@ class PackageContentTest(unittest.TestCase):
             export_data.add_report_files(package, root)
             self.assertFalse((package / "outputs/tables/temporal_predictions.csv").exists())
             self.assertFalse(list(package.rglob(".DS_Store")))
+            self.assertFalse((package / "outputs/figures/aircraft_profiles.png").exists())
+
+    def test_missing_start_page_stops_the_export(self):
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as target:
+            root = make_root(source)
+            (root / "outputs/report/index.html").unlink()
+            with self.assertRaisesRegex(FileNotFoundError, "index.html"):
+                export_data.add_report_files(Path(target), root)
 
     def test_missing_report_stops_the_export(self):
         with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as target:

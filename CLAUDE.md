@@ -30,9 +30,9 @@ grading criteria and status per criterion: `docs/ROADMAP_5.5.md`. Decisions: `do
 
 ## Current status / next steps
 
-- 2026-12-03: collection finished (window 1: 12.–26.11. with 23.11. 08:00–26.11. 18:30 UTC excluded; window 2: 28.11.–02.12., 1'152 of 1'152 slots). Collector job paused; all raw data is local.
-- 2026-12-03: wind for all 20 days, `prepare.py` on both windows (235'450 observations, 8'747 aircraft, 17 UTC dates, new column `collection_window`), PostgreSQL mirror, notebooks 01–04, presentation figures, export package and `docs/RESULTS_PRELIMINARY.md` rebuilt; `docs/ROADMAP_5.5.md` section 7, steps 1–6 done. 116 tests green.
-- Open (group): interpretation (#23), day split (#61), all «Proposed» entries in `docs/DECISIONS.md`, licence, report notebooks (#48), slide values (#55), Moodle package (#25, #29), video (#27, #28). Matteo: upload the export to the group folder, add the Gellrich mail date to `docs/DECISIONS.md`.
-- 2026-12-03: criteria check (report `../Pruefung_Bewertung_2026-12-03.md`): about 9 of 22 points secure; gaps are 15 interpretation placeholders in the notebooks, video and final slides, AI reflection (`docs/AI_REFLECTION.md` missing), Moodle package (notebooks without outputs, no figures, outdated docs), no LICENSE.
-- 2026-12-04: submission preparation phases A–F done (PR to `main`): AI log with `person` column, privacy clean-up, report-ready figures (`src/plot_style.py`, integration overview, map PNGs), report version (`src/build_report.py`) and export with executed notebooks, docs cleaned, templates for the group in `presentation/` (decisions, interpretation draft, AI reflection, slides, video script), evidence matrix with path check (`src/check_evidence.py`). 138 tests green. Status overview: `../Projekt_Status_2026-12-04.md`.
-- Known boundary effect: the first window-2 snapshot (OpenSky time 14:59:49) falls before `start_utc` and is dropped by `prepare.py`; not changed (window rule, group question).
+- 2026-12-29: group decisions implemented (split window 1 → window 2, Spearman for all days, MIT license, one figure style, readable HTML report with `outputs/report/index.html`); 153 tests green; pull request to `main` open, Matteo merges.
+- Data: 2 windows, 235'450 observations, 8'747 aircraft, 17 UTC dates; interpretation cells in notebooks are still placeholders on purpose.
+- Maps use swisstopo tiles since 2026-12-29 (#73, in PR #72). Open (code): the task «two ZIPs export» (`../Prompt/Claude_Code_Prompt_Export_zwei_ZIPs_2026-12-29.md`).
+- Open (group): interpretation (#23), AI reflection (#26), slides and video in English, spelling of names. Moodle limit clarified: 100 MB per file, several files possible (no mail needed).
+- Matteo: check `.env.example` by hand, add the Gellrich mail date (PostgreSQL) to `docs/DECISIONS.md`.
+- After the interpretation: `build_report.py`, final export, `check_evidence.py --generated`.

@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".ipynb_checkpoints", ".DS_Store")
 # outputs/tables/temporal_predictions.csv (38 MB, one row per test observation) is rebuilt by notebook 02.
 EXCLUDED_TABLES = {"temporal_predictions.csv"}
+# Left over from an old run, no code creates it any more.
+EXCLUDED_FIGURES = {"aircraft_profiles.png"}
 REPORT_NOTEBOOKS = ["01_data_and_eda", "02_models", "03_statistics_and_clusters", "04_postgresql"]
 REPRODUCE = """# Restricted dated data package
 
@@ -29,7 +31,8 @@ Original project files were preserved. This package does not collect new snapsho
 
 ## What is in the package
 
-- `outputs/report/`: the four notebooks executed with their outputs (.ipynb) and as HTML (open in any browser).
+- `outputs/report/index.html`: start here. Links to the four notebooks as HTML (open in any browser; code is
+  hidden behind «Show code»). The same folder holds the executed notebooks (.ipynb) with all outputs.
 - `outputs/figures/`, `outputs/tables/`: every figure (PNG, maps as HTML and PNG) and result table.
   `outputs/tables/temporal_predictions.csv` (38 MB) is left out; notebook 02 recreates it.
 - `notebooks/`: the same notebooks without outputs (the versions in Git). `src/`, `docs/`, `config.json`.
@@ -86,10 +89,13 @@ def add_report_files(package, root=ROOT):
     """Copy the executed notebooks (+ HTML), figures and tables into the package; fail if the report is missing."""
     missing = [f"{name}.{ext}" for name in REPORT_NOTEBOOKS for ext in ("ipynb", "html")
                if not (root / "outputs/report" / f"{name}.{ext}").exists()]
+    if not (root / "outputs/report/index.html").exists():
+        missing.append("index.html")
     if missing:
         raise FileNotFoundError(f"Run python src/build_report.py first; missing in outputs/report: {missing}")
     shutil.copytree(root / "outputs/report", package / "outputs/report", ignore=IGNORE)
-    shutil.copytree(root / "outputs/figures", package / "outputs/figures", ignore=IGNORE)
+    shutil.copytree(root / "outputs/figures", package / "outputs/figures",
+                    ignore=shutil.ignore_patterns(*EXCLUDED_FIGURES, "__pycache__", ".DS_Store"))
     shutil.copytree(root / "outputs/tables", package / "outputs/tables",
                     ignore=shutil.ignore_patterns(*EXCLUDED_TABLES, "__pycache__", ".DS_Store"))
 
@@ -174,7 +180,7 @@ def main():
         shutil.copy2(source, package / pinned)
     for folder in ("src", "notebooks", "docs", "data/reference"):
         shutil.copytree(ROOT / folder, package / folder, ignore=IGNORE)
-    for name in ("config.json", "requirements.txt", "requirements-lock.txt", "README.md", "PROJECT_PLAN.md"):
+    for name in ("config.json", "requirements.txt", "requirements-lock.txt", "README.md", "PROJECT_PLAN.md", "LICENSE"):
         shutil.copy2(ROOT / name, package / name)
     # Schedules of every collection window (CC-13): main_schedule.json points to the newest window only,
     # older windows are kept as main_schedule_<window>.json.

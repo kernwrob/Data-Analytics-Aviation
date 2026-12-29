@@ -15,6 +15,15 @@ SOURCES = {
     "wind": "Open-Meteo (CC BY 4.0)",
 }
 FONT_SIZE = 7
+# One colour per zone in every figure and map.
+ZONE_COLORS = {"near": "#DD8452", "middle": "#55A868", "far": "#4C72B0", "neighbour": "#9CA3AF"}
+# Display names only: the values in the database and the CSV files stay as they are.
+CATEGORY_LABELS = {"Kurzstrecke": "Short-haul", "Regionaljet": "Regional jet", "Langstrecke": "Long-haul",
+                   "Turboprop": "Turboprop", "Business-Jet": "Business jet", "Sonstige": "Other",
+                   "Unbekannt": "Unknown"}
+# Map background: swisstopo tiles need no key and also load from a local file (no referrer); attribution is mandatory.
+MAP_TILES = "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg"
+MAP_ATTRIBUTION = '&copy; <a href="https://www.swisstopo.admin.ch">swisstopo</a>'
 GAP_INCHES = 0.12
 
 

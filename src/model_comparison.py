@@ -13,8 +13,8 @@ src/features.py (km below/above altitude_knot_m), zone as dummies plus zone x al
 
 Latitude/longitude are no linear features any more. Every encoder, imputer and scaler is fitted on the
 training rows only (inside the sklearn pipeline). `velocity`, `speed_kmh`, `airspeed_est_ms` (computed from the
-target) and `icao24` are never features. Splits: later days (main), other aircraft (transfer) and a random row
-split that only DEMONSTRATES leakage (same aircraft and flights on both sides) and is never a result.
+target) and `icao24` are never features. Splits: later window (main: train window 1, test window 2), other aircraft (transfer) and a
+random row split that only DEMONSTRATES leakage (same aircraft and flights on both sides) and is never a result.
 Everything refuses to run on fewer than seven observed UTC dates.
 """
 import warnings
@@ -34,12 +34,12 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 try:
     from .aircraft_metadata import UNKNOWN
-    from .plot_style import save_figure
+    from .plot_style import ZONE_COLORS, save_figure
     from .features import (KMH_PER_MS, TARGET, ZONES, add_model_features, altitude_terms, check_observed_dates,
                            interaction_columns)
 except ImportError:
     from aircraft_metadata import UNKNOWN
-    from plot_style import save_figure
+    from plot_style import ZONE_COLORS, save_figure
     from features import (KMH_PER_MS, TARGET, ZONES, add_model_features, altitude_terms, check_observed_dates,
                           interaction_columns)
 
@@ -48,7 +48,7 @@ WIND = ["tailwind_ms", "crosswind_ms"]
 CONTEXT = ["airport", "flight_phase"]
 CATEGORY = ["aircraft_category"]
 TARGET_DERIVED = {"velocity", "speed_kmh", "airspeed_est_ms", "icao24"}
-SPLIT_LABELS = {"later_days": "Later days (main result)", "other_aircraft": "Other aircraft",
+SPLIT_LABELS = {"later_window": "Later window (main result)", "other_aircraft": "Other aircraft",
                 "random_rows_demo": "Random split: demonstration, not a result"}
 GROUPS = ["all", *ZONES]
 
@@ -123,12 +123,23 @@ def check_split(train, test, name, min_train=100, min_test=30):
     return train, test
 
 
-def split_by_date(data, train_share=0.7):
-    """Main split: the first 70 % of observed UTC dates train, the later dates test."""
+def split_by_window(data, train_window="window_1", test_window="window_2"):
+    """Main split: everything of the first collection window trains, everything of the second one tests."""
+    if "collection_window" not in data:
+        raise RuntimeError("Column collection_window is missing; rebuild the database with src/prepare.py.")
+    parts = [data.loc[data.collection_window.eq(window)] for window in (train_window, test_window)]
+    missing = [window for window, part in zip((train_window, test_window), parts) if part.empty]
+    if missing:
+        raise RuntimeError(f"later_window: no observations in {', '.join(missing)}.")
+    return check_split(*parts, "later_window")
+
+
+def split_by_date(data, train_share=0.7, name="later_dates"):
+    """Sensitivity only (window 1 alone): the first 70 % of observed UTC dates train, the later dates test."""
     dates = sorted(data.date_utc.unique())
     cut = max(1, int(len(dates) * train_share))
     train, test = data.loc[data.date_utc.isin(dates[:cut])], data.loc[data.date_utc.isin(dates[cut:])]
-    return check_split(train, test, "later_days")
+    return check_split(train, test, name)
 
 
 def split_by_aircraft(data, test_size=0.3, min_aircraft=30):
@@ -239,7 +250,7 @@ def rmse_bootstrap(predictions, models, split_name, n_boot=200):
 def rmse_figure(metrics, path, intervals=None):
     """RMSE (km/h) per model x zone x split; the random split is labelled as a demonstration."""
     import matplotlib.pyplot as plt
-    colors = {"all": "#8C8C8C", "near": "#DD8452", "middle": "#55A868", "far": "#4C72B0"}
+    colors = {"all": "#8C8C8C", **ZONE_COLORS}
     labels = {"all": "all", "near": "near", "middle": "middle", "far": "far"}
     splits = [s for s in SPLIT_LABELS if s in set(metrics.split)]
     models = list(dict.fromkeys(metrics.model))
