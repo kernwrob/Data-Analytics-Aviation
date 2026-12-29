@@ -1067,3 +1067,17 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 **Wie getestet:** 139 Tests grün; Scan über Quellcode, Doku, Notebooks, Berichtsversion und Tabellen ohne Treffer. Den kompletten Export habe ich danach nicht neu gebaut.
 
 **Auswirkung auf Daten/Ergebnisse:** Keine. Weitere Review-Punkte (kein Filter für `docs/`, kein Aktualitätscheck des Berichts, `--strict` für `build_report.py`) sind in der Statusübersicht notiert, nicht umgesetzt.
+
+## Nachtrag (09.12.) – KI-Log: Einträge von Kevin und zur Konzeptpräsentation v3
+
+**Datum · Branch · PR-Link:** 2026-12-09, committet am 2026-12-29 · `matteo/Data-Analytics-Aviation`
+
+**Was wurde geändert:** `docs/AI_USAGE_LOG.csv`: Kevins 7 Einträge aus `AI_USAGE_LOG_Kevin_Konzeptpraesentation.csv` (iCloud, Final Project/KI-log) unverändert übernommen und nach Datum einsortiert (5 × 16.11., 2 × 4.12.), dazu 2 neue Einträge vom 09.12. (Review der Konzeptpräsentation v2_2, Version v3 und dieser Log-Nachtrag). Status-Zeilen zu Pflicht 8 in `docs/EVIDENCE_MATRIX.md`, `docs/FINAL_CHECKLIST.md` und `docs/ROADMAP_5.5.md` nachgeführt: offen sind noch Robins Einträge und die Reflexion.
+
+**Warum:** Pflicht 8 verlangt die KI-Dokumentation aller Gruppenmitglieder; Kevins Einträge lagen nur in iCloud.
+
+**Geänderte Dateien und Funktionen:** `docs/AI_USAGE_LOG.csv`, `docs/EVIDENCE_MATRIX.md`, `docs/FINAL_CHECKLIST.md`, `docs/ROADMAP_5.5.md`, dieses Changelog. Kein Code geändert.
+
+**Wie getestet:** CSV neu eingelesen: 48 Einträge, alle mit 11 Spalten, Datum im Format JJJJ-MM-TT und aufsteigend sortiert; Diff zeigt nur die 9 neuen Zeilen. `tests/test_docs_integrity.py` konnte nicht laufen (Ordner `tests/` nicht freigegeben). Neu sind die Person «Kevin» und der Werkzeugname «Claude (Opus 5.5)» – falls der Test nur bekannte Namen zulässt, dort ergänzen. Nachtrag 29.12.: Test gelaufen, «Claude (» als erlaubter Werkzeugname in `tests/test_docs_integrity.py` ergänzt, danach grün.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine.

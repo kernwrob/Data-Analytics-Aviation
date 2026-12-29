@@ -51,7 +51,7 @@ class AiUsageLogTest(unittest.TestCase):
         )
 
     def test_tool_names_are_consistent(self):
-        allowed_prefixes = ("Claude Code (", "Claude Cowork (", "ChatGPT Codex")
+        allowed_prefixes = ("Claude Code (", "Claude Cowork (", "Claude (", "ChatGPT Codex")
         for row in self.rows:
             self.assertTrue(
                 row["tool_model"].startswith(allowed_prefixes), row["tool_model"]
