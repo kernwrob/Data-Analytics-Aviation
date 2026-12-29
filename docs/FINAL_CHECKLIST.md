@@ -25,4 +25,4 @@ Status 29 December 2026. `[x]` = verifiable in the repository now (evidence afte
 - [ ] Data redistribution checked against source terms and Moodle requirements. (`docs/SHARING.md` covers the source terms; the Moodle handling must be confirmed with the lecturer)
 - [ ] Slide PDF uses final verified outputs; all three student names included. (group; values for the slides are in `presentation/KONZEPT_OFFENE_PUNKTE.md`)
 - [ ] Video is approximately 15 minutes, all members speak, AI reflection included. (group, #27, #28)
-- [ ] Moodle package contains data, database, notebooks, scripts, README, environment and requested presentation files. (group, #25, #29; deadline 10.01.2027)
+- [ ] Moodle package contains data, database, notebooks, scripts, README, environment and requested presentation files. (group, #25, #29; deadline 10.01.2027) Upload limit clarified on 29.12.2026: 100 MB per file, several files are possible.

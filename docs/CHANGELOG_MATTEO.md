@@ -1096,4 +1096,20 @@ Nach jedem Block steht ein Interpretations-Platzhalter mit Leitfragen für die G
 
 **Auswirkung auf Daten/Ergebnisse:** Hauptresultat Modell D RMSE 70.0 km/h (vorher 69.5), C → D −12.3 km/h. Keine Schwellen, kein Puffer, keine Filter geändert.
 
-**Offene Punkte:** CartoDB-Kacheln verlangen neu einen API-Key, darum unverändert OpenStreetMap; beim Öffnen der interaktiven Karten per Doppelklick kann «Access blocked» erscheinen. Interpretation, KI-Reflexion, Folien und Video bleiben Gruppenarbeit.
+**Offene Punkte:** CartoDB-Kacheln verlangen neu einen API-Key, darum unverändert OpenStreetMap; beim Öffnen der interaktiven Karten per Doppelklick kann «Access blocked» erscheinen (erledigt, siehe nächsten Eintrag). Interpretation, KI-Reflexion, Folien und Video bleiben Gruppenarbeit.
+
+## Karten auf swisstopo (#73)
+
+**Datum · Branch · PR-Link:** 2026-12-29 · `matteo/Data-Analytics-Aviation` · PR #72 (noch nicht gemergt)
+
+**Was wurde geändert:** Beide Karten in Notebook 01 nutzen die graue Landeskarte von swisstopo (`MAP_TILES`, `MAP_ATTRIBUTION` in `src/plot_style.py`), zoomen auf den Datenausschnitt (Viertel-Zoomstufen) und zeigen die Legende unten rechts. `ground_vs_airspeed_altitude.png` hat die Achse in km/h. Moodle-Limit in `CLAUDE.md` und `docs/FINAL_CHECKLIST.md` als geklärt eingetragen (100 MB pro Datei, mehrere Dateien möglich; keine Mail nötig).
+
+**Warum:** OpenStreetMap sperrt Kachelaufrufe ohne Referer («Access blocked» beim Öffnen als Datei). Damit ist der offene Punkt zu den Karten geschlossen.
+
+**Geänderte Dateien und Funktionen:** `notebooks/01_data_and_eda.ipynb`, `src/plot_style.py`, `tests/test_plot_style.py`, `docs/METADATA.md`, Doku.
+
+**Wie getestet:** 156 Tests grün; `build_report.py --only 01` ohne stderr; beide Karten und Bericht 01 als `file://` in headless Chrome geprüft; keine Aufrufe von `openstreetmap.org` in den Dateien.
+
+**Auswirkung auf Daten/Ergebnisse:** Keine. Daten und Zellennummern unverändert.
+
+**Offene Punkte:** Die Tabelle unter der Grafik zeigt die Mediane weiterhin in m/s. Doppelklick-Test im eigenen Browser steht aus.

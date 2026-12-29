@@ -1,6 +1,7 @@
 """Offline tests for the shared figure helpers and the integration overview (synthetic audit tables)."""
 import contextlib
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -32,6 +33,15 @@ def synthetic_audits():
     weather = pd.DataFrame([{"observations": 500, "matched_observations": 500, "match_fraction": 1.0,
                              "interpolated_share": 0.99}])
     return audit, metadata, weather
+
+
+class MapTilesTest(unittest.TestCase):
+    def test_every_notebook_map_uses_the_swisstopo_tiles(self):
+        notebook = Path(__file__).resolve().parents[1] / "notebooks/01_data_and_eda.ipynb"
+        code = "".join("".join(cell["source"]) for cell in json.loads(notebook.read_text())["cells"])
+        self.assertEqual(code.count("folium.Map("), code.count("folium.Map(tiles=MAP_TILES, attr=MAP_ATTRIBUTION, "))
+        self.assertNotIn("OpenStreetMap", code)
+        self.assertIn("swisstopo", plot_style.MAP_ATTRIBUTION)
 
 
 class SourceLineTest(unittest.TestCase):

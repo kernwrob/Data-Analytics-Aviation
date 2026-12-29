@@ -32,7 +32,7 @@ grading criteria and status per criterion: `docs/ROADMAP_5.5.md`. Decisions: `do
 
 - 2026-12-29: group decisions implemented (split window 1 → window 2, Spearman for all days, MIT license, one figure style, readable HTML report with `outputs/report/index.html`); 153 tests green; pull request to `main` open, Matteo merges.
 - Data: 2 windows, 235'450 observations, 8'747 aircraft, 17 UTC dates; interpretation cells in notebooks are still placeholders on purpose.
-- Open (code): map tiles of the interactive maps (CARTO needs an API key; decision Matteo); then the task «two ZIPs export» (`../Prompt/Claude_Code_Prompt_Export_zwei_ZIPs_2026-12-29.md`).
-- Open (group): interpretation (#23), AI reflection (#26), slides and video in English, spelling of names, Moodle limit (mail to Mr Gellrich).
-- Matteo: check `.env.example` by hand, send the Gellrich mail, add the Gellrich mail date to `docs/DECISIONS.md`.
+- Maps use swisstopo tiles since 2026-12-29 (#73, in PR #72). Open (code): the task «two ZIPs export» (`../Prompt/Claude_Code_Prompt_Export_zwei_ZIPs_2026-12-29.md`).
+- Open (group): interpretation (#23), AI reflection (#26), slides and video in English, spelling of names. Moodle limit clarified: 100 MB per file, several files possible (no mail needed).
+- Matteo: check `.env.example` by hand, add the Gellrich mail date (PostgreSQL) to `docs/DECISIONS.md`.
 - After the interpretation: `build_report.py`, final export, `check_evidence.py --generated`.
