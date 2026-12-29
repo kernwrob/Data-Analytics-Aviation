@@ -98,7 +98,7 @@ The code is licensed under the MIT license ([`LICENSE`](LICENSE)). The license c
 - `src/inference.py`: OLS with altitude × zone interaction and standard errors clustered by aircraft (hypothesis 1), slopes per zone, airport and category variants (used by notebook 03).
 - `src/postgres_mirror.py`: optional bonus; mirrors the SQLite tables into PostgreSQL with explicit types, primary and foreign keys, in one checked transaction (`DATABASE_URL` from the environment or `.env`; see `docs/POSTGRESQL.md`).
 - `src/export_data.py`: freezes a dated, checksum-verified data package (raw files, rebuilt SQLite, executed notebooks with HTML, figures, tables, `REPRODUCE.md` for macOS and Windows) without changing originals or uploading.
-- `src/build_report.py`: runs notebooks 01–04 in a fresh kernel and writes `outputs/report/*.ipynb` and `*.html`.
+- `src/build_report.py`: runs notebooks 01–04 in a fresh kernel and writes `outputs/report/*.ipynb`, `*.html` (layout in `src/report_html.py`: code collapsed, sidebar, long tables folded) and the start page `outputs/report/index.html`.
 - `src/plot_style.py`: one source line under every report figure, plus Folium-map screenshots through headless Chrome.
 - `src/integration_overview.py`: overview figure «source → join key → join type → rows lost or gained» from the audit tables.
 - `src/weather.py`, `src/group_tests.py`, `src/clusters.py`, `src/sensitivity.py`, `src/collection_coverage.py`, `src/presentation_figures.py`: modelled wind and tailwind (Open-Meteo), Kruskal-Wallis and chi-squared tests, k-means, sensitivity of zone thresholds and neighbour buffer, collection coverage per window, numbers and figures for the concept presentation.

@@ -31,7 +31,8 @@ Original project files were preserved. This package does not collect new snapsho
 
 ## What is in the package
 
-- `outputs/report/`: the four notebooks executed with their outputs (.ipynb) and as HTML (open in any browser).
+- `outputs/report/index.html`: start here. Links to the four notebooks as HTML (open in any browser; code is
+  hidden behind «Show code»). The same folder holds the executed notebooks (.ipynb) with all outputs.
 - `outputs/figures/`, `outputs/tables/`: every figure (PNG, maps as HTML and PNG) and result table.
   `outputs/tables/temporal_predictions.csv` (38 MB) is left out; notebook 02 recreates it.
 - `notebooks/`: the same notebooks without outputs (the versions in Git). `src/`, `docs/`, `config.json`.
@@ -88,6 +89,8 @@ def add_report_files(package, root=ROOT):
     """Copy the executed notebooks (+ HTML), figures and tables into the package; fail if the report is missing."""
     missing = [f"{name}.{ext}" for name in REPORT_NOTEBOOKS for ext in ("ipynb", "html")
                if not (root / "outputs/report" / f"{name}.{ext}").exists()]
+    if not (root / "outputs/report/index.html").exists():
+        missing.append("index.html")
     if missing:
         raise FileNotFoundError(f"Run python src/build_report.py first; missing in outputs/report: {missing}")
     shutil.copytree(root / "outputs/report", package / "outputs/report", ignore=IGNORE)

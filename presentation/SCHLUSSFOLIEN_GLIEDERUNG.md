@@ -35,33 +35,33 @@ Regeln für alle Folien:
 ### Folie 5: Methoden – Datenbank und Bereinigung (Pflicht 3)
 - **Kernaussage:** SQLite als Arbeitsdatenbank, Bereinigung in nachvollziehbaren Stufen.
 - **Zahlen:** Zeilen pro Bereinigungsstufe (am Boden entfernt 107'748, Pflichtfeld fehlt 1'140, ungültig oder veraltet 10'004, Puffer 13'358). Quelle: `outputs/tables/excluded_rows_by_reason.csv`, `docs/RESULTS_PRELIMINARY.md`.
-- **Grafik:** Balkendiagramm der Ausschlussgründe (Notebook 01, Zelle 3; Tabelle `excluded_rows_by_reason.csv`), oder nur Tabelle.
+- **Grafik:** Balkendiagramm der Ausschlussgründe (Notebook 01, Zelle 5; Tabelle `excluded_rows_by_reason.csv`), oder nur Tabelle.
 
 ### Folie 6: Methoden – Modelle und Bewertung
 - **Kernaussage:** Keine Zufallsaufteilung, sondern spätere Tage und ungesehene Flugzeuge; RMSE in km/h gegen ein Basismodell.
-- **Inhalt:** Modellkette 0 (Basis), A–D, Random Forest; Splits «spätere Tage» (**Zahlen nach Gruppenentscheid 1**) und «ungesehene Flugzeuge»; Leakage-Verbote (`velocity`, `speed_kmh`, `airspeed_est_ms`, `icao24` nie Merkmale).
-- **Zahlen:** aus `outputs/tables/model_metrics.csv` (nach Entscheid 1 neu lesen).
+- **Inhalt:** Modellkette 0 (Basis), A–D, Random Forest; Splits «späteres Fenster» (Training Fenster 1, Test Fenster 2) und «ungesehene Flugzeuge»; Leakage-Verbote (`velocity`, `speed_kmh`, `airspeed_est_ms`, `icao24` nie Merkmale).
+- **Zahlen:** aus `outputs/tables/model_metrics.csv`.
 - **Grafik:** `outputs/figures/model_rmse_by_zone_split.png`.
 
 ### Folie 7: Resultate – EDA (Pflicht 4)
 - **Kernaussage:** Was die Daten zeigen, bevor wir modellieren.
 - **Zahlen:** Median Wind 9–11 km ≈ 98 km/h, ≈ 12 % der Bodengeschwindigkeit (56'587 Beobachtungen); Flugphase pro Zone; Kategorienanteile pro Zone. Quelle: `presentation_numbers.csv`, `flight_phase_by_zone.csv`, `category_share_by_zone.csv`.
 - **Grafiken:** `outputs/figures/altitude_speed.png`, `flight_phase_by_zone.png`, `category_share_by_zone.png`, `tailwind_by_direction.png`, `wind_map.png`.
-- **Hinweis:** Pro Grafik eine Aussage; die Interpretation stammt aus den von der Gruppe geprüften Zellen 01-Z5 bis Z22.
+- **Hinweis:** Pro Grafik eine Aussage; die Interpretation stammt aus den von der Gruppe geprüften Zellen 01-Z8 bis Z33.
 
 ### Folie 8: Resultate – Regression mit Gruppenvergleich (Pflicht 5, Hypothese 1)
 - **Kernaussage:** Steigung der Geschwindigkeit über der Höhe unterscheidet sich zwischen nah und weit, aber der Befund ist zurückhaltend zu formulieren (Assoziation, nicht Ursache; abhängig vom Puffer).
-- **Zahlen:** Interaktion «unter 3'000 m × nah» −13,0 km/h pro 1'000 m (95 %-KI −20,3 bis −5,8; p = 4,0 × 10⁻⁴), «über 3'000 m × nah» −1,9 (−2,9 bis −1,0). Quelle: `outputs/tables/ols_main_coefficients.csv`, `ols_interaction_tests.csv`, `docs/RESULTS_PRELIMINARY.md`, Abschnitt Hypothese 1. Zahlen nach Entscheid 1 und 2 prüfen.
+- **Zahlen:** Interaktion «unter 3'000 m × nah» −13,0 km/h pro 1'000 m (95 %-KI −20,3 bis −5,8; p = 4,0 × 10⁻⁴), «über 3'000 m × nah» −1,9 (−2,9 bis −1,0). Quelle: `outputs/tables/ols_main_coefficients.csv`, `ols_interaction_tests.csv`, `docs/RESULTS_PRELIMINARY.md`, Abschnitt Hypothese 1. Zahlen vor der Verwendung mit den CSV vergleichen.
 - **Grafiken:** `outputs/figures/ols_slopes_by_zone.png`, `ols_residuals_by_altitude.png`.
 
 ### Folie 9: Resultate – Modellvergleich (Pflicht 6, Hypothese 2)
 - **Kernaussage:** Zwischen den Gruppen RMSE vergleichen, nicht R²; Leakage-Demo zeigt, warum die Zufallsaufteilung nicht verwendet wird.
-- **Zahlen:** `outputs/tables/model_metrics.csv`, `model_rmse_bootstrap.csv` (Bootstrap-KI). Nach Entscheid 1 ablesen.
+- **Zahlen:** `outputs/tables/model_metrics.csv`, `model_rmse_bootstrap.csv` (Bootstrap-KI).
 - **Grafiken:** `outputs/figures/model_rmse_by_zone_split.png`, `residuals_by_altitude.png`.
 
 ### Folie 10: Resultate – Statistik und Cluster (Bonus 4, 5)
 - **Kernaussage:** Gruppentests mit einer Beobachtung pro Flugzeug (Unabhängigkeit); k-means nur beschreibend.
-- **Zahlen:** Kruskal-Wallis pro Höhenband mit Holm und ε²; Chi² Kategorie × Zone mit Cramér's V; Spearman (Tag nach Entscheid 2); k-means k = 2–6 mit Silhouette. Quelle: `kruskal_by_altitude_band.csv`, `chi2_category_zone.csv`, `exploratory_correlations.csv`, `cluster_*_diagnostics.csv`.
+- **Zahlen:** Kruskal-Wallis pro Höhenband mit Holm und ε²; Chi² Kategorie × Zone mit Cramér's V; Spearman über alle 17 Tage; k-means k = 2–6 mit Silhouette. Quelle: `kruskal_by_altitude_band.csv`, `chi2_category_zone.csv`, `exploratory_correlations.csv`, `cluster_*_diagnostics.csv`.
 - **Grafiken:** `outputs/figures/group_distributions.png`, `cluster_profiles.png`, `cluster_points.png`.
 
 ### Folie 11: Resultate – PostgreSQL und Sensitivität (Bonus 2)
@@ -71,7 +71,7 @@ Regeln für alle Folien:
 
 ### Folie 12: Diskussion und Grenzen
 - **Kernaussage:** Was wir nicht sagen können.
-- **Inhalt:** nur Assoziation; Hypothese 1 nicht eindeutig bestätigt und vom Puffer abhängig; Test-Set zu 97 % Fenster 2 (Entscheid 1); unbekannte Flugzeugtypen 14,0 %; nur zwei Fenster, 17 UTC-Daten, Wind aus Modellraster; Flughafen-Zuordnung ist Nähe, nicht der tatsächliche Abflughafen.
+- **Inhalt:** nur Assoziation; Hypothese 1 nicht eindeutig bestätigt und vom Puffer abhängig; Testzeitraum nur Fenster 2, Wind-Gewinn hängt davon ab (−12.3 gegen −33.1 km/h); unbekannte Flugzeugtypen 14,0 %; nur zwei Fenster, 17 UTC-Daten, Wind aus Modellraster; Flughafen-Zuordnung ist Nähe, nicht der tatsächliche Abflughafen.
 - **Quelle:** `INTERPRETATION_ENTWURF.md` (nach Prüfung), `docs/DECISIONS.md`.
 
 ### Folie 13: Schlussfolgerungen
@@ -85,7 +85,7 @@ Regeln für alle Folien:
 
 ### Folie 15: Code und Material
 - **Kernaussage:** Alles ist öffentlich und reproduzierbar.
-- **Inhalt:** GitHub-URL https://github.com/kernwrob/Data-Analytics-Aviation, Lizenz (Gruppenentscheid 5), Moodle-Paket mit `REPRODUCE.md`, Datenquellen mit Lizenzhinweis (Open-Meteo CC BY 4.0).
+- **Inhalt:** GitHub-URL https://github.com/kernwrob/Data-Analytics-Aviation, Lizenz MIT (nur Code), Moodle-Paket mit `REPRODUCE.md`, Datenquellen mit Lizenzhinweis (Open-Meteo CC BY 4.0).
 
 ## Anhang: «Wie wir die Punkte erreicht haben»
 
@@ -95,18 +95,18 @@ Pro Kriterium eine Folie (oder zwei pro Folie, klein): links Screenshot oder Gra
 |---|---|---|---|
 | Pflicht 1 Datensammlung | `src/collect.py`, `docs/COLLECTION.md` | `collection_coverage.png` | S1 |
 | Pflicht 2 Integration | `src/prepare.py`, `src/aircraft_metadata.py`, `src/weather.py`; Notebook 01 | `integration_overview.png` | S2 |
-| Pflicht 3 SQLite und SQL | `src/prepare.py`; SQL in Notebook 01 (Zellen 3, 11, 13, 19) | Ausschnitt einer SQL-Zelle | S3 |
-| Pflicht 4 EDA | Notebook 01 (Zellen 3–22) | `altitude_speed.png`, `flight_phase_by_zone.png`, `tailwind_by_direction.png` | – |
+| Pflicht 3 SQLite und SQL | `src/prepare.py`; SQL in Notebook 01 (Zellen 5, 17, 20, 29) | Ausschnitt einer SQL-Zelle | S3 |
+| Pflicht 4 EDA | Notebook 01 (Zellen 5–33) | `altitude_speed.png`, `flight_phase_by_zone.png`, `tailwind_by_direction.png` | – |
 | Pflicht 5 Regression | Notebook 03 Zelle 3, `src/inference.py`; Notebook 02 | `ols_slopes_by_zone.png` | S4 |
-| Pflicht 6 Modellbewertung | Notebook 02 Zellen 3, 4, 7; `src/model_comparison.py` | `model_rmse_by_zone_split.png` | S5 |
+| Pflicht 6 Modellbewertung | Notebook 02 Zellen 5, 7, 11; `src/model_comparison.py` | `model_rmse_by_zone_split.png` | S5 |
 | Pflicht 7 Interpretation | Interpretationszellen in Notebooks 01–04 (nach Gruppenarbeit) | Ausschnitt einer Interpretationszelle | – |
 | Pflicht 8 KI-Doku | `docs/AI_USAGE_LOG.csv`, `docs/AI_REFLECTION.md` (noch zu schreiben) | Log-Ausschnitt | – |
 | Pflicht 9 Moodle | Export-Paket aus `src/export_data.py` | Paketinhalt (`REPRODUCE.md`) | – |
-| Bonus 1 Kreativität | `src/weather.py` (Modell D, Interpolation), `data/reference/typecode_category.csv`, Leakage-Demo (Notebook 02 Zelle 6) | `ground_vs_airspeed_altitude.png` | S6 |
+| Bonus 1 Kreativität | `src/weather.py` (Modell D, Interpolation), `data/reference/typecode_category.csv`, Leakage-Demo (Notebook 02 Zelle 9) | `ground_vs_airspeed_altitude.png` | S6 |
 | Bonus 2 PostgreSQL | `src/postgres_mirror.py`; Notebook 04 Zellen 3, 5, 8, 11 | `postgres_median_speed_by_band.png` | S7 |
-| Bonus 3 Geodaten | Raumjoin in `src/prepare.py`; Notebook 01 Zellen 8, 21 | `aircraft_map.png`, `wind_map.png` | S8 |
-| Bonus 4 Tests mit p-Wert | Notebook 03 Zellen 9, 11; `src/group_tests.py` | `group_distributions.png` | S9 |
-| Bonus 5 k-means | Notebook 03 Zellen 13, 14; `src/clusters.py` | `cluster_profiles.png` | S10 |
+| Bonus 3 Geodaten | Raumjoin in `src/prepare.py`; Notebook 01 Zellen 14, 32 | `aircraft_map.png`, `wind_map.png` | S8 |
+| Bonus 4 Tests mit p-Wert | Notebook 03 Zellen 9, 12; `src/group_tests.py` | `group_distributions.png` | S9 |
+| Bonus 5 k-means | Notebook 03 Zellen 15, 17; `src/clusters.py` | `cluster_profiles.png` | S10 |
 | Bonus 6 GitHub | https://github.com/kernwrob/Data-Analytics-Aviation | Repo-Startseite (Screenshot) | – |
 
 ### Fertige kurze Snippets

@@ -201,7 +201,7 @@ aircraft mix differs between zones with a small effect (V = 0.13).
 
 ## k-means: possible flight phases and aircraft profiles (CC-11)
 
-Source: notebook 03, cells 13–14 (`src/clusters.py`); tables `cluster_points_diagnostics.csv`,
+Source: notebook 03, cells 15 and 17 (`src/clusters.py`); tables `cluster_points_diagnostics.csv`,
 `cluster_points_centroids.csv`, `cluster_points_crosstab.csv`, `cluster_profiles_diagnostics.csv`,
 `cluster_profiles_centroids.csv`, `cluster_profiles_crosstab.csv` (cross tables for every k = 2–6). Standardised
 features, `KMeans(n_init=10, random_state=42)`. Rule fixed before looking (proposed 28.11.2026): describe the k
