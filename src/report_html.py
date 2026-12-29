@@ -102,6 +102,8 @@ def format_number(text):
     if not DECIMAL.fullmatch(text):
         return text
     value = float(text)
+    if abs(value) >= 100 and value.is_integer():  # counts that pandas stored as floats
+        return str(int(value))
     if value != 0 and abs(value) < 0.001:
         return f"{value:.1e}"
     digits = 1 if abs(value) >= 100 else 2 if abs(value) >= 1 else 3

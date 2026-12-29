@@ -68,6 +68,7 @@ class ReportHtmlTest(unittest.TestCase):
         self.assertEqual(report_html.format_number("235450"), "235450")
         self.assertEqual(report_html.format_number("0.00000123"), "1.2e-06")
         self.assertEqual(report_html.format_number("1234.5678"), "1,234.6")
+        self.assertEqual(report_html.format_number("376645.0"), "376645")
 
     def test_start_page_links_every_notebook(self):
         result = report_html.render_index([("01_a.html", "01 · A", "First."), ("02_b.html", "02 · B", "Second.")])
