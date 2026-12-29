@@ -2,7 +2,7 @@
 
 Type: team
 Todo list: Data Analytics
-Board: none
+Board: https://github.com/users/mat058/projects/3
 Notion history: https://app.notion.com/p/4169c8c5db4c814285d3f50d554217ea (Chronik: https://app.notion.com/p/4169c8c5db4c8112b18ff71e1634ccba)
 
 ## Project
@@ -30,9 +30,9 @@ grading criteria and status per criterion: `docs/ROADMAP_5.5.md`. Decisions: `do
 
 ## Current status / next steps
 
-- 2026-12-29: group decisions implemented (split window 1 → window 2, Spearman for all days, MIT license, one figure style, readable HTML report with `outputs/report/index.html`); 153 tests green; pull request to `main` open, Matteo merges.
+- 2026-12-29: group decisions implemented (split window 1 → window 2, Spearman for all days, MIT license, one figure style, readable HTML report with `outputs/report/index.html`); PR #72 merged.
 - Data: 2 windows, 235'450 observations, 8'747 aircraft, 17 UTC dates; interpretation cells in notebooks are still placeholders on purpose.
-- 2026-12-29: PR #72 merged; the export writes two ZIPs below Moodle's 100 MB per file (test build 89.5 and 20.7 MB), pull request open, Matteo merges.
-- Open (group): interpretation (#23), AI reflection (#26), slides and video in English, spelling of names; final package (planned 7 January). No mail about the Moodle limit needed.
+- 2026-12-29: PR #74 merged; the export writes two ZIPs below Moodle's 100 MB per file (test build 89.5 and 20.7 MB). EDA addition for #16/#17 (category speeds, map scale bars): pull request open, Matteo merges.
+- Open (group): interpretation (#66), AI reflection (#67), slides and video in English, spelling of names; final package (planned 7 January). No mail about the Moodle limit needed.
 - Matteo: check `.env.example` by hand, add the Gellrich mail date (PostgreSQL) to `docs/DECISIONS.md`.
 - After the interpretation: `build_report.py`, final export, `check_evidence.py --generated`.
